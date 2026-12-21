@@ -1,0 +1,126 @@
+import { chromium, webkit } from 'playwright'
+import assert from 'node:assert/strict'
+const base = 'http://127.0.0.1:' + (process.env.TIMESCUBE_PORT || 4820) + '/'
+for (const engine of [chromium, webkit]) {
+  const browser = await engine.launch({ headless: true })
+  try {
+    const tablet = engine === webkit
+    const page = await browser.newPage({
+      viewport: tablet ? { width: 744, height: 1133 } : { width: 1366, height: 900 },
+      isMobile: tablet,
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    })
+    page.setDefaultTimeout(10000)
+    const errors = []
+    page.on('pageerror', (e) => {
+      errors.push(e.message)
+      console.log('Error', e.message)
+    })
+    const lcd = page.locator('#lcd')
+    const state = async (name, step) => {
+      await page
+        .locator('#lcd[data-page="' + name + '"]' + (step ? '[data-setup-step="' + step + '"]' : ''))
+        .waitFor({ state: 'attached' })
+      if (process.env.CAPTURE && !tablet) await lcd.screenshot({ path: '.local/' + (step || name) + '.png' })
+    }
+    const press = async (...keys) => {
+      for (const key of keys)
+        await page.keyboard.press({ e: 'Enter', b: 'Escape', d: 'ArrowDown', u: 'ArrowUp' }[key] ?? key)
+    }
+    const tap = async (x, y) => {
+      const r = await lcd.boundingBox()
+      await page.touchscreen.tap(r.x + (r.width * x) / 600, r.y + (r.height * y) / 1024)
+    }
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('timescube:v1')))
+    await page.goto(base)
+    await page.locator('#screen').click()
+    await state('setup', 'language')
+    await press('e')
+    await state('setup', 'network')
+    await tap(300, 559)
+    await state('setup', 'success')
+    await press('e')
+    await state('setup', 'bound')
+    await press('e')
+    await state('show')
+    assert.equal((await saved()).bound, true)
+    assert.equal((await saved()).welcomed, true)
+    await page.reload()
+    await page.locator('#screen').click()
+    await state('show')
+    await press('e')
+    await state('menu')
+    await press('e')
+    await state('group')
+    await press('u', 'u', 'e')
+    await state('market')
+    await press('e')
+    await state('marketList')
+    await press('e', 'b')
+    await state('marketList')
+    assert.equal((await saved()).downloads, 0)
+    await press('e')
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('timescube:v1')).downloads === 64)
+    assert.equal((await saved()).face, 0)
+    await press('b', 'b', 'u', 'e')
+    await state('faceActions')
+    await press('e')
+    await state('show')
+    assert.equal((await saved()).face, 6)
+    await press('e', 'd', 'e', 'e')
+    await state('grid')
+    await tap(192, 192)
+    await state('photoPreview')
+    await press('e', 'e')
+    await state('show')
+    assert.equal((await saved()).mode, 'photos')
+    await press('e', 'd', 'e', 'e')
+    await state('screenBrightness')
+    await press('b', 'u', 'e')
+    await state('baseBrightness')
+    await press('b', 'u', 'u', 'e')
+    await state('baseMode')
+    await press('d', 'e', 'd', 'e')
+    await state('baseEffect')
+    await press('b', 'b', 'd', 'e')
+    for (const tool of ['pomodoro', 'stopwatch', 'countdown', 'scoreboard', 'calendar']) {
+      await press('e')
+      await state('tool')
+      assert.equal(await lcd.getAttribute('data-tool'), tool)
+      await press('b')
+      await state('group')
+      if (tool !== 'calendar') await press('d')
+    }
+    await press('b', 'd', 'e', 'e')
+    await state('night')
+    await press('e', 'e', 'b', 'd', 'e')
+    await state('temperature')
+    await press('e', 'd', 'e')
+    await state('slideshow')
+    await press('b', 'd', 'e')
+    await state('setup', 'network')
+    await press('b', 'd', 'e')
+    await state('dateTime')
+    await press('e', 'd', 'e')
+    await state('date')
+    await press('b', 'b', 'd', 'e')
+    await state('language')
+    await press('b', 'd', 'e')
+    await state('specs')
+    const before = await saved()
+    await page.goto(base + '?preview=setup')
+    await page.locator('#screen').click()
+    await state('setup', 'language')
+    await press('e', 'd', 'd', 'e')
+    await state('show')
+    assert.deepEqual(await saved(), before)
+    assert.deepEqual(errors, [])
+    console.log(
+      engine.name(),
+      'onboarding, binding, persistence, all five menus and isolated offline preview passed',
+    )
+  } finally {
+    await browser.close()
+  }
+}

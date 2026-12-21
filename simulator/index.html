@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141518" />
+    <title>TimesCube · 设备模拟器</title>
+    <link rel="preload" as="image" href="/art/orbit.png" fetchpriority="high" />
+    <link rel="preload" as="image" href="/art/album.png" />
+    <link rel="icon" href="/cube.svg" />
+  </head>
+  <body>
+    <header>
+      <img src="/cube.svg" alt="" /><strong>TimesCube</strong><span class="brand-note">设备模拟器</span>
+      <nav id="topTools">
+        <button id="review" class="reviewLink" title="走查">
+          <i data-icon="Workflow"></i><span>走查</span>
+        </button>
+        <button id="rulerButton" title="比例尺"><i data-icon="Ruler"></i><span>比例尺</span></button>
+        <button id="localeButton" title="语言"><i data-icon="Languages"></i><span>语言</span></button>
+        <button id="phoneButton" title="手机预览"><i data-icon="QrCode"></i><span>手机预览</span></button>
+        <button id="moreTools" title="更多" aria-expanded="false"><i data-icon="Ellipsis"></i></button>
+        <div id="secondary">
+          <button id="export" title="导出 600 × 1024 屏幕截图">
+            <i data-icon="Download"></i><span>导出画面</span>
+          </button>
+          <button id="about" title="设备规格"><i data-icon="Info"></i><span>设备规格</span></button>
+          <button id="guide" title="操作指南"><i data-icon="Keyboard"></i><span>操作指南</span></button>
+          <button id="full" title="全屏"><i data-icon="Maximize"></i></button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section id="stage" aria-label="设备预览">
+        <div class="segmented switch-view">
+          <button id="orbit"><i data-icon="Box"></i>3D 整机</button>
+          <button id="whole"><i data-icon="PanelTop"></i>正面</button>
+          <button id="screen"><i data-icon="RectangleVertical"></i>屏幕</button>
+          <button id="layers"><i data-icon="Layers"></i>分层</button>
+        </div>
+        <button id="focus" class="icon" title="专注预览"><i data-icon="PanelRightClose"></i></button>
+        <canvas id="product" aria-label="TimesCube 3D 整机，拖动旋转，双指缩放"></canvas>
+        <div id="loading3d" role="status">正在载入 3D 机身…</div>
+        <div id="tools3d">
+          <select id="view3d" aria-label="选择观察方向">
+            <option value="" disabled>视角</option>
+            <option value="front" selected>正面</option>
+            <option value="side">右侧</option>
+            <option value="rear">背面</option>
+            <option value="left">左侧</option>
+            <option value="top">顶部</option>
+            <option value="bottom">底部</option>
+            <optgroup label="工艺特写">
+              <option value="handle">顶部提手</option>
+              <option value="dial">主旋钮</option>
+              <option value="panel">侧板与扁旋钮</option>
+              <option value="vent">背部格栅</option>
+              <option value="foot">底脚与灯窗</option>
+            </optgroup>
+          </select>
+          <button id="minus3d" title="缩小"><i data-icon="Minus"></i></button>
+          <button id="magnification" title="还原缩放">100%</button>
+          <button id="plus3d" title="放大"><i data-icon="Plus"></i></button>
+          <button id="home3d" title="复位视角"><i data-icon="RotateCcw"></i></button>
+        </div>
+        <div id="orbitHint"><i data-icon="Move3d"></i><span>拖动旋转 · 滚轮缩放</span></div>
+        <div id="viewport">
+          <div id="device">
+            <div id="frame"></div>
+            <div class="optics rear"><span>独立背板</span></div>
+            <div class="optics led ceiling"></div>
+            <div class="optics led floor"></div>
+            <canvas width="600" height="1024" id="matter" aria-label="舱内实物占位"></canvas>
+            <div id="display">
+              <canvas width="600" height="1024" id="lcd" aria-label="TimesCube 设备画面"></canvas>
+              <div class="spill upper"></div>
+              <div class="spill lower"></div>
+              <div class="glass"></div>
+            </div>
+            <div class="hardware">
+              <button id="back" title="返回"><i data-icon="Undo2"></i></button>
+              <button id="knob" title="主旋钮 · 转动切换，按下确认"><span></span></button>
+              <button id="power" title="电源"><i data-icon="Power"></i></button>
+              <button id="side" title="RGB"></button>
+            </div>
+          </div>
+        </div>
+        <button class="step" id="prev" title="上一项"><i data-icon="ChevronLeft"></i></button>
+        <button class="step" id="next" title="下一项"><i data-icon="ChevronRight"></i></button>
+        <div class="zoom">
+          <label for="angle">视角</label><input type="range" min="-65" max="65" value="-40" id="angle" />
+          <button id="minus" title="缩小"><i data-icon="Minus"></i></button>
+          <button id="zoom" title="切换原始像素与适应窗口"></button>
+          <button id="plus" title="放大"><i data-icon="Plus"></i></button>
+          <button id="fit" title="适应窗口"><i data-icon="Scan"></i></button>
+        </div>
+      </section>
+      <aside>
+        <section id="keyPad" aria-labelledby="keyTitle">
+          <h2 id="keyTitle">
+            <i data-icon="SlidersHorizontal"></i><span id="keyLabel">按键模拟</span>
+            <span id="statusLabel">设备状态</span>
+            <output id="keyStatus" data-localized></output>
+          </h2>
+          <div id="keyDeck" role="group" aria-labelledby="keyLabel" data-localized></div>
+        </section>
+        <div id="dockTools" role="group" aria-label="模拟器">
+          <button id="openKeys" aria-controls="keyPad"><i data-icon="SlidersHorizontal"></i>按键</button>
+          <button id="openLight" aria-controls="lightPanel"><i data-icon="Sun"></i>灯效</button>
+          <button id="openContent" aria-controls="contentPanel"><i data-icon="LayoutGrid"></i>内容</button>
+          <button id="openDebug" aria-controls="debugPanel"><i data-icon="Activity"></i>调试</button>
+        </div>
+        <div id="dockBody">
+          <div id="lightPanel">
+            <section class="lights">
+              <h2><label for="light">屏幕光</label><input type="checkbox" id="light" /></h2>
+              <div id="colors"></div>
+              <div class="level">
+                <label for="screenBrightness">亮度</label>
+                <input type="range" id="screenBrightness" min="0" max="100" step="5" />
+                <output for="screenBrightness"></output>
+              </div>
+            </section>
+            <section class="lights base-lights">
+              <h2>
+                <label id="baseTitle" for="baseLight" title="底座 RGB 氛围灯"><span>底座 RGB 氛围灯</span></label>
+                <button id="seeBase" disabled title="底部"><i data-icon="Box"></i>底部</button>
+                <input type="checkbox" id="baseLight" />
+              </h2>
+              <div id="rgbZones" data-localized>
+                <span id="rgbLabel"></span>
+                <span id="rgbSample" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              </div>
+              <div class="level">
+                <label for="baseBrightness">亮度</label>
+                <input type="range" id="baseBrightness" min="0" max="100" step="5" />
+                <output for="baseBrightness"></output>
+              </div>
+            </section>
+          </div>
+          <div id="contentPanel" hidden>
+            <div class="tabs">
+              <button id="chamber"><i data-icon="Box"></i>空间舱</button>
+              <button id="faces"><i data-icon="Clock3"></i>表盘</button>
+              <button id="photos"><i data-icon="Image"></i>照片</button>
+            </div>
+            <section id="contents" class="library">
+              <h2>舱内实物</h2>
+              <div id="props" class="segmented">
+                <button><i data-icon="SquareDashed"></i>空舱</button>
+                <button><i data-icon="Bot"></i>手办</button>
+                <button><i data-icon="Sprout"></i>盆栽</button>
+              </div>
+              <div class="level">
+                <label for="size">大小</label><input type="range" id="size" min="50" max="110" /><output
+                  for="size"
+                ></output>
+              </div>
+              <div class="level">
+                <label for="heading">朝向</label><input type="range" id="heading" min="-180" max="180" /><output
+                  for="heading"
+                ></output>
+              </div>
+              <h2>前屏内容<button id="play" title="暂停动画"></button></h2>
+              <div id="scenes">
+                <button><i data-icon="Scan"></i>透明陈列</button>
+                <button><i data-icon="Fish"></i>赛博鱼缸</button>
+                <button><i data-icon="Trees"></i>浮空生态</button>
+              </div>
+              <div id="clips" hidden>
+                <button>斗鱼<small>视频</small></button>
+                <button>金鱼<small>视频</small></button>
+                <button>鲨鱼<small>视频</small></button>
+              </div>
+              <div class="row" id="cutoutRow" hidden>
+                <label for="cutout">模拟透显</label><input type="checkbox" id="cutout" />
+              </div>
+              <div class="row"><label for="clock">显示时间</label><input type="checkbox" id="clock" /></div>
+            </section>
+            <section id="library" class="library">
+              <h2><span id="title"></span><small id="count"></small></h2>
+              <div id="source" hidden><button id="mine">本机照片</button><button id="samples">示例</button></div>
+              <div id="cards"></div>
+              <div class="row" id="propRow">
+                <label for="displayProp">舱内实物</label>
+                <select id="displayProp">
+                  <option value="0">空舱</option>
+                  <option value="1">手办</option>
+                  <option value="2">盆栽</option>
+                </select>
+              </div>
+              <div id="album" hidden>
+                <input
+                  id="files"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  multiple
+                  hidden
+                />
+                <button id="import"><i data-icon="Plus"></i>导入照片</button>
+                <button id="remove" hidden>移除当前照片</button>
+                <div class="row">
+                  <label for="crop">显示方式</label
+                  ><select id="crop">
+                    <option value="cover">填满屏幕</option>
+                    <option value="contain">完整显示</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <label for="interval">自动轮播</label
+                  ><select id="interval">
+                    <option value="0">关闭</option>
+                    <option value="5">5 秒</option>
+                    <option value="15">15 秒</option>
+                    <option value="60">1 分钟</option>
+                  </select>
+                </div>
+                <div class="row"><label for="stamp">叠加时钟</label><input type="checkbox" id="stamp" /></div>
+                <p>导入的照片仅在当前页面使用，刷新后移除。</p>
+              </div>
+            </section>
+          </div>
+          <div id="debugPanel" hidden>
+            <h2><i data-icon="Activity"></i>设备状态</h2>
+            <div id="telemetry">
+              <div><span>当前页面</span><output id="currentPage" data-localized></output></div>
+              <div><span>逻辑画布</span><output>600 × 1024</output></div>
+              <div><span>设备预览</span><output id="activeView" data-localized></output></div>
+              <div><span>语言</span><output id="activeLanguages" data-localized></output></div>
+            </div>
+            <h2>按键记录<button id="clearEvents"><i data-icon="Trash2"></i>清空</button></h2>
+            <ol id="events" data-localized></ol>
+            <div id="utilities">
+              <button data-trigger="rulerButton"><i data-icon="Ruler"></i>比例尺</button>
+              <button data-trigger="export"><i data-icon="Download"></i>导出画面</button>
+              <button data-trigger="guide"><i data-icon="Keyboard"></i>操作指南</button>
+              <button data-trigger="review"><i data-icon="Workflow"></i>走查</button>
+            </div>
+            <footer>
+              <a id="firstUse" href="?preview=setup" target="_blank" rel="noopener">首次使用</a>
+              <button id="reset"><i data-icon="RotateCcw"></i>恢复默认设置</button>
+            </footer>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="settings" data-localized>
+      <div class="settingsBar">
+        <h1></h1>
+        <button title="完成"><i data-icon="X"></i></button>
+      </div>
+      <div id="localePanel" hidden></div>
+      <div id="phonePanel" hidden></div>
+    </dialog>
+    <dialog id="reviewRoom" data-localized aria-labelledby="reviewTitle"></dialog>
+    <dialog id="details">
+      <button class="close icon" title="关闭"><i data-icon="X"></i></button>
+      <article></article>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/main.js"></script>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute; inset: 0 auto auto 0; width: 0; height: 0">
+      <defs>
+        <filter id="ips-layer" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -.168 -.56 -.072 1 0" />
+        </filter>
+      </defs>
+    </svg>
+  </body>
+</html>

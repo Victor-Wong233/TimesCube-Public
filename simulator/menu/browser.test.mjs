@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import { chromium, webkit } from 'playwright'
+import { readFile } from 'node:fs/promises'
+
+const host = 'http://127.0.0.1:' + (process.env.TIMESCUBE_PORT || 4820) + '/'
+assert.ok((await fetch(host)).ok)
+for (const engine of [webkit, chromium]) {
+  const browser = await engine.launch({ headless: true })
+  try {
+    const tablet = engine === webkit
+    const page = await browser.newPage({
+      viewport: tablet ? { width: 744, height: 1133 } : { width: 1280, height: 880 },
+      hasTouch: true,
+      isMobile: tablet,
+      reducedMotion: tablet ? 'no-preference' : 'reduce',
+    })
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.setDefaultTimeout(15000)
+    const q = (selector) => page.locator(selector)
+    const wait = (name, cursor) =>
+      q(
+        '#lcd[data-page="' +
+          name +
+          '"][data-menu-settled=true]' +
+          (cursor === undefined ? '' : '[data-menu-cursor="' + cursor + '"]'),
+      ).waitFor({ state: 'attached' })
+    const press = async (...keys) => {
+      for (const key of keys) await page.keyboard.press(key)
+    }
+    const point = async (y) => {
+      const rect = await q('#lcd').boundingBox()
+      return [rect.x + rect.width * 0.5, rect.y + (rect.height * y) / 1024]
+    }
+    const tap = async (y) => page.touchscreen.tap(...(await point(y)))
+    await page.goto(host + '?preview=menu')
+    await wait('menu', 0)
+    assert.equal(await q('#screen').getAttribute('aria-pressed'), 'true')
+    assert.equal(await q('#lcd').getAttribute('lang'), 'zh-Hans')
+    assert.equal(await q('html').getAttribute('lang'), 'zh-Hans')
+    await tap(964)
+    await wait('menu', 0)
+    const animated = await page.evaluate(() => {
+      for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown']) {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      }
+      return document.querySelector('#lcd').dataset.menuSettled === 'false'
+    })
+    assert.equal(animated, tablet)
+    await wait('menu', 0)
+    await press('ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter')
+    await wait('language')
+    await press('ArrowUp', 'Escape')
+    await wait('group', 4)
+    assert.equal(await q('#lcdLocale').inputValue(), 'zh-Hans')
+    await press('Enter')
+    await tap(164)
+    await wait('group', 4)
+    assert.equal(await q('#lcdLocale').inputValue(), 'en')
+    assert.equal(await q('#uiLocale').inputValue(), 'zh-Hans')
+    await press('Escape')
+    if (tablet) await page.setViewportSize({ width: 1133, height: 744 })
+    await page.mouse.move(...(await point(640)))
+    await page.mouse.down()
+    await page.mouse.move(...(await point(340)), { steps: 4 })
+    await page.mouse.up()
+    await wait('menu', 0)
+    await tap(776)
+    await press('Enter')
+    await wait('screenBrightness')
+    await press('Escape', 'ArrowUp', 'Enter', 'ArrowLeft')
+    await wait('baseBrightness', 2)
+    await press('Escape', 'Escape', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter')
+    await wait('tool', 3)
+    await press('Escape')
+    await wait('group', 3)
+    if (!tablet) {
+      const [download] = await Promise.all([page.waitForEvent('download'), q('#export').click()])
+      const png = await readFile(await download.path())
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [600, 1024])
+      assert.equal(png.toString('base64'), await q('#lcd').evaluate((c) => c.toDataURL().split(',')[1]))
+    }
+    await page.reload()
+    await wait('menu', 0)
+    assert.equal(await q('#lcdLocale').inputValue(), 'en')
+    assert.equal(await q('#uiLocale').inputValue(), 'zh-Hans')
+    assert.equal(await page.evaluate(() => localStorage.getItem('timescube:v1')), null)
+    assert.deepEqual(errors, [])
+    console.log(engine.name(), '· menu, motion, touch, settings, language and reload OK')
+  } finally {
+    await browser.close()
+  }
+}

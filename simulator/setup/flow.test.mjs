@@ -1,0 +1,182 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { languages } from '../locale/catalog.js'
+import { calendarWarning, words } from './words.js'
+import { startSetup, setupInput, setupTap, setupTick, setupView, backButton } from './flow.js'
+import { languageHit } from './language.js'
+
+function wizard(settings = false, saved = {}) {
+  const s = {
+    deviceLanguage: 'zh-Hans',
+    wifi: '',
+    bound: false,
+    welcomed: settings,
+    choice: 2,
+    on: true,
+    ...saved,
+  }
+  startSetup(s, settings)
+  return s
+}
+const press = (s) => setupInput(s, 'enter')
+const back = (s) => setupInput(s, 'back')
+const turn = (s, delta) => setupInput(s, 'turn', delta)
+const tap = (s, row) => setupTap(s, row.x, row.y)
+function choose(s, key) {
+  const view = setupView(s)
+  const row = view.actions.find((item) => item.key === key)
+  assert.ok(row, key + ' missing at ' + s.setup.step)
+  return tap(s, row)
+}
+function finish(s, expected) {
+  assert.equal(setupTick(s, s.setup.since + 3000), true)
+  assert.equal(s.setup.step, expected)
+}
+
+test('Language focus previews all 19 languages without changing the saved LCD setting', () => {
+  assert.deepEqual(new Set(Object.keys(languages)), new Set(Object.keys(words)))
+  for (const [code, labels] of Object.entries(words)) {
+    assert.ok(calendarWarning[code]?.trim(), code)
+    for (const [key, value] of Object.entries(labels)) assert.ok(value?.trim(), code + ' ' + key)
+  }
+  const s = wizard()
+  assert.equal(s.setup.focus, 1)
+  back(s)
+  turn(s, -10)
+  assert.equal(s.setup.focus, 0)
+  assert.equal(setupView(s).title, 'Language')
+  assert.equal(s.deviceLanguage, 'zh-Hans')
+  turn(s, 40)
+  assert.equal(s.setup.focus, 18)
+  assert.equal(press(s), 'pl')
+  assert.equal(s.deviceLanguage, 'pl')
+  back(s)
+  assert.equal(s.setup.focus, 18)
+  assert.equal(setupView(s).list.filter((row) => row.active && row.saved).length, 1)
+  assert.equal(setupView(s).list.length, 12)
+  turn(s, -18)
+  assert.equal(s.setup.first, 0)
+  turn(s, 12)
+  assert.equal(s.setup.first, 1)
+  assert.equal(languageHit(s, 100, 128), 1)
+  assert.equal(languageHit(s, 100, 200), 2)
+  assert.equal(languageHit(s, 100, 992), -1)
+  assert.equal(tap(s, setupView(s).list[5]), 'ru')
+  choose(s, 'skip')
+  assert.equal(s.welcomed, true)
+  assert.equal(s.page, 'show')
+  assert.equal(s.wifi, '')
+  assert.equal(s.bound, false)
+})
+
+test('App pairing, connection, activation and consent are separate and cancelable', () => {
+  const s = wizard()
+  press(s)
+  press(s)
+  const start = s.setup.since
+  assert.equal(s.setup.step, 'pairing')
+  setupTick(s, start + 800)
+  assert.equal(s.setup.step, 'connecting')
+  setupTick(s, start + 1700)
+  assert.equal(s.setup.step, 'activating')
+  setupTick(s, start + 2500)
+  assert.equal(s.setup.step, 'success')
+  assert.equal(s.bound, false)
+  press(s)
+  assert.equal(s.setup.step, 'binding')
+  back(s)
+  assert.equal(setupTick(s, start + 9000), false)
+  assert.equal(s.setup.step, 'success')
+  turn(s, 1)
+  press(s)
+  assert.equal(s.wifi, 'Studio')
+  assert.equal(s.bound, false)
+  assert.equal(s.welcomed, true)
+
+  startSetup(s)
+  press(s)
+  press(s)
+  finish(s, 'success')
+  choose(s, 'grant')
+  finish(s, 'bound')
+  choose(s, 'done')
+  assert.equal(s.bound, true)
+  assert.equal(s.page, 'show')
+  assert.equal(s.setup, undefined)
+})
+
+test('Cancel, wrong sample password and timeout preserve the old network until Done', () => {
+  const s = wizard(true, { wifi: 'Guest' })
+  setupTap(s, 1, 1)
+  assert.equal(s.setup.step, 'network')
+  choose(s, 'scan')
+  tap(s, backButton)
+  assert.equal(setupTick(s, Date.now() + 10000), false)
+  press(s)
+  finish(s, 'list')
+  assert.equal(setupView(s).actions[s.setup.focus].key, 'Guest')
+  choose(s, 'Offline')
+  finish(s, 'failed')
+  assert.equal(s.setup.error, 'timeout')
+  choose(s, 'retry')
+  finish(s, 'failed')
+  choose(s, 'change')
+  choose(s, 'Studio')
+  choose(s, 'invalid')
+  finish(s, 'failed')
+  assert.equal(s.setup.error, 'wrong')
+  choose(s, 'retry')
+  assert.equal(s.setup.step, 'password')
+  choose(s, 'valid')
+  finish(s, 'success')
+  assert.equal(s.wifi, 'Guest')
+  press(s)
+  assert.equal(s.page, 'group')
+  assert.equal(s.choice, 2)
+  assert.equal(s.wifi, 'Studio')
+  assert.equal(s.bound, false)
+  assert.ok(!Object.hasOwn(s, 'password'))
+})
+
+test('Settings keeps Wi-Fi and App binding independent and confirms destructive actions', () => {
+  const s = wizard(true)
+  choose(s, 'bind')
+  assert.equal(s.setup.step, 'offline')
+  choose(s, 'scan')
+  finish(s, 'list')
+  choose(s, 'Guest')
+  finish(s, 'success')
+  press(s)
+  assert.equal(s.bound, false)
+  startSetup(s, true)
+  choose(s, 'bind')
+  choose(s, 'grant')
+  finish(s, 'bound')
+  press(s)
+  assert.equal(s.bound, true)
+  assert.equal(s.wifi, 'Guest')
+  startSetup(s, true)
+  choose(s, 'disconnect')
+  press(s)
+  assert.equal(s.wifi, 'Guest')
+  choose(s, 'disconnect')
+  choose(s, 'disconnect')
+  assert.equal(s.wifi, '')
+  assert.equal(s.bound, true)
+  startSetup(s, true)
+  Object.assign(s, { google: true, microsoft: true, calendarSource: 'google' })
+  choose(s, 'unbind')
+  press(s)
+  assert.equal(s.bound, true)
+  assert.equal(s.calendarSource, 'google')
+  assert.equal(s.google, true)
+  assert.equal(s.microsoft, true)
+  choose(s, 'unbind')
+  choose(s, 'unbind')
+  press(s)
+  assert.equal(s.bound, false)
+  assert.equal(s.google, false)
+  assert.equal(s.microsoft, false)
+  assert.equal(s.calendarSource, 'local')
+  assert.equal(s.page, 'group')
+})

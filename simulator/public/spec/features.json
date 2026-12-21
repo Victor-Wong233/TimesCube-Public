@@ -1,0 +1,1233 @@
+{
+  "version": "0.2.0",
+  "model": "03B",
+  "dimensions": {
+    "width": 600,
+    "height": 1024,
+    "panelWidth": 85.92,
+    "panelHeight": 154.214
+  },
+  "storage": "4 Gb",
+  "rotary": {
+    "detents": 20,
+    "pixelsPerStep": 15,
+    "lightStep": 5
+  },
+  "menuGeometry": {
+    "x": 300,
+    "y": 528,
+    "width": 450,
+    "height": 150,
+    "duration": 160
+  },
+  "languages": {
+    "en": "English",
+    "zh-Hans": "简体中文",
+    "zh-Hant": "繁體中文",
+    "ja": "日本語",
+    "de": "Deutsch",
+    "th": "ภาษาไทย",
+    "ru": "Русский",
+    "ko": "한국어",
+    "vi": "Tiếng Việt",
+    "fr": "Français",
+    "tr": "Türkçe",
+    "es": "Español",
+    "pt": "Português",
+    "id": "Indonesia",
+    "it": "Italiano",
+    "uk": "Українська",
+    "sv": "Svenska",
+    "da": "Dansk",
+    "pl": "Polski"
+  },
+  "groups": [
+    [
+      "setup",
+      "首次使用",
+      "First use"
+    ],
+    [
+      "face",
+      "我的表盘",
+      "My faces"
+    ],
+    [
+      "photo",
+      "相簿管理",
+      "Albums"
+    ],
+    [
+      "light",
+      "灯光控制",
+      "Lighting"
+    ],
+    [
+      "utility",
+      "实用工具",
+      "Utilities"
+    ],
+    [
+      "settings",
+      "设备设置",
+      "Settings"
+    ],
+    [
+      "nav",
+      "导航与电源",
+      "Navigation & power"
+    ],
+    [
+      "bay",
+      "模拟器 · 空间舱",
+      "Simulator chamber"
+    ],
+    [
+      "tool",
+      "显示与联调",
+      "Display & review"
+    ]
+  ],
+  "features": [
+    {
+      "id": "setup.language",
+      "scope": "device",
+      "start": "setup",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "首启与语言",
+        "entry": "新用户首次打开",
+        "action": "转动主旋钮浏览语言，确认简体中文，从配网页按返回",
+        "expect": "19 种语言，默认简体中文。确认后进入配网，返回保留选择",
+        "exit": "首屏返回不会跳过引导"
+      },
+      "en": {
+        "name": "First boot",
+        "entry": "New user",
+        "action": "Browse languages, choose Simplified Chinese and go back from setup",
+        "expect": "19 languages, default Simplified Chinese. Selection retained on return",
+        "exit": "Back cannot bypass setup"
+      }
+    },
+    {
+      "id": "setup.skip",
+      "scope": "device",
+      "start": "setup",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "离线进入主页",
+        "entry": "选择语言 → 配网",
+        "action": "选择跳过，按下进入菜单，转五格后返回",
+        "expect": "星环主页，菜单定位我的表盘。五项循环，顶部无品牌标题",
+        "exit": "返回星环，设备设置可重新配网"
+      },
+      "en": {
+        "name": "Offline start",
+        "entry": "Language → setup",
+        "action": "Skip, press the dial, turn five steps and go back",
+        "expect": "Orbit home → My faces. Five cards wrap without a brand heading",
+        "exit": "Back to Orbit. Reconnect in Settings"
+      }
+    },
+    {
+      "id": "setup.app",
+      "scope": "device",
+      "start": "setup",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "App 配网与绑定",
+        "entry": "选择语言 → 模拟 App 配网",
+        "action": "观察配对、连接和激活，选择授权绑定，再用暂不绑定重试",
+        "expect": "成功后进入主页。仅联网不代表已绑定，无真实账号授权",
+        "exit": "过程中返回取消，重新选择配网方式"
+      },
+      "en": {
+        "name": "App setup",
+        "entry": "Language → simulated app",
+        "action": "Watch pairing, connection and activation. Approve binding, then repeat and defer",
+        "expect": "Enter home. Connectivity is independent from simulated binding",
+        "exit": "Back cancels pending work"
+      }
+    },
+    {
+      "id": "setup.wifi",
+      "scope": "device",
+      "start": "setup",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "网络异常与重试",
+        "entry": "选择语言 → 搜索 Wi-Fi",
+        "action": "试密码错误、超时、重试与取消，再选开放网络连接",
+        "expect": "失败说明原因，取消后结果失效，连接成功后按下进主页",
+        "exit": "逐级退至配网，可跳过"
+      },
+      "en": {
+        "name": "Wi-Fi retries",
+        "entry": "Language → scan",
+        "action": "Test invalid password, timeout, retry and cancel. Connect to an open network",
+        "expect": "Show cause. Ignore cancelled work. Press on success for home",
+        "exit": "Back to setup or skip"
+      }
+    },
+    {
+      "id": "face.browse",
+      "scope": "device",
+      "start": "faces",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "主页快捷预览",
+        "entry": "星环主页，未下载表盘",
+        "action": "单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款",
+        "expect": "中心放大，上下各露两张。六款后接手办、盆栽，均叠加时间日期，再回星环",
+        "exit": "停止转动自动应用，按下进入菜单"
+      },
+      "en": {
+        "name": "Quick preview",
+        "entry": "Orbit, no downloads",
+        "action": "Tap either arrow or turn the dial to slide five cards. Continue through the figure and plant, then wrap",
+        "expect": "Large centre card with two visible above and two below. Six faces, then figure and plant with time and date, wrap to Orbit",
+        "exit": "Pause to apply. Press to open menu"
+      }
+    },
+    {
+      "id": "face.contrast",
+      "scope": "device",
+      "start": "sundial",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "明暗与遮挡",
+        "entry": "日晷与小手办",
+        "action": "切空舱、手办，再改深潜，调整屏幕光亮度",
+        "expect": "白底能辨认后壁与摆件，深色指针和背景遮光更多",
+        "exit": "切屏幕看原始画面"
+      },
+      "en": {
+        "name": "Light and dark",
+        "entry": "Sundial with a figurine",
+        "action": "Compare empty, figurine and Depth. Vary screen brightness",
+        "expect": "White reveals the back wall. Dark hands and backgrounds block more light",
+        "exit": "Screen shows original pixels"
+      }
+    },
+    {
+      "id": "face.locale",
+      "scope": "studio",
+      "start": "faces",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "日期与语言",
+        "entry": "语言 → 显示屏",
+        "action": "切换日语、泰语、德语，查看六款表盘和菜单",
+        "expect": "日期与设备菜单随显示屏改变。控制界面保持原语言，无裁切",
+        "exit": "关窗后保留选择"
+      },
+      "en": {
+        "name": "Date and locale",
+        "entry": "Languages → LCD",
+        "action": "Pick Japanese, Thai and German. Check six faces and the menu",
+        "expect": "Date and menu follow LCD language. Controls stay unchanged. No clipping",
+        "exit": "Close to retain selection"
+      }
+    },
+    {
+      "id": "face.actions",
+      "scope": "device",
+      "start": "library",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "款式与收藏",
+        "entry": "我的表盘",
+        "action": "旋转预览，按下收藏，按分类筛选，再应用。取消最后一个收藏",
+        "expect": "收藏标记、最近记录与空列表提示可辨，预览不更改原表盘",
+        "exit": "应用回主页，返回放弃预览"
+      },
+      "en": {
+        "name": "Preview and save",
+        "entry": "My faces",
+        "action": "Turn to preview, favourite, filter, apply. Remove the last favourite",
+        "expect": "Show saved state, recents and empty results. Preview does not apply",
+        "exit": "Apply to home or Back to discard"
+      }
+    },
+    {
+      "id": "face.market",
+      "scope": "device",
+      "start": "market",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "表盘市场",
+        "entry": "我的表盘 → 表盘市场",
+        "action": "按分类预览，先取消下载，再完成。回列表应用，检查主页快切后试移除",
+        "expect": "下载款排在摆件前。确认移除后退出快切序列，内置款保留",
+        "exit": "返回分类，再回我的表盘"
+      },
+      "en": {
+        "name": "Face store",
+        "entry": "My faces → Store",
+        "action": "Pick a category, preview, cancel a download and retry. Apply and check quick preview, then remove",
+        "expect": "Downloads appear before objects. Removal requires confirmation and updates the sequence",
+        "exit": "Back to categories, then library"
+      }
+    },
+    {
+      "id": "face.offline",
+      "scope": "device",
+      "start": "library",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "市场离线反馈",
+        "entry": "离线 → 我的表盘",
+        "action": "进入表盘市场，选择一款尝试下载",
+        "expect": "显示联网提示，本地列表不新增，原表盘仍可用",
+        "exit": "返回主菜单，可到设备设置配网"
+      },
+      "en": {
+        "name": "Offline store",
+        "entry": "Offline → My faces",
+        "action": "Choose a store face to download",
+        "expect": "Prompt to connect. Installed faces remain available and unchanged",
+        "exit": "Back to menu, Wi-Fi in Settings"
+      }
+    },
+    {
+      "id": "photo.import",
+      "scope": "device",
+      "start": "photos",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "导入与移除",
+        "entry": "照片 → 导入照片",
+        "action": "多选横竖图片，混入损坏文件，逐张移除",
+        "expect": "有效照片可切换，无效文件提示。移除最后一张回示例，刷新清空导入",
+        "exit": "返回表盘"
+      },
+      "en": {
+        "name": "Import and remove",
+        "entry": "Photos → Import",
+        "action": "Mix portrait, landscape and broken files, then remove one by one",
+        "expect": "Valid files remain usable. Errors are reported. Last removal returns to samples. Reload clears imports",
+        "exit": "Back returns to clock"
+      }
+    },
+    {
+      "id": "photo.crop",
+      "scope": "device",
+      "start": "photos",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "构图与叠字",
+        "entry": "照片 → 示例",
+        "action": "对横图切换填满和完整显示，开启叠加时钟",
+        "expect": "填满等比居中裁切，完整模式留边，时钟位于下方",
+        "exit": "关闭叠字可看原照片"
+      },
+      "en": {
+        "name": "Fit and overlay",
+        "entry": "Photos → Samples",
+        "action": "Switch Fill and Fit on a landscape image, enable clock",
+        "expect": "Fill crops centrally. Fit adds margins. Clock appears near the bottom",
+        "exit": "Turn clock off for original photo"
+      }
+    },
+    {
+      "id": "photo.loop",
+      "scope": "device",
+      "start": "photos",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "轮播与中断",
+        "entry": "照片 → 自动轮播",
+        "action": "选五秒，打开菜单等待六秒，退出再等五秒",
+        "expect": "菜单和息屏期间不换图。返回重新计时，仅在当前图库循环",
+        "exit": "关闭轮播停在当前图"
+      },
+      "en": {
+        "name": "Playback and pause",
+        "entry": "Photos → Slideshow",
+        "action": "Pick 5 s, enter menu for 6 s, exit and wait 5 s",
+        "expect": "No advance in menu or sleep. Restart timer on return, wrap in the same album",
+        "exit": "Off keeps the current image"
+      }
+    },
+    {
+      "id": "photo.gallery",
+      "scope": "device",
+      "start": "albums",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "选图与展示",
+        "entry": "相簿管理 → 示例",
+        "action": "旋转浏览网格，按下看大图，再按下进入操作，应用到主页",
+        "expect": "主页显示所选照片，旋转只在该相簿切换",
+        "exit": "操作 → 大图 → 网格 → 相簿管理。照片主页返回表盘"
+      },
+      "en": {
+        "name": "Choose a photo",
+        "entry": "Albums → Samples",
+        "action": "Turn in the grid, press to preview, press for actions, apply to home",
+        "expect": "Display chosen photo and cycle inside that album",
+        "exit": "Back through preview and grid. Photo home returns to clock"
+      }
+    },
+    {
+      "id": "photo.remove",
+      "scope": "device",
+      "start": "albums",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "本机照片与移除",
+        "entry": "相簿管理 → 本机照片",
+        "action": "检查空态。试用中在内容面板导入，进大图操作，先取消再确认移除",
+        "expect": "移除默认取消，只影响本次导入，示例和磁盘原件不受影响",
+        "exit": "确认后检查网格与空态"
+      },
+      "en": {
+        "name": "Local removal",
+        "entry": "Albums → Local",
+        "action": "Check empty state. Use Content to import, open photo actions. Cancel then remove",
+        "expect": "Cancel by default. Only session photos change, never original files or samples",
+        "exit": "Check grid and empty state"
+      }
+    },
+    {
+      "id": "light.split",
+      "scope": "device",
+      "start": "screenBrightness",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "屏幕光亮度",
+        "entry": "灯光控制 → 屏幕光 → 亮度",
+        "action": "旋转到上限，反向一格后返回。再进入调低一格并按下",
+        "expect": "每格 5 个百分点，统一调光，实时生效。两种退出均保留，底座不变",
+        "exit": "回亮度行，再退至主菜单"
+      },
+      "en": {
+        "name": "Screen brightness",
+        "entry": "Lighting → Screen → Brightness",
+        "action": "Turn to maximum, reverse once and go back. Reopen, dim one step and press",
+        "expect": "Unified live 5-point steps. Both exits retain the level. RGB is unchanged",
+        "exit": "Return to the same row, then main menu"
+      }
+    },
+    {
+      "id": "light.menu",
+      "scope": "device",
+      "start": "screenColor",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "屏幕光颜色",
+        "entry": "灯光控制 → 屏幕光 → 颜色",
+        "action": "旋转浏览七色，返回后重进，再选一种颜色并确认",
+        "expect": "返回保留旧色，按下才应用。屏幕亮度和底座不变",
+        "exit": "回颜色行，再退至主菜单"
+      },
+      "en": {
+        "name": "Screen colour",
+        "entry": "Lighting → Screen → Colour",
+        "action": "Browse seven colours and go back. Reopen, choose a colour and press",
+        "expect": "Back keeps the old colour. Only confirmation applies. Brightness and RGB are unchanged",
+        "exit": "Back to Colour, then main menu"
+      }
+    },
+    {
+      "id": "light.rgb",
+      "scope": "device",
+      "start": "base",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "底座开关与反光",
+        "entry": "灯光控制 → 底座 RGB 氛围灯 → 开关",
+        "action": "底部检查四区，复位看正面。按下关闭，再按开启",
+        "expect": "焦点留在开关行。四区联动，正面有桌面反光，底视图无桌面光斑，关灯无残光",
+        "exit": "退至主菜单，复位视角"
+      },
+      "en": {
+        "name": "Base and reflection",
+        "entry": "Lighting → Base RGB → Switch",
+        "action": "Check four zones from below, reset to front and toggle twice",
+        "expect": "Keep focus. All zones respond together. Desk reflection is visible from the front, hidden below and absent when off",
+        "exit": "Back to menu. Reset camera"
+      }
+    },
+    {
+      "id": "light.zones",
+      "scope": "device",
+      "start": "baseMode",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "灯光选择",
+        "entry": "灯光控制 → 底座 RGB 氛围灯 → 灯光选择",
+        "action": "切换静态灯光与动态灯效，先返回再确认。分别设定一种，来回切换",
+        "expect": "返回不改类型。确认后四区一起切换，两类各自记住上次选择",
+        "exit": "回灯光选择行，核对下一行名称"
+      },
+      "en": {
+        "name": "Lighting type",
+        "entry": "Lighting → Base RGB → Lighting type",
+        "action": "Switch static and dynamic. Cancel, then confirm. Set one option per type and switch back",
+        "expect": "Back keeps the type. Press changes all four zones together. Each type recalls its own choice",
+        "exit": "Check the next row after returning"
+      }
+    },
+    {
+      "id": "light.effect",
+      "scope": "device",
+      "start": "baseEffect",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "静态灯光与动态灯效",
+        "entry": "灯光控制 → 底座 RGB 氛围灯 → 当前类型",
+        "action": "试选后返回，重进确认。分别浏览 8 种静态灯光和 8 种动态灯效",
+        "expect": "返回保留原选择，确认后四区联动，屏幕光保持不变",
+        "exit": "回当前类型原行，重进核对选中项"
+      },
+      "en": {
+        "name": "Static and dynamic",
+        "entry": "Lighting → Base RGB → Current type",
+        "action": "Choose, cancel, reopen and confirm. Browse eight static and eight dynamic presets",
+        "expect": "Back keeps the previous selection. Press applies across all four zones and leaves screen lighting unchanged",
+        "exit": "Reopen the same row to verify selection"
+      }
+    },
+    {
+      "id": "light.level",
+      "scope": "device",
+      "start": "baseBrightness",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "底座亮度",
+        "entry": "灯光控制 → 底座 RGB 氛围灯 → 亮度",
+        "action": "逐格调低，按下。重进调高后返回",
+        "expect": "四区亮度实时联动，每格 5 个百分点。屏幕亮度和所选灯效不变",
+        "exit": "按下或返回均保留，回底座亮度行"
+      },
+      "en": {
+        "name": "Base brightness",
+        "entry": "Lighting → Base RGB → Brightness",
+        "action": "Dim in steps and press. Reopen, increase and go back",
+        "expect": "All four zones change together in live 5-point steps. Screen brightness and the current effect stay fixed",
+        "exit": "Press or Back keeps the level and restores focus"
+      }
+    },
+    {
+      "id": "light.dimmer",
+      "scope": "device",
+      "start": "faces",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "侧面扁旋钮",
+        "entry": "星环主页 → 实用工具 → 秒表",
+        "action": "启动秒表。短按侧旋钮熄屏，等 3 秒后再按。用 S 熄屏后试转动或按 [ / ]",
+        "expect": "原页唤醒，计时连续，RGB 不变。转动可唤醒并调屏幕亮度，每格 5 个百分点",
+        "exit": "暂停并归零，逐级回主页"
+      },
+      "en": {
+        "name": "Side dial",
+        "entry": "Home → Utilities → Stopwatch",
+        "action": "Start, press the side dial to blank, wait 3 s and press again. Blank with S and turn or use [ / ]",
+        "expect": "Wake on the same stopwatch with elapsed time intact. RGB stays unchanged. Turning wakes and adjusts screen brightness in 5-point steps",
+        "exit": "Pause, reset and return home"
+      }
+    },
+    {
+      "id": "light.keys",
+      "scope": "device",
+      "start": "faces",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "灯光键短按与长按",
+        "entry": "星环主页 → 底座 RGB 开启",
+        "action": "短按灯光键，长按 800 ms 关灯并松手，短按点亮，再用 L 长按两次",
+        "expect": "短按在当前类型循环，关闭时点亮并切下一项。长按只开关，松手不换效果，屏幕不变",
+        "exit": "恢复原灯效，核对仍在主页"
+      },
+      "en": {
+        "name": "Light key",
+        "entry": "Home with base RGB on",
+        "action": "Tap the key. Hold 800 ms to switch off and release. Tap once, then hold L twice",
+        "expect": "Tap advances within the current type, turning RGB on if off. Hold only toggles RGB. No extra action on release. Screen is unchanged",
+        "exit": "Restore the original effect on home"
+      }
+    },
+    {
+      "id": "utility.pomodoro",
+      "scope": "device",
+      "start": "pomodoro",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "番茄钟",
+        "entry": "实用工具 → 番茄钟",
+        "action": "设置专注时长、休息和轮次。开始、暂停、继续，提前返回",
+        "expect": "暂停时计时静止，阶段切换有画面反馈，提前结束不在后台继续",
+        "exit": "提前结束后再按返回，回到工具原行"
+      },
+      "en": {
+        "name": "Pomodoro",
+        "entry": "Utilities → Pomodoro",
+        "action": "Set work, breaks and repeats. Start, pause, resume and leave early",
+        "expect": "Pause freezes time, transitions have visual feedback. Early exit stops plan",
+        "exit": "Back again after ending to leave"
+      }
+    },
+    {
+      "id": "utility.stopwatch",
+      "scope": "device",
+      "start": "stopwatch",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "秒表",
+        "entry": "实用工具 → 秒表",
+        "action": "开始、分段计次，返回再进入，暂停查看记录，归零",
+        "expect": "离页继续运行，暂停读数固定，归零清除计次",
+        "exit": "返回工具列表"
+      },
+      "en": {
+        "name": "Stopwatch",
+        "entry": "Utilities → Stopwatch",
+        "action": "Start, record laps, leave and reopen. Pause to review laps. Reset",
+        "expect": "Runs off-page. Pause freezes time. Reset clears laps",
+        "exit": "Back to tools"
+      }
+    },
+    {
+      "id": "utility.countdown",
+      "scope": "device",
+      "start": "countdown",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "倒计时",
+        "entry": "实用工具 → 倒计时",
+        "action": "调整为 1 分钟，开始、暂停、继续，退出等待结束",
+        "expect": "剩余时间正确，到期有视觉提示，无声音。归零可以重新计时",
+        "exit": "返回工具，运行中离页继续"
+      },
+      "en": {
+        "name": "Countdown",
+        "entry": "Utilities → Countdown",
+        "action": "Set 1 minute. Start, pause, resume and leave until completion",
+        "expect": "Visual, silent completion. Reset to start again",
+        "exit": "Back to tools. Runs off-page"
+      }
+    },
+    {
+      "id": "utility.scoreboard",
+      "scope": "device",
+      "start": "scoreboard",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "计分板",
+        "entry": "实用工具 → 计分板",
+        "action": "切换双方，按下进入编辑，旋转加减分，先取消再确认重置",
+        "expect": "只改变所选一侧，0–999 分。确认重置后双方清零",
+        "exit": "按下或返回结束编辑，再返回工具"
+      },
+      "en": {
+        "name": "Scoreboard",
+        "entry": "Utilities → Scoreboard",
+        "action": "Choose side, press to edit, turn to score. Cancel then confirm reset",
+        "expect": "Only selected side changes within 0–999. Reset clears both",
+        "exit": "Press or Back leaves edit. Back to tools"
+      }
+    },
+    {
+      "id": "utility.calendar",
+      "scope": "device",
+      "start": "calendar",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "日期与日程",
+        "entry": "实用工具 → 日历",
+        "action": "转动跨月，按下查看日程，切换月份并回今天",
+        "expect": "高亮随选择移动，无日程有空态，回今天定位正确",
+        "exit": "日程 → 月历 → 实用工具"
+      },
+      "en": {
+        "name": "Calendar",
+        "entry": "Utilities → Calendar",
+        "action": "Turn across a month boundary, open agenda, change month and return to today",
+        "expect": "Selection tracks focus, empty dates show feedback, today highlighted",
+        "exit": "Agenda → month → tools"
+      }
+    },
+    {
+      "id": "utility.authorization",
+      "scope": "device",
+      "start": "calendarBound",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "授权与解除",
+        "entry": "联网并绑定 App → 日历设置",
+        "action": "选 Google 或 Microsoft，先取消再授权，查看示例日程，再解除",
+        "expect": "仅演示授权，不访问真实账号。取消不改变来源，离线时检查缓存",
+        "exit": "退回月历，再回实用工具"
+      },
+      "en": {
+        "name": "Calendar access",
+        "entry": "Connected and bound → Calendar settings",
+        "action": "Pick Google or Microsoft, cancel then authorise. Inspect a demo event and unlink",
+        "expect": "Simulation only. No real accounts. Cancel keeps source. Check cache offline",
+        "exit": "Back to month, then tools"
+      }
+    },
+    {
+      "id": "settings.night",
+      "scope": "device",
+      "start": "night",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "夜间模式",
+        "entry": "设备设置 → 夜间模式",
+        "action": "开启后设置跨午夜时段和亮度，再关闭",
+        "expect": "关闭隐藏关联项，开启可调起止时间和亮度，检查生效边界",
+        "exit": "返回设备设置原行"
+      },
+      "en": {
+        "name": "Night mode",
+        "entry": "Settings → Night mode",
+        "action": "Enable, set overnight hours and brightness, then disable",
+        "expect": "Dependent controls hidden when off. Check hour boundaries",
+        "exit": "Back to settings row"
+      }
+    },
+    {
+      "id": "settings.temperature",
+      "scope": "device",
+      "start": "temperature",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "色温滑条",
+        "entry": "设备设置 → 色温",
+        "action": "旋转从较冷逐级调至较暖，返回后重进，再调节并按下",
+        "expect": "滑条与浅色区域同步预览。返回恢复旧值，确认后保留新值",
+        "exit": "回到设备设置的色温行"
+      },
+      "en": {
+        "name": "Temperature slider",
+        "entry": "Settings → Temperature",
+        "action": "Turn from cooler to warmer, go back, reopen, adjust and press",
+        "expect": "Slider and pale areas preview together. Back restores the old value, press to keep the new one",
+        "exit": "Return to Temperature in Settings"
+      }
+    },
+    {
+      "id": "settings.slideshow",
+      "scope": "device",
+      "start": "slideshow",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "照片播放",
+        "entry": "设备设置 → 照片播放",
+        "action": "设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对",
+        "expect": "两处共用同一组照片偏好，不切换当前主页",
+        "exit": "返回照片播放，再返回设备设置"
+      },
+      "en": {
+        "name": "Photo playback",
+        "entry": "Settings → Photos",
+        "action": "Set fit, interval and overlay. Verify in Albums",
+        "expect": "Shared photo settings, unchanged home",
+        "exit": "Back to playback then settings"
+      }
+    },
+    {
+      "id": "settings.wifi",
+      "scope": "device",
+      "start": "wifi",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "Wi-Fi 与绑定",
+        "entry": "设备设置 → Wi-Fi",
+        "action": "取消连接再重试，检查未联网提示、授权绑定、解绑确认及断开",
+        "expect": "仅模拟。取消保留原连接或绑定，断网不等于解绑",
+        "exit": "退出配网，回到 Wi-Fi 行"
+      },
+      "en": {
+        "name": "Wi-Fi and binding",
+        "entry": "Settings → Wi-Fi",
+        "action": "Cancel then reconnect. Test offline prompt, bind, confirm unbind and disconnect",
+        "expect": "Simulation only. Cancel keeps connection or binding. Disconnect does not unbind",
+        "exit": "Back to Wi-Fi row"
+      }
+    },
+    {
+      "id": "settings.date",
+      "scope": "device",
+      "start": "dateTime",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "日期与时间",
+        "entry": "设备设置 → 日期与时间",
+        "action": "切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间",
+        "expect": "仅手动时显示编辑入口，核对本地与 UTC 偏移跨日",
+        "exit": "返回取消时区，按下应用，再恢复自动"
+      },
+      "en": {
+        "name": "Date and time",
+        "entry": "Settings → Date and time",
+        "action": "Toggle 24-hour time and date order. Try a UTC offset and manual time",
+        "expect": "Editors only in manual mode. Check dates across time zones",
+        "exit": "Back cancels time zone. Press to apply. Restore automatic time"
+      }
+    },
+    {
+      "id": "tool.lang",
+      "scope": "studio",
+      "start": "lcd",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "双语言与重访",
+        "entry": "语言 → 模拟器 / 显示屏",
+        "action": "首访检查双简中。设界面英文，在设备设置切显示语言，先取消再确认并刷新",
+        "expect": "两套选择分开保存，列表同序。取消保留原语言",
+        "exit": "语言面板可独立切回"
+      },
+      "en": {
+        "name": "Independent languages",
+        "entry": "Language → UI and LCD",
+        "action": "Check both start in Simplified Chinese. Set UI to English. Cancel then confirm an LCD choice and reload",
+        "expect": "Independent saved choices. Back cancels, order stays fixed",
+        "exit": "Set each language back separately"
+      }
+    },
+    {
+      "id": "settings.specs",
+      "scope": "device",
+      "start": "specs",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "设备规格",
+        "entry": "设备设置 → 设备规格",
+        "action": "核对产品名称、面板参数、分辨率和存储容量",
+        "expect": "7 英寸 IPS，600 × 1024，存储空间 4 Gb，未将容量当作运行内存",
+        "exit": "返回设备设置"
+      },
+      "en": {
+        "name": "Device info",
+        "entry": "Settings → Device info",
+        "action": "Verify model, panel, resolution and storage",
+        "expect": "7-inch IPS, 600 × 1024 and 4 Gb of storage. RAM unspecified",
+        "exit": "Back to Settings"
+      }
+    },
+    {
+      "id": "nav.menu",
+      "scope": "device",
+      "start": "menu",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "菜单与返回",
+        "entry": "任一展示页按主旋钮",
+        "action": "转五格，经灯光控制进入屏幕光亮度，再按三次返回",
+        "expect": "焦点卡片居中，重叠处选前卡。逐层退至亮度行、主菜单和原展示",
+        "exit": "旋钮打开菜单，返回收起"
+      },
+      "en": {
+        "name": "Menu stack",
+        "entry": "Press the dial on any display",
+        "action": "Cycle five, open Lighting → Screen brightness and go back three times",
+        "expect": "Front card wins overlaps. Restore focus, then previous display",
+        "exit": "Press to enter, Back to close"
+      }
+    },
+    {
+      "id": "nav.dial",
+      "scope": "device",
+      "start": "faces",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "主旋钮步进",
+        "entry": "星环主页",
+        "action": "快速向右两格再退一格。停稳后再转，立即按下或熄屏",
+        "expect": "停转 160 ms 应用深潜，再过 1200 ms 收起。按下进菜单或熄屏均丢弃待选项",
+        "exit": "返回保留已应用的深潜"
+      },
+      "en": {
+        "name": "Dial steps",
+        "entry": "Orbit home",
+        "action": "Turn two steps forward and one back quickly. Once settled, turn then immediately press or blank the screen",
+        "expect": "After 160 ms apply Depth. Hide cards 1200 ms later. Opening the menu or blanking drops pending changes",
+        "exit": "Back keeps the applied face"
+      }
+    },
+    {
+      "id": "nav.power",
+      "scope": "device",
+      "start": "photos",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "整机休眠与唤醒",
+        "entry": "照片展示",
+        "action": "按 P，转动、调灯，再按主旋钮唤醒",
+        "expect": "整机休眠期间忽略旋转和调灯，唤醒恢复原照片与灯光",
+        "exit": "返回进入表盘"
+      },
+      "en": {
+        "name": "Sleep and wake",
+        "entry": "Photo display",
+        "action": "Press P, turn and dim, then press dial",
+        "expect": "While asleep settings stay fixed. Wake restores photo and lighting",
+        "exit": "Back returns to clock"
+      }
+    },
+    {
+      "id": "nav.touch",
+      "scope": "device",
+      "start": "faces",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "触摸与旋转",
+        "entry": "正面视图",
+        "action": "横滑预览，改到 3D 整机单指拖动机身，再双指缩放",
+        "expect": "正面可见五卡，3D 拖动机身只转视角。双指结束无误点",
+        "exit": "弯箭头复位视角"
+      },
+      "en": {
+        "name": "Touch and orbit",
+        "entry": "Front view",
+        "action": "Swipe on the front, then drag the 3D shell and pinch",
+        "expect": "Swipe shows five cards. Dragging the shell only orbits. No tap after pinch",
+        "exit": "Use the reset arrow"
+      }
+    },
+    {
+      "id": "bay.prop",
+      "scope": "studio",
+      "start": "chamber",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "实物与透明前屏",
+        "entry": "空间舱 → 透明陈列",
+        "action": "内容面板选手办或盆栽，再调大小和朝向。试空舱，关闭时钟",
+        "expect": "空舱禁用实物调节。实物位于显示层之后，关闭时钟后导出透明图",
+        "exit": "选回手办并开启时间"
+      },
+      "en": {
+        "name": "Objects and clear LCD",
+        "entry": "Chamber → Clear",
+        "action": "Choose a figure or plant in Content. Adjust size and angle. Try Empty and hide clock",
+        "expect": "Empty disables object controls. Objects stay behind LCD. Export is transparent without the clock",
+        "exit": "Restore figure and time"
+      }
+    },
+    {
+      "id": "bay.digital",
+      "scope": "studio",
+      "start": "reef",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "数字场景",
+        "entry": "空间舱 → 赛博鱼缸",
+        "action": "暂停、继续，再在内容面板选择浮空生态",
+        "expect": "动画停止和恢复，摆件姿态不受影响。暂停后时钟仍计时",
+        "exit": "选择透明陈列退出"
+      },
+      "en": {
+        "name": "Digital scenes",
+        "entry": "Chamber → Aquarium",
+        "action": "Pause and resume, then pick Ecosystem in Content",
+        "expect": "Motion stops and resumes. Prop pose stays fixed. Clock continues when paused",
+        "exit": "Return to clear display"
+      }
+    },
+    {
+      "id": "bay.clips",
+      "scope": "studio",
+      "start": "chamber",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "本地视频",
+        "entry": "有三个代理视频的开发服务",
+        "action": "分别播放斗鱼、金鱼、鲨鱼，开关模拟透显",
+        "expect": "画面 600 × 1024，无声。代理不全或手机静态包中隐藏入口",
+        "exit": "选透明陈列，重新勾选显示时间"
+      },
+      "en": {
+        "name": "Local clips",
+        "entry": "Dev server with all proxies",
+        "action": "Play betta, goldfish and shark. Toggle transmission",
+        "expect": "Silent 600 × 1024. Entries hidden without all files or on phone builds",
+        "exit": "Choose Clear and turn clock back on"
+      }
+    },
+    {
+      "id": "tool.scale",
+      "scope": "physical",
+      "start": "scale",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "实物标尺",
+        "entry": "比例尺 → 校准",
+        "action": "实体尺对准基准线，应用原大，换屏后再测",
+        "expect": "核对两边毫米数及裁切提示，原大允许平移。记录尺读数与误差",
+        "exit": "选择适应窗口"
+      },
+      "en": {
+        "name": "Physical ruler",
+        "entry": "Ruler → Calibration",
+        "action": "Match the reference to a real ruler. Apply actual size, then retest on another screen",
+        "expect": "Measure both axes, check crop and pan. Record measurements and errors",
+        "exit": "Select Fit"
+      }
+    },
+    {
+      "id": "tool.pixel",
+      "scope": "studio",
+      "start": "screen",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "像素与导出",
+        "entry": "屏幕 → 比例尺",
+        "action": "切换像素倍率、图纸比例和测试图，导出 PNG",
+        "expect": "图区可变宽，圆形按方案变化。导出始终为 600 × 1024，不混入标尺及外壳",
+        "exit": "关闭测试图，恢复适应"
+      },
+      "en": {
+        "name": "Pixels and export",
+        "entry": "Screen → Ruler",
+        "action": "Try integer ratios, drawing aspect, test pattern and export",
+        "expect": "Width and circle follow the reference. PNG stays 600 × 1024 with no overlays or shell",
+        "exit": "Hide chart and fit"
+      }
+    },
+    {
+      "id": "tool.mobile",
+      "scope": "physical",
+      "start": "phone",
+      "view": "whole",
+      "zh-Hans": {
+        "name": "手机同网预览",
+        "entry": "电脑 → 手机预览",
+        "action": "启动服务，手机扫码，旋转、缩放并刷新页面",
+        "expect": "手机有模型与菜单，原件与本机视频不可见。新浏览器不能复用旧码",
+        "exit": "在电脑停止本次预览"
+      },
+      "en": {
+        "name": "Phone over LAN",
+        "entry": "Desktop → Phone preview",
+        "action": "Start, scan, orbit, pinch and reload on phone",
+        "expect": "Model and menu available. No originals or local clips. New browsers cannot reuse the code",
+        "exit": "Stop this session on desktop"
+      }
+    },
+    {
+      "id": "tool.camera",
+      "scope": "studio",
+      "start": "chamber",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "整机与回退",
+        "entry": "3D 整机 → 视角",
+        "action": "核对六面和五个特写，再模拟模型加载失败",
+        "expect": "正常时正面同源。失败时转平面预览，能用表盘和照片",
+        "exit": "复位或重载模型"
+      },
+      "en": {
+        "name": "Camera and fallback",
+        "entry": "3D → View",
+        "action": "Check six views and five details, then block the GLB",
+        "expect": "Front shares the model. A failed load uses flat preview with clock and photos",
+        "exit": "Reset view or reload"
+      }
+    },
+    {
+      "id": "tool.memory",
+      "scope": "studio",
+      "start": "chamber",
+      "view": "orbit",
+      "zh-Hans": {
+        "name": "偏好与重置",
+        "entry": "正常模式 → 空间舱",
+        "action": "修改摆件、两组灯和语言，刷新后恢复默认设置",
+        "expect": "导入仅在当前页，重置保留语言、配网、标尺和走查记录",
+        "exit": "回星环与默认灯值"
+      },
+      "en": {
+        "name": "Preferences and reset",
+        "entry": "Normal mode → Chamber",
+        "action": "Change prop, lights and language. Reload and reset",
+        "expect": "Imports are temporary. Reset keeps language, network, calibration and reviews",
+        "exit": "Return to Orbit and default lighting"
+      }
+    }
+  ],
+  "controlRules": [
+    [
+      "主旋钮 · 旋转",
+      "Turn dial",
+      "← → ↑ ↓",
+      "主页左右键或主旋钮滑动五卡，空舱、数字场景和视频从上次表盘起步。停转 160 ms 应用最后一项。照片按相簿切换，列表移动焦点，亮度每格 ±5%。每圈 20 格，每格 18° 或 15 CSS px。",
+      "Arrows or dial slide five cards. Empty, digital and video scenes start from the last face. Pause 160 ms to apply the last item. Browse album photos or list rows. Brightness steps by 5 points. 20 steps per turn, 18° or 15 CSS px each."
+    ],
+    [
+      "主旋钮 · 按压",
+      "Press dial",
+      "Enter",
+      "确认语言和配网。主页按下打开菜单，丢弃尚未应用的快切目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。",
+      "Confirm setup. Press on home to open the menu and drop pending previews. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row."
+    ],
+    [
+      "返回键",
+      "Back",
+      "Esc / ⌫",
+      "逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和色温。配网中返回取消。照片回表盘，番茄钟离页结束。Esc 优先关弹窗。",
+      "Go up one level. Back does not undo a quick switch. Keep brightness and discard pending colour, type, effect or temperature. Cancel setup. Photos return to clock. Exit ends Pomodoro. Esc closes dialogs first."
+    ],
+    [
+      "电源键",
+      "Power",
+      "P",
+      "切换整机休眠和唤醒。休眠收起菜单并暂停轮播，忽略旋转和调灯。按电源或主旋钮唤醒。",
+      "Sleep or wake the whole device. Sleep closes menus, pauses slides and ignores turns and lighting input. Press Power or the main dial to wake."
+    ],
+    [
+      "侧面扁旋钮",
+      "Side dial",
+      "[ / ] · S",
+      "转动或按 [ / ] 唤醒并统一调节屏幕光亮度，每格 5 个百分点。短按或按 S 熄屏或唤醒。丢弃未应用的快切目标，保留页面、计时和 RGB。",
+      "Turn or use [ / ] to wake and adjust screen brightness in 5-point steps. Press or use S to blank or wake. Drop any pending preview. Keep the page, timers and RGB."
+    ],
+    [
+      "灯光键",
+      "Light key",
+      "L",
+      "短按在当前类型中循环，底座关闭时点亮并切下一项。长按满 800 ms 仅切换 RGB 开关，保留原效果。屏幕光不变。",
+      "Tap for the next preset within the current type, turning RGB on if off. Hold for 800 ms to toggle RGB once and keep the preset. Screen lighting stays unchanged."
+    ],
+    [
+      "前屏与手势",
+      "Screen gestures",
+      "↔",
+      "轻点展示页打开菜单。正面与屏幕横滑超过 32 px 切换。列表也可竖滑，放大后拖动平移。3D 单指转机身，双指缩放。",
+      "Tap to open menu. Swipe over 32 px on Front or Screen. Lists also swipe vertically. Drag an enlarged screen to pan. In 3D drag to orbit and pinch to zoom."
+    ]
+  ],
+  "standardGroups": [
+    [
+      "显示基准",
+      "Display baseline",
+      [
+        [
+          "600 × 1024",
+          "竖屏原生画布。照片、时钟、菜单和 PNG 共用坐标，外壳与校准层不进入导出。",
+          "Portrait canvas. Photos, time, menu and PNG share coordinates. No shell or ruler in exports."
+        ],
+        [
+          "7″ IPS",
+          "按 177.8 mm 对角线和方形像素推算约 89.89 × 153.41 mm。图纸有效区暂读 85.920 × 154.214 mm，需确认版本。",
+          "Square pixels at a 177.8 mm diagonal give about 89.89 × 153.41 mm. Provisional drawing area is 85.920 × 154.214 mm. Confirm revision."
+        ],
+        [
+          "1× / 2× / 3× / 4×",
+          "像素倍率按设备像素计算。原大按实体尺校准，换屏、变更浏览器缩放或系统缩放后重新量。",
+          "Integer scales use device pixels. Match a physical ruler for actual size. Remeasure after monitor, browser or OS zoom changes."
+        ],
+        [
+          "±0.5 mm",
+          "建议复核门槛，每轴单独记录。先测基准线，再测有效区。溢出时平移分段观察，不把适应窗口当原大。",
+          "Suggested tolerance per axis. Check the guide first, then measure both axes. Pan if cropped. Fit is not actual size."
+        ]
+      ]
+    ],
+    [
+      "排版与色彩",
+      "Layout and colour",
+      [
+        [
+          "X 300 · Y 512",
+          "主页快切的中心预览放大，上下各露出两张。停转 160 ms 后应用最后一项，再保留预览 1200 ms。",
+          "Quick preview enlarges the middle card, with two visible above and below. Apply the last target after 160 ms idle and keep cards visible for another 1200 ms."
+        ],
+        [
+          "X 300 · Y 528",
+          "主菜单五项循环，顶部无品牌标题。焦点卡片 450 × 150 px，中心 (300, 528)。上下各两项，重叠处命中最前卡片。",
+          "Five menu items wrap without a brand heading. The 450 × 150 px card centred at (300, 528) has two neighbours on each side. Taps hit the frontmost card."
+        ],
+        [
+          "27 / 15 px",
+          "主菜单与底部提示的基准字号。卡片逐层缩小 10%。检查德语、俄语、泰语与中日韩字形。",
+          "Menu and hint sizes. Each layer scales by 0.9. Check German, Russian, Thai and CJK. Allow breathing room for time and photos."
+        ],
+        [
+          "#FF863C",
+          "模拟器橙色标识操作。LCD 焦点居中，采用暖色渐变、彩色图标和 160 ms 过渡。色彩不单独承担状态表达。",
+          "Orange denotes actions. LCD focus uses position, warm fill, a colour icon and a 160 ms transition. Colour alone should not convey state."
+        ],
+        [
+          "LCD / RGB",
+          "灯光控制分为屏幕光和底座 RGB 氛围灯两组。亮度实时生效，底座四区联动。色温滑条从较冷到较暖，旋转预览，按下应用，返回取消。",
+          "Lighting has Screen and Base RGB groups. Brightness updates live. All base zones work together. Turn the temperature slider from cooler to warmer to preview, press to apply or go back to cancel."
+        ],
+        [
+          "8 + 8",
+          "静态灯光有原版青紫、琥珀、暖白、冷白、薄荷、冰蓝、薰衣草、樱粉。动态灯效有呼吸、渐变、流光、彩虹、追光、潮汐、星闪、极光。两类分别记忆。",
+          "Static presets include original cyan and purple, amber, warm white, cool white, mint, ice blue, lavender and pink. Dynamic effects include breathing, gradient, flow, rainbow, chase, tide, twinkle and aurora. Each type remembers its selection."
+        ],
+        [
+          "19 × 19",
+          "界面与设备语言独立。开发走查资料支持简中和英文。首访均为简体中文，已有选择优先。设备时钟默认跟随本机，支持手动设置。",
+          "Independent UI and LCD languages. Review tools are bilingual. Both start in Simplified Chinese. Saved choices take priority. Clock uses local time by default or a manual setting."
+        ]
+      ]
+    ],
+    [
+      "数据与异常",
+      "Data and failure paths",
+      [
+        [
+          "JPEG / PNG / WebP / AVIF",
+          "导入长边最多保留 2048 px，仅留当前页面。多选逐张解码，失败单列数量。移除只影响会话。",
+          "Keep up to 2048 px on the long side, in page memory only. Decode separately and report failures. Removal affects only this session."
+        ],
+        [
+          "0 / 5 / 15 / 60 s",
+          "轮播默认关闭。菜单、弹窗及息屏暂停，回到展示后重新计时。导入组与示例组分别循环。",
+          "Slideshow defaults off. Menus, dialogs and sleep pause it. A new interval starts on return. Albums loop separately."
+        ],
+        [
+          "WebGL 2",
+          "模型载入失败回平面正面。陈列模型不可用时可继续查看表盘、照片。手机预览只提供构建产物。",
+          "If the shell fails use flat front view. Clocks and photos remain available without scene rendering. Phone preview only serves build files."
+        ],
+        [
+          "4 Gb",
+          "已确认存储空间 4 Gb，运行内存待定。联网、App 绑定、表盘下载和日历授权使用模拟数据，不读取真实密码或账号。",
+          "4 Gb storage. RAM unspecified. Network, binding, downloads and calendar links use demo data only."
+        ],
+        [
+          "03B",
+          "原始图片、DWG、STEP 与含参考件的 Blender 工程只保留在本机。模型与实体光学、散热、净空分别验收。",
+          "Keep original images, drawings and Blender reference assembly local. Verify optics, heat and clearance independently of the model."
+        ]
+      ]
+    ],
+    [
+      "样机待确认",
+      "Prototype gates",
+      [
+        [
+          "01",
+          "验证编码器步进、触控支持、前后电源事件及灯光键 800 ms 阈值。核对长按松手后不会补发短按。",
+          "Check encoder steps, touch support, power events and the 800 ms light key threshold. Releasing a hold must not fire a tap."
+        ],
+        [
+          "02",
+          "实测 AA、开窗遮挡、圆形形变、偏振方向、明暗透射、斜视衰减及上下灯串光。",
+          "Measure active area, occlusion, circle distortion, polarization, transmission, viewing angle and light bleed."
+        ],
+        [
+          "03",
+          "核对灯区寻址、解码资源、照片存储、真实掉电恢复与机身温升。无扬声器，不纳入音频流程。",
+          "Check LED addressing, decoding, photo storage, power loss and temperature. This product has no speaker."
+        ]
+      ]
+    ]
+  ],
+  "sources": [
+    "hardware/README.md",
+    "docs/product.md",
+    "docs/display.md",
+    "docs/languages.md",
+    "docs/review/README.md",
+    "integrations/blender/README.md"
+  ]
+}

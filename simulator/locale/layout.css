@@ -1,0 +1,91 @@
+#localePanel:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 12px;
+}
+#localePanel .language-sample {
+  margin-top: 6px;
+  padding: 17px 10px;
+  background: #111216;
+  text-align: center;
+  border-radius: 13px;
+  line-height: 1.45;
+}
+#localePanel .language-sample div {
+  font-size: 20px;
+  letter-spacing: 1.2px;
+  color: #fff0e1;
+  margin-bottom: 8px;
+}
+#localePanel .language-sample span {
+  font-size: 12px;
+  color: #cbcbd0;
+}
+#localePanel small {
+  font-size: 12px;
+  color: #b3b4bb;
+}
+#localePanel label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(0, 56%);
+  min-width: 0;
+  gap: 12px;
+  color: #d6d6dc;
+  font-size: 14px;
+}
+#localePanel select {
+  width: 100%;
+  font-size: 15px;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+:root:not(:lang(zh-Hans)) :is(.tabs, #props, #scenes, #clips, #rgbZones, #details) :is(button, label) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.3;
+}
+:root:not(:lang(zh-Hans)) #details dl {
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  column-gap: 14px;
+  overflow-wrap: anywhere;
+}
+:root:not(:lang(zh-Hans)) #details .segmented { max-width: 100%; }
+:root:not(:lang(zh-Hans)) #details .segmented button {
+  height: auto;
+  min-height: 44px;
+  padding: 6px 9px;
+}
+:root:not(:lang(zh-Hans)) #cards[data-imported="false"] button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root:not(:lang(zh-Hans)) #orbitHint {
+  font-size: 11px;
+  text-align: center;
+}
+:root:not(:lang(zh-Hans)) #props button {
+  font-size: 12px;
+  min-height: 40px;
+}
+:root:not(:lang(zh-Hans)) .tabs button { font-size: 13px; }
+:root:not(:lang(zh-Hans)) .switch-view button { padding-inline: 10px; }
+:root:not(:lang(zh-Hans)) #loading3d { text-align: center; }
+@media (max-width: 1370px) and (min-width: 801px) {
+  :root:not(:lang(zh-Hans)) #orbitHint { display: none; }
+}
+@media (max-width: 1000px) {
+  :root:not(:lang(zh-Hans)) .switch-view button { padding-inline: 7px; }
+}
+@media (max-width: 530px) {
+  :root:not(:lang(zh-Hans)) .switch-view button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  :root:not(:lang(zh-Hans)) .switch-view { max-width: calc(100% - 80px); }
+}
+@media (max-width: 385px) {
+  :root:not(:lang(zh-Hans)) .switch-view button { padding-inline: 5px; font-size: 11px; }
+  :root:not(:lang(zh-Hans)) :is(.tabs, #props) svg { display: none; }
+  :root:not(:lang(zh-Hans)) .tabs button { font-size: 12px; }
+}

@@ -1,0 +1,114 @@
+#phonePanel {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 14px;
+  font-size: 13px;
+  color: #e6e6eb;
+}
+#phonePanel :is(.lan-status, .lan-actions, .lan-share) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#phonePanel .lan-status {
+  justify-content: space-between;
+}
+#phonePanel strong {
+  font-weight: 550;
+}
+#phonePanel strong::before {
+  display: inline-block;
+  content: '';
+  vertical-align: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: #96989e;
+}
+#phonePanel strong[data-active='true']::before {
+  background: #71daba;
+}
+#phonePanel small {
+  font-size: 12px;
+  color: #bdbec7;
+}
+#phonePanel :is(button, select, input) {
+  min-height: 44px;
+  border: 1px solid #ffffff14;
+  border-radius: 10px;
+  background: #ffffff0a;
+  padding: 8px 12px;
+  color: #f1f1f4;
+  font-size: 13px;
+}
+#phonePanel button:hover {
+  background: #ffffff17;
+}
+#phonePanel :is(#lanStart, #lanUpdate) {
+  background: #ff8d46;
+  color: #20150f;
+  font-weight: 620;
+}
+#phonePanel :is(#lanStart, #lanUpdate):hover {
+  background: #ffa063;
+}
+#phonePanel #lanStop {
+  color: #ffb1a6;
+}
+#phonePanel :is(#lanHost, #lanStart) {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+}
+#phonePanel #lanHost {
+  background-color: #27282e;
+}
+#phonePanel #lanSetup,
+#phonePanel #lanSession {
+  min-width: 0;
+}
+#phonePanel #lanLink {
+  min-width: 0;
+  flex: 1;
+  cursor: text;
+  font-size: 12px;
+}
+#phonePanel .lan-actions {
+  margin-top: 10px;
+}
+#phonePanel .lan-actions button {
+  flex: 1 0 auto;
+}
+#phonePanel #lanCode {
+  display: block;
+  width: min(100%, 225px);
+  height: auto;
+  margin: 0 auto 12px;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+#phonePanel p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #c3c5cd;
+}
+#phonePanel #lanInvite p {
+  text-align: center;
+  margin: 0 0 10px;
+}
+#phonePanel .lan-policy {
+  border-top: 1px solid #ffffff12;
+  color: #afb1ba;
+  padding-top: 12px;
+  font-size: 12px;
+}
+#phonePanel #lanMessage {
+  color: #8ce2c9;
+}
+#phonePanel .invalid#lanMessage {
+  color: #ffb1a6;
+}

@@ -1,0 +1,12 @@
+@font-face {
+  font-family: 'OPPO Sans 4.0';
+  src: url('./vibe-assets/fonts/opposans4/OPPO-Sans-4.ttf') format('truetype');
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TimesVibe Chick Digits';
+  src: url('./vibe-assets/fonts/pomodoro/TimesVibeChickDigits-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}

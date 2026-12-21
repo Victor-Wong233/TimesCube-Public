@@ -1,0 +1,312 @@
+import { paintQuick } from './menu/quick-paint.js'
+import { wrap } from './menu/items.js'
+import { nightActive, clockDate } from './model.js'
+import { box, text } from './menu/surface.js'
+import { libraryPage, paintLibrary } from './menu/library.js'
+import { paintTool } from './utilities/index.js'
+import { paintSetup } from './setup/index.js'
+import { lcd } from './locale/catalog.js'
+import { fitPhoto } from './model.js'
+import { paintMenu } from './menu/paint.js'
+import { calendar, lcdLanguage, dateLine } from './locale/catalog.js'
+
+const tau = 2 * Math.PI
+const pad = (n) => String(n).padStart(2, '0')
+const type = '"Inter Variable", "Microsoft Yahei", system-ui, sans-serif'
+function label(ctx, value, y, size, weight = 400, tracking = 0, color = '#fff', x = 300, maxWidth = 566) {
+  ctx.fillStyle = color
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = weight + ' ' + size + 'px ' + type
+  ctx.letterSpacing =
+    (lcdLanguage() === 'th' && tracking > 0
+      ? 0
+      : lcdLanguage().startsWith('zh')
+        ? Math.min(2, tracking)
+        : tracking) + 'px'
+  const measured = ctx.measureText(value).width
+  if (measured > maxWidth) {
+    const adjusted = Math.floor((size * maxWidth) / measured)
+    ctx.font = weight + ' ' + adjusted + 'px ' + type
+  }
+  ctx.fillText(value, x, y, maxWidth)
+}
+function dot(c, x, y, r, fill) {
+  c.fillStyle = fill
+  c.beginPath()
+  c.arc(x, y, r, 0, tau)
+  c.fill()
+}
+function line(c, x, y, u, v, color, w) {
+  c.beginPath()
+  c.moveTo(x, y)
+  c.lineTo(u, v)
+  c.strokeStyle = color
+  c.lineWidth = w
+  c.stroke()
+}
+function background(c, fill) {
+  c.fillStyle = fill
+  c.fillRect(0, 0, 600, 1024)
+}
+function mist(c, x, y, r, color) {
+  const grad = c.createRadialGradient(x, y, 0, x, y, r)
+  grad.addColorStop(0, color)
+  grad.addColorStop(1, 'transparent')
+  background(c, grad)
+}
+function analog(c, d, light) {
+  const ink = light ? '#222129' : '#c2f3ef'
+  const accent = light ? '#ff4c18' : '#67ffda'
+  c.save()
+  c.translate(300, 496)
+  c.lineCap = 'round'
+  for (let i = 0; i < 120; i++) {
+    if (i % 10 || !light) line(c, 0, -260, 0, i % 10 ? -249 : -223, i % 10 ? ink + '88' : ink, i % 10 ? 2 : 7)
+    if (light && i % 10 === 0) {
+      c.save()
+      c.translate(0, -223)
+      c.rotate((-i * tau) / 120)
+      label(c, i === 0 ? '12' : i / 10, 0, 43, 560, -2, ink, 0)
+      c.restore()
+    }
+    c.rotate(tau / 120)
+  }
+  for (const [ratio, length, weight, color] of [
+    [(d.getHours() + d.getMinutes() / 60) / 12, 125, 20, ink],
+    [(d.getMinutes() + d.getSeconds() / 60) / 60, 185, 12, ink],
+    [d.getSeconds() / 60, 225, 4, accent],
+  ]) {
+    c.save()
+    c.rotate(ratio * tau)
+    line(c, 0, weight === 4 ? 40 : 0, 0, -length, color, weight)
+    c.restore()
+  }
+  dot(c, 0, 0, 11, accent)
+  dot(c, 0, 0, 4, '#15171c')
+  c.restore()
+}
+const stars = Array.from({ length: 130 }, (_, i) => [
+  ((Math.sin(i * 27) + 1) * 645) % 600,
+  ((Math.cos(i * 11) + 1) * 826) % 1024,
+  0.6 + (i % 5) / 5,
+])
+export function drawPhoto(c, asset, crop) {
+  background(c, '#08090a')
+  const { img, slice } = asset
+  const width = img.naturalWidth ?? img.width
+  if (!width) return
+  const w = slice === undefined ? width : Math.floor(width / 3) - 4
+  const h = img.naturalHeight ?? img.height
+  const start = slice === undefined ? 0 : Math.round((slice * img.naturalWidth) / 3) + 2
+  c.drawImage(img, start, 0, w, h, ...fitPhoto(w, h, crop))
+}
+
+export function drawFace(c, index, d, art, s = {}) {
+  c.save()
+  const hr = dialTime(d, s).slice(0, 2),
+    min = pad(d.getMinutes())
+  const { day, date } = dialDate(d, s)
+  const clock = hr + ':' + min
+  background(c, '#020306')
+  switch (index) {
+    case 0:
+      if (art.orbit.naturalWidth) c.drawImage(art.orbit, 0, 0, 600, 1024)
+      for (const [x, y, r] of stars) if (y < 390 || y > 894) dot(c, x, y, r, '#fff4d588')
+      label(c, clock, 194, 157, 270, -9, '#fff7ec')
+      label(c, dateLine({ day, date }, '   '), 321, 29, 480, 5, '#ebd6be')
+      break
+    case 1:
+      background(c, '#031214')
+      mist(c, 265, 470, 420, '#0c525a')
+      mist(c, 420, 365, 380, '#063139')
+      analog(c, d, false)
+      label(c, dateLine({ day, date }, '  '), 856, 31, 420, 4, '#a0d8de')
+      break
+    case 2:
+      background(c, '#0e0e10')
+      label(c, hr, 315, 390, 690, -30, '#faf9f6')
+      label(c, min, 667, 390, 690, -30, '#fe7936')
+      label(c, dateLine({ day, date }, '   /   '), 922, 28, 500, 4)
+      break
+    case 3:
+      drawPhoto(c, art.samples[0], 'cover')
+      mist(c, 288, 920, 460, '#031128ba')
+      label(c, clock, 810, 118, 340, -5)
+      label(c, dateLine({ day, date }, '   '), 918, 26, 520, 5)
+      break
+    case 4:
+      background(c, '#0e0b23')
+      mist(c, 330, 380, 450, '#3e236b')
+      for (let i = 0; i < 96; i++) {
+        const k = i / 96
+        c.beginPath()
+        c.moveTo(-20, 220 + i * 3.6)
+        c.bezierCurveTo(310, 1100 - 650 * k, 310, -200 + 960 * k, 620, 400 - i * 2)
+        c.strokeStyle = 'hsl(' + (202 + 95 * k) + ' 95% 78% / .85)'
+        c.lineWidth = 1.9
+        c.stroke()
+      }
+      label(c, clock, 781, 138, 300, -6)
+      label(c, date, 907, 27, 440, 6, '#d4b8ff')
+      break
+    case 5:
+      background(c, '#eee8dc')
+      label(c, day, 119, 32, 630, 7, '#e55b27')
+      analog(c, d, true)
+      label(c, date, 890, 38, 540, 1, '#212126')
+      break
+    default:
+      marketDial(c, index - 6, d, clock, day, date)
+  }
+  clockPeriod(c, d, s)
+  c.restore()
+}
+function dialTime(d, s) {
+  return pad(s.hour24 === false ? d.getHours() % 12 || 12 : d.getHours()) + ':' + pad(d.getMinutes())
+}
+function dialDate(d, s) {
+  if (!s.dateFormat) return calendar(d)
+  const day = pad(d.getDate()),
+    month = pad(d.getMonth() + 1)
+  return {
+    day: calendar(d).day,
+    date: s.dateFormat === 1 ? day + '/' + month : d.getFullYear() + '/' + month + '/' + day,
+  }
+}
+function clockPeriod(c, d, s) {
+  if (s.hour24 === false) label(c, d.getHours() < 12 ? 'AM' : 'PM', 60, 26, 600, 2, '#fff', 518)
+}
+function marketDial(c, id, d, clock, day, date) {
+  const [bg, accent] = [
+    ['#07182b', '#5dffcb'],
+    ['#0d1035', '#829cff'],
+    ['#f9dec6', '#fc712a'],
+    ['#1c2229', '#8fdfed'],
+    ['#281717', '#ffb76d'],
+    ['#130a32', '#f48dff'],
+  ][id]
+  background(c, bg)
+  if (id < 2) {
+    mist(c, id ? 407 : 168, 500, 460, id ? '#5939a9' : '#157d78')
+    for (let i = 0; i < 64; i++) {
+      c.beginPath()
+      c.moveTo(-10, 490 + i * 6)
+      c.bezierCurveTo(210, 320 - i * 2, 390, 900 - i * 2, 610, 400 + i * 4)
+      c.strokeStyle = accent + '72'
+      c.lineWidth = 1.3
+      c.stroke()
+    }
+    label(c, clock, 225, 163, 380, -7)
+    label(c, dateLine({ day, date }), 858, 34, 500, 3, accent)
+  } else if (id < 4) {
+    mist(c, 300, 500, 400, accent + '52')
+    analog(c, d, id === 2)
+    label(c, dateLine({ day, date }), 858, 34, 550, 3, id === 2 ? '#613626' : accent)
+  } else {
+    for (let i = 0; i < 42; i++) {
+      c.save()
+      c.translate(300, 512)
+      c.rotate((i + 1) * (id === 4 ? 0.048 : 0.12))
+      box(
+        c,
+        -274 + i * 3,
+        -295 + i * 3,
+        548 - 6 * i,
+        590 - 6 * i,
+        id === 4 ? 52 : 193,
+        null,
+        accent + '89',
+        2,
+      )
+      c.restore()
+    }
+    label(c, clock, 505, 113, 500, -4)
+    label(c, date, 885, 35, 500, 3, accent)
+  }
+}
+function displayClock(c, s, now) {
+  if (s.clock) {
+    c.shadowColor = '#07111690'
+    c.shadowBlur = 15
+    label(c, dialTime(now, s), 165, 135, 310, -7)
+    label(c, dateLine(dialDate(now, s), '   '), 275, 28, 500, 5, '#e5f5ff')
+    clockPeriod(c, now, s)
+  }
+}
+function drawQuickItem(c, item, s, art, now) {
+  if (!item.prop) {
+    drawFace(c, item.face, now, art, s)
+    return item.face !== 0 || !!art.orbit.naturalWidth
+  }
+  // Show the real 3D asset inside its preview. Once selected the physical
+  // chamber takes over and the LCD returns to a clear aperture.
+  const scene = { ...s, prop: item.prop, clock: true }
+  background(c, '#080f17')
+  mist(c, 300, 745, 507, '#244459')
+  if (art.scene?.drawProp) art.scene.drawProp(c, scene)
+  else label(c, lcd(item.title), 610, 62, 500)
+  displayClock(c, scene, now)
+  return !!art.scene?.drawProp
+}
+function renderLCD(c, s, art, now, motion, wallTime) {
+  if (!s.on || !s.screenAwake) {
+    background(c, '#020202')
+    return
+  }
+  if (s.page === 'show' && s.quick) {
+    const { items } = s.quick
+    return paintQuick(
+      c,
+      s,
+      (ctx, i) => drawQuickItem(ctx, items[wrap(i, items.length)], s, art, now),
+      wallTime,
+    )
+  }
+  if (s.page === 'setup') return paintSetup(c, s)
+  if (s.page === 'tool') return paintTool(c, s)
+  if (libraryPage(s))
+    return paintLibrary(
+      c,
+      s,
+      art,
+      (id) => drawFace(c, id, now, art, s),
+      (asset, crop) => drawPhoto(c, asset, crop),
+    )
+  if (s.page !== 'show') return paintMenu(c, s, motion)
+  if (s.mode === 'chamber') {
+    c.clearRect(0, 0, 600, 1024)
+    if (s.scene >= 3) art.frame(c, s)
+    else art.scene?.digital(c, s)
+    displayClock(c, s, now)
+  } else if (s.mode === 'faces') drawFace(c, s.face, now, art, s)
+  else {
+    drawPhoto(c, art.photos[s.photo], s.crop)
+    if (s.stamp) {
+      mist(c, 300, 935, 365, '#000a')
+      label(c, dialTime(now, s), 891, 84, 380, -3)
+      clockPeriod(c, now, s)
+    }
+  }
+}
+export function paint(canvas, s, art, now, motion) {
+  const c = canvas.getContext('2d')
+  c.save()
+  renderLCD(c, s, art, clockDate(s, now), motion, now.getTime())
+  c.restore()
+  if (!s.on || !s.screenAwake) return
+  c.save()
+  if (s.feedback) {
+    box(c, 36, 884, 528, 102, 51, '#10151b')
+    text(c, lcd(s.feedback), 300, 938, 460, 29, 'white')
+  }
+  const warmth = s.page === 'temperature' ? s.choice : s.temperature
+  if (warmth !== 50)
+    background(
+      c,
+      'rgba(' + (warmth > 50 ? '255,159,37' : '92,192,250') + ',' + Math.abs(warmth - 50) * 0.0024 + ')',
+    )
+  if (nightActive(s, now))
+    background(c, 'rgba(0,0,0,' + (1 - s.nightLevel / 100) * (s.page === 'show' ? 1 : 0.55) + ')')
+  c.restore()
+}

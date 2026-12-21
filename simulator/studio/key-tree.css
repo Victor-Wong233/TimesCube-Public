@@ -1,0 +1,247 @@
+.tc-keyMap {
+  padding: 0 24px 20px;
+  background: radial-gradient(#ffffff10 0.8px, transparent 1px) 0 0 / 18px 18px;
+  container-type: inline-size;
+}
+.km-tools,
+.km-tree,
+.km-branches details,
+.km-branches li {
+  display: flex;
+  align-items: center;
+}
+.km-tools {
+  gap: 8px;
+  padding: 14px 0;
+  position: sticky;
+  top: 0;
+  background: #16171af7;
+  z-index: 2;
+}
+.km-tools b {
+  margin-right: auto;
+  font-weight: 550;
+}
+.km-tools button {
+  font-size: 12px;
+  color: #d0d2d9;
+  background: #26282d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+.km-tools button:hover {
+  color: #ffaf77;
+}
+.km-tree {
+  --gap: 20px;
+  --line: #80563e;
+  gap: calc(2 * var(--gap));
+}
+.km-root {
+  position: relative;
+  padding: 16px 12px;
+  color: #ffad73;
+  border-radius: 14px;
+  border: 1px solid #945633;
+  background: #35241d;
+  text-align: center;
+  font-weight: 650;
+}
+.km-root small {
+  display: block;
+  color: #ffe0cc;
+  font-weight: 450;
+  margin-top: 5px;
+}
+.km-branches {
+  flex: 1;
+  min-width: 0;
+}
+.km-branches details {
+  --hue: #f7ae74;
+  --line: color-mix(in srgb, var(--hue) 52%, transparent);
+  position: relative;
+  gap: calc(2 * var(--gap));
+  padding: 4px 0;
+}
+.km-branches details:nth-child(2) {
+  --hue: #ffd085;
+}
+.km-branches details:nth-child(3) {
+  --hue: #79d2ec;
+}
+.km-branches details:nth-child(4) {
+  --hue: #ff9695;
+}
+.km-branches details:nth-child(5) {
+  --hue: #8cdec4;
+}
+.km-branches details:nth-child(6) {
+  --hue: #9ebcff;
+}
+.km-branches details:nth-child(7) {
+  --hue: #c0a3fc;
+}
+.km-branches summary {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 152px;
+  min-height: 57px;
+  list-style: none;
+  border-radius: 11px;
+  padding: 7px 12px;
+  color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 9%, #17181b);
+  border: 1px solid color-mix(in srgb, var(--hue) 26%, transparent);
+}
+.km-branches summary::-webkit-details-marker {
+  display: none;
+}
+.km-branches summary:after {
+  content: '+';
+  grid-area: 1/2/3/3;
+  font-size: 18px;
+}
+.km-branches [open] > summary:after {
+  content: '−';
+}
+.km-branches summary:hover,
+.km-branches .is-current summary {
+  border-color: var(--hue);
+  box-shadow: 0 0 14px var(--line);
+}
+.km-branches strong {
+  font-weight: 550;
+}
+.km-branches kbd {
+  font: 12px system-ui;
+  color: #c6c8ce;
+}
+.km-branches ul {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.km-branches li {
+  position: relative;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c4c6ce;
+}
+.km-branches li b {
+  color: var(--hue);
+  font-weight: 500;
+  flex: 0 0 82px;
+}
+.km-branches li span {
+  flex: 1;
+}
+.km-branches li:before,
+.km-branches details:before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--gap));
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line);
+}
+.km-branches details:before {
+  border-color: #80563e;
+}
+.km-branches :is(li, details):first-child:before {
+  top: 50%;
+}
+.km-branches :is(li, details):last-child:before {
+  bottom: 50%;
+}
+.km-root:after,
+.km-branches details:after,
+.km-branches li:after,
+.km-branches [open] > summary:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: var(--gap);
+  border-top: 1px solid var(--line);
+}
+.km-root:after {
+  left: 100%;
+}
+.km-branches details:after,
+.km-branches li:after {
+  right: 100%;
+}
+.km-branches [open] > summary:before {
+  left: 152px;
+}
+.km-branches details::details-content {
+  flex: 1;
+  min-width: 0;
+}
+.km-branches li:after {
+  width: calc(var(--gap) - 6px);
+  margin-right: 6px;
+}
+@container (max-width:565px) {
+  .km-tree {
+    display: block;
+    --gap: 16px;
+  }
+  .km-root {
+    width: fit-content;
+    padding: 10px 16px;
+  }
+  .km-root:after {
+    display: none;
+  }
+  .km-branches {
+    margin-left: 30px;
+  }
+  .km-branches details {
+    display: block;
+  }
+  .km-branches details:first-child:before {
+    top: 0;
+  }
+  .km-branches details:last-child:before {
+    bottom: calc(100% - 35px);
+  }
+  .km-branches details:after {
+    top: 35px;
+  }
+  .km-branches [open] > summary:before {
+    display: none;
+  }
+  .km-branches ul {
+    margin-left: 26px;
+  }
+  .km-branches li:first-child:before {
+    top: 0;
+  }
+  .km-branches li {
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    padding: 7px 0;
+  }
+  .km-branches li span {
+    min-width: 110px;
+  }
+  .km-tools {
+    flex-wrap: wrap;
+  }
+  .km-tools button {
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 820px) {
+  .tc-keyMap {
+    padding: 0 16px 14px;
+  }
+}

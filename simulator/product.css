@@ -1,0 +1,164 @@
+#stage:not(.orbit) :is(#product, #tools3d, #orbitHint, #loading3d),
+.orbit :is(#viewport, .zoom),
+#product[data-ready='true'] + #loading3d {
+  display: none;
+}
+#product {
+  position: absolute;
+  top: var(--stage-gap);
+  left: 2%;
+  width: 96%;
+  height: calc(100% - 2 * var(--stage-gap));
+  touch-action: none;
+  cursor: grab;
+}
+#product.held {
+  cursor: grabbing;
+}
+.fixed-front #view3d {
+  display: none;
+}
+.fixed-front #product {
+  cursor: ew-resize;
+}
+.switch-view button {
+  touch-action: manipulation;
+}
+#loading3d {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  color: var(--dim);
+  pointer-events: none;
+}
+#tools3d {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  background: #202125ed;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 2px;
+}
+#tools3d button {
+  height: 34px;
+  width: 34px;
+  border-radius: 8px;
+  color: #dddddf;
+  font-size: 13px;
+}
+#tools3d svg {
+  width: 17px;
+  height: 17px;
+}
+#tools3d button:hover {
+  background: #ffffff13;
+}
+#tools3d #magnification {
+  width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+#tools3d select {
+  font-size: 13px;
+  border: 0;
+  background: #303137;
+  height: 34px;
+  border-radius: 9px;
+}
+#tools3d #home3d {
+  margin-left: 7px;
+  position: relative;
+}
+#tools3d #home3d:before {
+  content: '';
+  width: 1px;
+  height: 16px;
+  position: absolute;
+  left: -6px;
+  background: #ffffff20;
+}
+#orbitHint {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 27px;
+  left: 28px;
+  color: #a6a6ae;
+  gap: 8px;
+  font-size: 12px;
+  pointer-events: none;
+}
+#orbitHint svg {
+  width: 17px;
+}
+.orbit #prev {
+  left: max(36px, calc(50% - min(40%, 38vh)));
+}
+.orbit #next {
+  left: min(calc(100% - 36px), calc(50% + min(40%, 38vh)));
+}
+@media (max-width: 1200px) {
+  #orbitHint {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .switch-view button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 800px) {
+  .orbit #prev {
+    left: 23px;
+  }
+  .orbit #next {
+    left: calc(100% - 23px);
+  }
+  .switch-view svg {
+    display: none;
+  }
+  .switch-view button {
+    font-size: 13px;
+    padding: 0 11px;
+    height: 33px;
+  }
+  #tools3d {
+    bottom: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .switch-view button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .switch-view {
+    left: 10px;
+  }
+  #focus {
+    right: 10px;
+  }
+}
+#tools3d select {
+  max-width: min(130px, 36vw);
+}
+@media (max-width: 800px) {
+  #product.inspection {
+    left: 0;
+    width: 100%;
+  }
+  #product.inspection[data-ready='true'] ~ #orbitHint {
+    display: none;
+  }
+  #product.inspection ~ .step {
+    top: 78%;
+    opacity: 0.8;
+  }
+  #tools3d select {
+    width: 92px;
+  }
+}

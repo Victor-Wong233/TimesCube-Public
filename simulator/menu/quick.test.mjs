@@ -1,0 +1,156 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { quickPosition } from './quick-paint.js'
+import { createState, input, quickIndex, tapDisplay, startSetup, tick } from '../model.js'
+
+const turn = (s, n = 1) => input(s, 'turn', n)
+const settled = (s) => tick(s, s.quick.started + 160)
+
+test('连续旋转以最后一格为准，静止 160 ms 才应用，应用后保留 1200 ms', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 })
+  const s = createState()
+  turn(s)
+  const first = s.quick.started
+  assert.deepEqual([s.page, s.quick.focus, s.face, s.recent], ['show', 1, 0, '0'])
+  t.mock.timers.tick(120)
+  turn(s, 2)
+  t.mock.timers.tick(20)
+  turn(s, -1)
+  const last = s.quick.started
+  assert.equal(last - first, 140)
+  assert.equal(s.quick.focus, 2)
+  tick(s, first + 160)
+  tick(s, last + 159)
+  assert.deepEqual([s.face, s.recent], [0, '0'])
+  tick(s, last + 160)
+  assert.deepEqual([s.mode, s.face, s.recent], ['faces', 2, '2,0'])
+  tick(s, last + 1359)
+  assert.equal(s.quick.focus, 2)
+  tick(s, last + 1360)
+  assert.ok(!s.quick)
+  assert.deepEqual([s.page, s.face, s.recent], ['show', 2, '2,0'])
+})
+
+test('按下、点按、侧旋钮熄屏与电源休眠都不会提交尚未应用的目标', () => {
+  for (const key of ['enter', 'tap', 'side', 'power']) {
+    const s = createState()
+    turn(s, 2)
+    const end = s.quick.started + 5000
+    if (key === 'tap') tapDisplay(s, 300, 512)
+    else input(s, key)
+    assert.ok(!s.quick, key)
+    if (key === 'side' || key === 'power') input(s, key)
+    tick(s, end)
+    assert.deepEqual([s.face, s.recent], [0, '0'], key)
+    assert.equal(s.page, key === 'enter' || key === 'tap' ? 'menu' : 'show', key)
+  }
+})
+
+test('已应用的表盘在返回、再转一格并按下、重建偏好后保持一致', () => {
+  const s = createState()
+  turn(s)
+  settled(s)
+  input(s, 'back')
+  assert.deepEqual([s.page, s.face], ['show', 1])
+  turn(s)
+  input(s, 'enter')
+  assert.deepEqual([s.page, s.face, s.recent], ['menu', 1, '1,0'])
+  input(s, 'back')
+  const restored = createState(s)
+  assert.ok(!restored.quick)
+  assert.deepEqual([restored.mode, restored.face], ['faces', 1])
+})
+
+test('只遍历已安装的表盘，下载款 ID 可以不连续，经过的预览不写入最近', () => {
+  const s = createState({ face: 5, recent: '5', downloads: (1 << 7) | (1 << 11) })
+  turn(s, 1)
+  turn(s, 1)
+  settled(s)
+  assert.deepEqual([s.mode, s.face, s.recent], ['faces', 11, '11,5'])
+  turn(s, -1)
+  settled(s)
+  assert.deepEqual([s.face, s.recent], [7, '7,11,5'])
+})
+
+test('末款表盘、手办、盆栽与首款表盘双向环绕，陈列选择在重访后可继续切换', () => {
+  let s = createState({ face: 5, recent: '5', heading: 25, size: 76, clock: false })
+  for (const [delta, prop] of [
+    [1, 1],
+    [1, 2],
+    [-1, 1],
+  ]) {
+    turn(s, delta)
+    settled(s)
+    assert.deepEqual([s.mode, s.scene, s.prop, s.clock], ['chamber', 0, prop, true])
+    assert.deepEqual([s.size, s.heading, s.recent], [76, 25, '5'])
+    s = createState(s)
+  }
+  turn(s, -1)
+  settled(s)
+  assert.deepEqual([s.mode, s.face, s.prop], ['faces', 5, 0])
+  turn(s, 3)
+  settled(s)
+  assert.deepEqual([s.mode, s.face], ['faces', 0])
+})
+
+test('预览期间的侧旋钮仍控制亮度，不改目标和应用时间', () => {
+  const s = createState({ screenBrightness: 50 })
+  turn(s, 2)
+  const start = s.quick.started
+  input(s, 'dim', 1)
+  assert.ok(s.screenBrightness > 50)
+  assert.deepEqual([s.quick.focus, s.quick.started], [2, start])
+  tick(s, start + 160)
+  assert.equal(s.face, 2)
+})
+
+test('照片、菜单和首启流程不打开表盘快捷预览', () => {
+  const s = createState({ mode: 'photos' })
+  turn(s)
+  assert.deepEqual([s.page, s.photo], ['show', 1])
+  assert.ok(!s.quick)
+  input(s, 'enter')
+  turn(s)
+  assert.equal(s.page, 'menu')
+  assert.ok(!s.quick)
+  const fresh = createState()
+  startSetup(fresh)
+  turn(fresh)
+  assert.equal(fresh.page, 'setup')
+  assert.ok(!fresh.quick)
+})
+
+test('单击第一格有起点和半程帧，反向或跨过首尾时从画面当前位置继续', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 })
+  for (const delta of [-1, 1]) {
+    const s = createState()
+    turn(s, delta)
+    const q = s.quick
+    assert.equal(quickPosition(q, q.started), 0)
+    const middle = quickPosition(q, q.started + 80)
+    assert.ok(Math.abs(middle - delta / 2) < 1e-6)
+    assert.equal(quickPosition(q, q.started + 160), delta)
+    t.mock.timers.tick(80)
+    turn(s, -delta)
+    assert.equal(s.quick.from, middle)
+    assert.equal(quickIndex(s), 0)
+  }
+})
+
+test('空舱、数字场景和视频均从上次表盘进入快切，模拟器场景不占卡位', () => {
+  for (const scene of [0, 1, 2, 3, 4, 5]) {
+    for (const prop of scene ? [0, 1, 2] : [0]) {
+      for (const delta of [-1, 1]) {
+        const s = createState({ mode: 'chamber', face: 3, prop, clock: false })
+        s.scene = scene // Clip indices are registered by the local video loader.
+        turn(s, delta)
+        assert.deepEqual([s.quick.from, quickIndex(s)], [3, 3 + delta])
+        assert.deepEqual([s.mode, s.scene, s.prop, s.clock], ['chamber', scene, prop, false])
+        settled(s)
+        assert.deepEqual([s.mode, s.face, s.prop], ['faces', 3 + delta, 0])
+        tick(s, s.quick.started + 1360)
+        assert.ok(!s.quick)
+      }
+    }
+  }
+})

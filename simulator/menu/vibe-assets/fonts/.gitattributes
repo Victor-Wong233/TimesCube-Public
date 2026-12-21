@@ -1,0 +1,2 @@
+# Keep upstream license notices byte-for-byte, including CRLF and spacing.
+*.txt -text whitespace=-trailing-space,cr-at-eol

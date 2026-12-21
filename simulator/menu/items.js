@@ -1,0 +1,191 @@
+import { languages } from '../locale/catalog.js'
+
+export const languageCodes = Object.keys(languages)
+export const menu = ['我的表盘', '相簿管理', '灯光控制', '实用工具', '设备设置']
+export const profiles = ['星环', '深潜', '分秒', '暮峰', '弦波', '日晷']
+export const scenes = ['透明陈列', '赛博鱼缸', '浮空生态']
+export const market = ['极光', '蓝调', '晨光', '墨色', '流沙', '霓虹']
+export const faceNames = [...profiles, ...market]
+export const markets = ['数字', '指针', '艺术']
+export const filters = ['全部', '最近', '收藏']
+export const colors = ['琥珀', '暖白', '冷白', '薄荷', '冰蓝', '薰衣草', '樱粉']
+export const lightModes = ['静态灯光', '动态灯效']
+export const effects = ['呼吸', '渐变', '流光', '彩虹', '追光', '潮汐', '星闪', '极光']
+export const staticColors = ['青紫', ...colors]
+export const effectIndex = (s) => (s.baseMode ? s.dynamicIndex : s.staticIndex)
+export const effectNames = (s) => (s.baseMode ? effects : staticColors)
+export const effectName = (s) => effectNames(s)[effectIndex(s)]
+// Static UTC offsets in this simulator. The first option follows the browser.
+export const zoneMinutes = [
+  'local',
+  ...Array.from({ length: 105 }, (_, i) => (i - 48) * 15).filter(
+    (n) => n % 60 === 0 || [-570, -210, 210, 270, 330, 345, 390, 525, 570, 630, 765, 825].includes(n),
+  ),
+]
+export const zoneLabels = zoneMinutes.map((n) =>
+  n === 'local'
+    ? Intl.DateTimeFormat().resolvedOptions().timeZone
+    : 'UTC' +
+      (n < 0 ? '−' : '+') +
+      String(Math.trunc(Math.abs(n) / 60)).padStart(2, '0') +
+      ':' +
+      String(Math.abs(n) % 60).padStart(2, '0'),
+)
+export const zoneOffset = (index) =>
+  index ? (zoneMinutes[index] + new Date().getTimezoneOffset()) * 60000 : 0
+export const intervals = [0, 5, 15, 60]
+export const slideshow = [
+  ['显示方式', 'crop'],
+  ['自动轮播', 'interval'],
+  ['叠加时钟', 'stamp'],
+]
+export const groups = [
+  [...profiles.map((name) => [name, 'face']), ['表盘市场', 'market'], ['分类', 'faceFilter']],
+  [['示例', 'samples'], ['本机照片', 'imported'], ...slideshow],
+  [
+    ['亮度', 'screenBrightness'],
+    ['颜色', 'screenColor'],
+    ['开关', 'baseLight'],
+    ['灯光选择', 'baseMode'],
+    ['静态灯光', 'baseEffect'],
+    ['亮度', 'baseBrightness'],
+  ],
+  [
+    ['番茄钟', 'pomodoro'],
+    ['秒表', 'stopwatch'],
+    ['倒计时', 'countdown'],
+    ['计分板', 'scoreboard'],
+    ['日历', 'calendar'],
+  ],
+  [
+    ['夜间模式', 'night'],
+    ['色温', 'temperature'],
+    ['照片播放', 'slideshow'],
+    ['Wi-Fi', 'wifi'],
+    ['日期与时间', 'dateTime'],
+    ['显示语言', 'language'],
+    ['设备规格', 'specs'],
+  ],
+]
+export const installed = (s) =>
+  faceNames.map((_, i) => i).filter((i) => i < profiles.length || s.downloads & (1 << i))
+export function faceList(s) {
+  const all = installed(s)
+  if (s.filter === 1)
+    return s.recent
+      .split(',')
+      .filter(Boolean)
+      .map(Number)
+      .filter((i) => all.includes(i))
+  if (s.filter === 2) return all.filter((i) => s.favorites & (1 << i))
+  return all
+}
+export function groupRows(s) {
+  if (s.cursor === 2)
+    return groups[2].map((row) => (row[1] === 'baseEffect' ? [lightModes[s.baseMode], row[1]] : row))
+  if (s.cursor !== 0) return groups[s.cursor]
+  return [...faceList(s).map((i) => [faceNames[i], 'face']), ...groups[0].slice(-2)]
+}
+export const marketFace = (s) => profiles.length + s.category * 2 + s.choice
+export function entries(s) {
+  switch (s.page) {
+    case 'group':
+      return groupRows(s)
+    case 'slideshow':
+      return slideshow
+    case 'night':
+      return [
+        ['夜间模式', 'nightOn'],
+        ...(s.nightOn
+          ? [
+              ['开始', 'nightStart'],
+              ['结束', 'nightEnd'],
+              ['亮度', 'nightLevel'],
+            ]
+          : []),
+      ]
+    case 'dateTime':
+      return [
+        ['自动时间', 'autoTime'],
+        ...(!s.autoTime
+          ? [
+              ['日期', 'date'],
+              ['时间', 'time'],
+            ]
+          : []),
+        ['24 小时制', 'hour24'],
+        ['日期格式', 'dateFormat'],
+        ['时区', 'timeZone'],
+      ]
+    default:
+      return []
+  }
+}
+export function choices(s) {
+  switch (s.page) {
+    case 'language':
+      return Object.values(languages)
+    case 'crop':
+      return ['填满屏幕', '完整显示']
+    case 'interval':
+      return ['已关闭', '5 s', '15 s', '60 s']
+    case 'photoActions':
+      return s.album === 'imported' ? ['应用', '移除当前照片'] : ['应用']
+    case 'confirmRemove':
+      return ['取消', '移除当前照片']
+    case 'faceActions':
+      return [
+        '应用',
+        s.favorites & (1 << s.pendingFace) ? '取消收藏' : '收藏',
+        ...(s.pendingFace >= profiles.length ? ['移除'] : []),
+      ]
+    case 'confirmFace':
+      return ['取消', '移除']
+    case 'faceFilter':
+      return filters
+    case 'market':
+      return markets
+    case 'marketList':
+      return market.slice(s.category * 2, s.category * 2 + 2)
+    case 'baseEffect':
+      return effectNames(s)
+    case 'baseMode':
+      return lightModes
+    case 'screenColor':
+      return colors
+    case 'timeZone':
+      return zoneLabels
+    case 'dateFormat':
+      return ['MM / DD', 'DD / MM', 'YYYY / MM / DD']
+    default:
+      return entries(s).map(([name]) => name)
+  }
+}
+const names = Object.fromEntries([...groups.flat(), ...slideshow].map(([label, route]) => [route, label]))
+export function pageTitle(s) {
+  if (s.page === 'setup') return s.setup?.step === 'language' ? '首次使用' : 'Wi-Fi'
+  if (s.page === 'tool') return groups[3][s.choice]?.[0] || menu[3]
+  if (s.page === 'baseEffect') return lightModes[s.baseMode]
+  if (s.page === 'marketList') return markets[s.category]
+  if (s.page === 'faceActions' || s.page === 'confirmFace') return faceNames[s.pendingFace]
+  if (s.page === 'grid') return names[s.album]
+  return (
+    names[s.page] ??
+    {
+      photoActions: '照片',
+      confirmRemove: '移除当前照片',
+      photoPreview: '照片',
+      nightStart: '开始',
+      nightEnd: '结束',
+      nightLevel: '亮度',
+      time: '时间',
+      dateFormat: '日期格式',
+      timeZone: '时区',
+      date: '日期',
+    }[s.page] ??
+    menu[s.cursor]
+  )
+}
+export const albumCount = (s) => (s.album === 'imported' ? s.importCount : 3)
+export const adjusters = ['screenBrightness', 'baseBrightness', 'nightStart', 'nightEnd', 'nightLevel']
+export const wrap = (value, count) => ((value % count) + count) % count

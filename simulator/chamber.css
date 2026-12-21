@@ -1,0 +1,160 @@
+#matter {
+  position: absolute;
+  width: var(--w);
+  height: 1024px;
+  top: 226px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  pointer-events: none;
+}
+.with-prop:not(.bare) #matter {
+  display: block;
+}
+.layers #matter {
+  top: 263px;
+  transform: translateX(-50%) translateZ(0);
+}
+.clear-pane:not(.bare) #display {
+  background: transparent;
+}
+.clear-pane:not(.bare) #lcd {
+  opacity: 1;
+}
+/* Approximate the diffuse rear wall at the top and bottom of the cavity.
+   Put this light BEHIND the object and LCD, never into the export canvas. */
+.ips-preview:not(.bare) {
+  --diffuser: color-mix(in srgb, white 80%, var(--lamp));
+  --upper-light: clamp(0%, calc(var(--top) * 109% + var(--bottom) * 34%), 100%);
+  --lower-light: clamp(0%, calc(var(--bottom) * 109% + var(--top) * 34%), 100%);
+  --lit-wall:
+    linear-gradient(90deg, #08112260, transparent 8% 92%, #08112260),
+    linear-gradient(
+      color-mix(in srgb, var(--diffuser) var(--upper-light), #1c2025),
+      color-mix(in srgb, var(--diffuser) var(--lower-light), #1c2025)
+    );
+}
+#stage:not(.layers) .ips-preview:not(.bare) #matter,
+.layers .ips-preview .rear {
+  background: var(--lit-wall);
+  border-radius: 15px;
+}
+/* A transformed wrapper isolates its children and would prevent the LCD
+   from modulating the RGB channels of the illuminated object behind it. */
+#stage:not(.layers) .ips-preview:not(.bare) #display {
+  left: calc(50% - var(--w) / 2);
+  transform: none;
+}
+#stage:not(.layers) .ips-preview:not(.bare) #display::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  background: var(--lit-wall);
+  opacity: 0.29;
+}
+#stage:not(.layers) .ips-preview:not(.bare) #lcd {
+  position: relative;
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+.ips-preview .glass {
+  z-index: 2;
+}
+/* Blending directly on the exploded assembly flattens its 3D transforms.
+   Map lightness to transmission on the isolated display plane instead. */
+.layers .ips-preview #lcd {
+  filter: url('#ips-layer') brightness(min(1, 0.24 + (var(--top) + var(--bottom)) * 0.54));
+}
+#contents h2:nth-of-type(2) {
+  margin-top: 26px;
+  margin-bottom: 14px;
+  min-height: 24px;
+}
+#props {
+  width: 100%;
+  margin: 15px 0 22px;
+  padding: 4px;
+}
+#props button {
+  flex: 1;
+  padding: 0 4px;
+  gap: 6px;
+  height: 38px;
+}
+#props svg {
+  width: 17px;
+  height: 17px;
+}
+#play {
+  width: 30px;
+  height: 24px;
+}
+#play svg {
+  width: 16px;
+}
+#scenes,
+#clips {
+  display: flex;
+  gap: 10px;
+}
+#scenes button,
+#clips button {
+  flex: 1;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 12px;
+  padding: 15px 0;
+  background: #202125;
+}
+#scenes button svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.45;
+}
+#scenes [aria-pressed='true'],
+#clips [aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: #342921;
+}
+#clips {
+  margin-top: 10px;
+}
+#clips button {
+  padding: 10px 0;
+  gap: 3px;
+}
+#clips small {
+  font-size: 10px;
+  color: #acabb1;
+}
+#contents .row {
+  margin-top: 18px;
+}
+.tabs button {
+  gap: 6px;
+  font-size: 14px;
+}
+@media (max-height: 820px) {
+  #props {
+    margin: 10px 0 12px;
+  }
+  #props button {
+    height: 30px;
+  }
+  #contents h2:nth-of-type(2) {
+    margin: 16px 0 10px;
+  }
+  #contents .row {
+    margin-top: 11px;
+  }
+  #scenes button {
+    padding: 10px 0;
+  }
+  #clips button {
+    padding: 7px 0;
+  }
+}

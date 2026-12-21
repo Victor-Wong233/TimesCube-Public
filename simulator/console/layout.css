@@ -1,0 +1,516 @@
+/* Only the selected tool scrolls. Keep the preview and all hardware keys in place. */
+:root {
+  --stage-gap: 49px;
+  --gutter: 20px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body.focus > header { display: none }
+body.focus main { height: 100dvh }
+header { padding-inline: 22px }
+#stage {
+  min-height: 0;
+}
+#stage .switch-view,
+#stage #focus {
+  top: 12px;
+}
+#focus { width: 44px; height: 44px }
+#stage #tools3d, #stage:not(.ruler-expanded) .zoom { bottom: 12px }
+#stage:not(.orbit):not(.ruler-expanded) #viewport {
+  inset-block: 68px;
+}
+#stage .step { width: 44px; height: 44px }
+#stage #tools3d button, #stage #tools3d select { height: 36px; min-width: 36px }
+#stage #orbitHint { bottom: 25px }
+#stage #product { -webkit-touch-callout: none }
+main > aside {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr);
+  padding-bottom: var(--safe-bottom);
+}
+body.focus aside { display: none }
+#dockBody {
+  min-height: 0;
+  padding-inline: var(--gutter);
+  scrollbar-width: thin;
+  scrollbar-color: #46474b transparent;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+#dockTools {
+  display: flex;
+  align-items: stretch;
+  margin-inline: var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+#dockTools button {
+  flex: 1;
+  min-height: 52px;
+  padding-block: 5px;
+  gap: 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+  font-size: 14px;
+  position: relative;
+  color: #b1b2bc;
+}
+#dockTools button:hover { color: white }
+#dockTools button[aria-pressed=true] { color: var(--accent) }
+#dockTools button[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  width: 64%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+#dockTools svg, #keyTitle svg, #debugPanel svg { width: 17px; height: 17px }
+#keyPad {
+  padding: 0 var(--gutter) 15px;
+  background: linear-gradient(168deg, #1e1f23, #191a1d 93%);
+}
+#keyTitle, #debugPanel h2 {
+  justify-content: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  height: 54px;
+}
+#keyTitle svg, #debugPanel h2 > svg { color: var(--dim) }
+#keyStatus {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 55%;
+  gap: 7px;
+  font-size: 12px;
+  color: #d5d6dc;
+  letter-spacing: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#keyStatus:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: #79dfae;
+  box-shadow: 0 0 8px #79dfae48;
+}
+#keyStatus.off:before { background: #81838a; box-shadow: none }
+#keyDeck { margin: 0 }
+#keyDeck > div {
+  background: #101114;
+  border-color: #ffffff15;
+  border-radius: 14px;
+  padding: 7px 5px;
+  gap: 2px;
+}
+#keyDeck button {
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 78px;
+  gap: 5px;
+  padding-bottom: 5px;
+}
+#keyDeck svg {
+  height: 40px;
+  width: 21px;
+}
+#keyDeck b { width: min(39px,85%); margin-bottom: 2px }
+#keyDeck [data-op=side] b { width: 33px; margin-bottom: 5px }
+#keyDeck span {
+  font-size: 11px;
+  color: #bebfc7;
+  max-width: 100%;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#keyDeck output { font-size: 12px; line-height: 1.7; min-width: 0 }
+
+#lightPanel .lights { padding: 18px 0 }
+#lightPanel h2, #contentPanel h2 { min-height: 44px; font-size: 14px }
+#lightPanel h2 label, #contentPanel .row > label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+#lightPanel h2 input, #contentPanel .row input {
+  flex: none;
+  width: 42px;
+  height: 25px;
+}
+#lightPanel h2 input:before, #contentPanel .row input:before { width: 19px; height: 19px }
+#lightPanel h2 input:checked:before, #contentPanel .row input:checked:before { transform: translateX(17px) }
+#lightPanel #colors {
+  margin: 9px -5px 10px;
+  gap: 0;
+}
+#lightPanel #colors button {
+  border-radius: 8px;
+  outline-offset: -2px;
+  outline: none;
+  height: 44px;
+  flex: 1;
+  background: none;
+}
+#lightPanel #colors button::before {
+  content: '';
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--tint);
+  outline-offset: 3px;
+}
+#lightPanel #colors button:is(:hover,:focus-visible)::before { outline: 1px solid #fff9 }
+#lightPanel #colors button[aria-pressed=true]::before { outline: 2px solid var(--tint) }
+#lightPanel #colors button:focus-visible { outline: 1px dashed #fff }
+aside .level { min-height: 44px; gap: 12px }
+aside .level + .level { margin-top: 0 }
+aside .level label { min-width: 34px; max-width: 31%; overflow-wrap: anywhere }
+aside input[type=range] { height: 44px; touch-action: pan-y }
+aside input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px }
+#seeBase, #clearEvents {
+  font-size: 12px;
+  gap: 5px;
+  height: 44px;
+  padding-inline: 8px;
+}
+#seeBase { margin-right: 7px; color: #d2d2d9 }
+#seeBase:hover { color: var(--accent) }
+#seeBase svg { width: 15px }
+#lightPanel #rgbZones { margin: 10px 0 12px }
+#contentPanel .tabs {
+  height: auto;
+  padding-block: 4px;
+  margin: 14px 0 0;
+  border: none;
+  border-radius: 11px;
+  background: #101114;
+  padding-inline: 4px;
+}
+#contentPanel .tabs button { min-height: 44px; height: auto; border-radius: 8px; font-size: 13px }
+#contentPanel .tabs button[aria-pressed=true] { background: #34353b; color: white }
+#contentPanel .tabs button::after { display: none }
+#contentPanel .library { padding: 12px 0 20px; border: 0 }
+#contents #props { margin: 2px 0 8px }
+#props button, #contentPanel select, #source button, #play, #import, #remove { min-height: 44px }
+#contents h2:nth-of-type(2) { margin: 10px 0 4px }
+#contentPanel .row { margin-top: 6px }
+#contentPanel #cards { margin-top: 8px }
+#contentPanel select { max-width: 62% }
+#contentPanel #play { width: 44px }
+#debugPanel h2 { margin-top: 5px }
+#telemetry > div, #events li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 12px;
+}
+#telemetry output { line-height: 1.5; color: #eeeef4 }
+#telemetry span, #events span:last-child { color: var(--dim) }
+#clearEvents { margin-left: auto }
+#events {
+  list-style: none;
+  background: #111215;
+  padding: 10px 14px;
+  margin: 0;
+  max-height: 175px;
+  border-radius: 10px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 2;
+  color: #a4a4ad;
+}
+#events span:first-child { font-variant-numeric: tabular-nums; color: #8d8f99 }
+#events span:nth-child(2) { flex: 1; color: #dedee5 }
+#events span:last-child { text-align: right }
+#utilities { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 20px 0 }
+#utilities button { min-height: 44px; font-size: 13px; border: 1px solid var(--line); border-radius: 9px; background: #232429; color: #d1d1d5 }
+#debugPanel footer { padding: 6px }
+#reset { min-height: 44px }
+#firstUse { display:flex; align-items:center; justify-content:center; min-height:44px; color:var(--accent,#ff8b48); text-decoration:none; font-size:14px }
+
+/* Keep both banks within the first view on small laptops and landscape tablets. */
+@media (max-height: 815px), (max-width: 1199px) {
+  :root { --bar: 50px; --rail: 320px; --gutter: 16px }
+  #keyTitle { height: 43px }
+  #keyPad { padding-bottom: 7px }
+  #keyDeck { gap: 5px }
+  #keyDeck > div { padding: 4px }
+  #keyDeck button { height: 66px; padding-bottom: 1px; gap: 3px }
+  #keyDeck b { width: 35px }
+  #keyDeck [data-op=side] b { width: 32px }
+  #dockTools button { min-height: 46px }
+  #lightPanel .lights { padding: 9px 0 }
+  #lightPanel #colors, #lightPanel #rgbZones { margin-block: 2px 3px }
+}
+@media (max-height: 680px), (max-width: 849px) {
+  #keyDeck button { height: 48px; padding: 0; justify-content: center }
+  #keyDeck span { display: none }
+  #keyDeck b, #keyDeck [data-op=side] b { margin: 0 }
+  #lightPanel .lights { padding-block: 4px }
+}
+@media (any-pointer: coarse) {
+  #stage .switch-view, #stage #focus { top: 6px }
+  #stage .switch-view button, #stage #tools3d button, #stage #tools3d select,
+  #stage .zoom button, #stage #focus { height: 44px; min-width: 44px }
+  #stage #tools3d, #stage:not(.ruler-expanded) .zoom { bottom: 6px; padding: 2px }
+  #stage #tools3d select { font-size: 16px }
+  aside select { font-size: 16px }
+  #stage .step { background: #242529a8 }
+  #topTools button { min-width: 44px; min-height: 44px }
+  :root { --stage-gap: 55px }
+}
+@media (max-width: 1039px) and (min-width: 640px) and (min-height: 850px) {
+  /* Portrait tablet. Both columns remain reachable while holding the tablet. */
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) calc(clamp(284px, 26dvh, 294px) + var(--safe-bottom));
+  }
+  main > aside {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: auto minmax(0,1fr);
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #keyPad {
+    grid-row: span 2;
+    border-right: 1px solid var(--line);
+    padding-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  #keyTitle { height: 50px }
+  #keyDeck { gap: 8px; flex: 1; grid-template-rows: 1fr 1fr }
+  #keyDeck button { height: 75px; gap: 6px; padding-bottom: 4px; justify-content: flex-end }
+  #keyDeck span { display: block }
+  #keyDeck b { margin-bottom: 2px }
+  #keyDeck [data-op=side] b { margin-bottom: 5px }
+  #dockTools button { min-height: 48px }
+  #lightPanel .lights { padding: 4px 0 }
+  #lightPanel .lights:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px }
+  #lightPanel h2, #lightPanel #colors { grid-column: span 2 }
+  #lightPanel #colors { margin-block: 0 }
+  #lightPanel .level { gap: 5px }
+  #lightPanel .level output { min-width: 32px }
+  #lightPanel .base-lights h2 label { min-width: 0; overflow-wrap: anywhere }
+  #baseTitle span { display: none }
+  #baseTitle::before { content: 'RGB' }
+  :lang(zh-Hans) #baseTitle::before { content: '底座 RGB' }
+  #lightPanel .level label { min-width: 26px }
+  #lightPanel #rgbZones { margin: 0 }
+  #lightPanel .base-lights { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 2px 16px }
+  #lightPanel .base-lights h2 { grid-column: 1; grid-row: 1 }
+  #lightPanel .base-lights .level { grid-column: 2; grid-row: 1 }
+  #lightPanel .base-lights #rgbZones { grid-column: span 2 }
+  #lightPanel .base-lights h2 label { font-size: 13px; letter-spacing: 0 }
+  #seeBase { font-size: 0; padding: 0; width: 44px; flex: none; margin: 0; gap: 0 }
+  #seeBase svg { width: 18px }
+  .orbit #prev { left: 42px }
+  .orbit #next { left: calc(100% - 42px) }
+  #stage .switch-view button { font-size: 14px; padding: 0 16px }
+  #stage .switch-view svg { display: block }
+  #contentPanel #cards { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  #contentPanel #cards canvas { max-width: 70px }
+}
+@media (max-width: 849px) and (max-height: 849px), (max-height: 569px) {
+  :root { --rail: 280px; --gutter: 13px; --bar: 48px }
+}
+aside.compact {
+  grid-template-rows: auto minmax(0,1fr);
+}
+.compact #dockTools { grid-row: 1; margin-inline: 8px }
+.compact #dockTools button { font-size: 13px; gap: 5px; min-height: 46px }
+.compact #keyPad {
+  grid-row: 2;
+  overflow-y: auto;
+  display: grid;
+  grid-template-rows: minmax(min-content,1fr);
+  padding-bottom: 6px;
+}
+.compact #keyTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.compact #keyDeck { align-content: center; gap: 6px }
+.compact #keyDeck button { justify-content: center; padding-bottom: 0; height: 55px }
+.compact #keyDeck span { display: none }
+.compact #keyDeck b, .compact #keyDeck [data-op=side] b { margin: 0 }
+.compact #keyDeck > div { padding: 4px }
+.compact #dockBody { grid-row: 2 }
+@media (max-width: 639px) and (orientation:portrait), (max-width: 559px) {
+  :root { --bar: 48px; --gutter: 14px; --stage-gap: 55px }
+  main {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) calc(clamp(185px, 26dvh, 222px) + var(--safe-bottom));
+  }
+  main > aside {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .compact #keyPad { padding: 4px var(--gutter) }
+  .compact #keyDeck { margin: auto; width: 100%; max-width: 442px }
+  .compact #keyDeck button { height: clamp(48px, 7dvh, 66px) }
+  .compact #dockTools { margin: 0 var(--gutter) }
+  .compact #dockTools button { min-height: 44px }
+  #stage #tools3d, #stage:not(.ruler-expanded) .zoom { bottom: 6px }
+  #stage .switch-view { left: 9px }
+  #stage #focus { right: 9px }
+  #stage .switch-view button { padding-inline: 10px; font-size: 13px }
+  #contentPanel #cards { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px 14px }
+  #contentPanel #cards canvas { max-width: 68px }
+  #contentPanel .tabs { margin-top: 6px }
+  #contentPanel .library { padding-top: 2px }
+  #contentPanel #library h2 { min-height: 34px }
+  #lightPanel .lights { padding-block: 0 }
+  #lightPanel #colors { margin-block: 0 }
+  #lightPanel .lights:first-child { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 15px }
+  #lightPanel .lights:first-child :is(h2,#colors) { grid-column: span 2 }
+  #lightPanel .level { gap: 5px }
+  #lightPanel .level label { min-width: 26px }
+  #lightPanel .level output { min-width: 32px }
+}
+@media (max-width: 375px) {
+  #stage .switch-view button { padding-inline: 7px; font-size: 12px }
+  .compact #dockTools button { gap: 4px; font-size: 12px }
+}
+@media (min-width: 560px) and (max-height: 569px) {
+  :root { --stage-gap: 43px; --rail: 264px; --gutter: 10px }
+  #stage .switch-view { left: 6px; padding: 1px }
+  #stage .switch-view svg, #stage #orbitHint { display: none }
+  #stage .switch-view button { padding-inline: 6px; font-size: 12px }
+  #stage #focus { right: 6px }
+  #stage #tools3d, #stage:not(.ruler-expanded) .zoom { bottom: 2px }
+}
+:root:not(:lang(zh-Hans)) #dockTools button { font-size: 13px }
+:root:not(:lang(zh-Hans)) .compact #dockTools button { font-size: 12px }
+:root:not(:lang(zh-Hans)) .compact #dockTools svg { display: none }
+:root:not(:lang(zh-Hans)) #keyDeck span { display: none }
+:root:not(:lang(zh-Hans)) #keyDeck button { height: 52px; padding: 0; justify-content: center }
+:root:not(:lang(zh-Hans)) #keyDeck b { margin: 0 }
+
+@media (min-width: 560px) and (max-height: 569px) {
+  #stage #tools3d select { width: 86px }
+  #stage .switch-view button { min-width: 40px; padding-inline: 5px }
+  #stage #tools3d button { min-width: 40px }
+  #stage .switch-view { left: 4px }
+  #stage #focus { right: 4px }
+}
+@media (min-width: 640px) and (max-width: 720px) and (min-height: 850px) {
+  main > aside { grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr) }
+  #keyPad { padding-inline: 10px }
+}
+@media (max-width: 670px) and (max-height: 569px) {
+  #stage #tools3d select { width: 78px }
+  #stage #tools3d #magnification { width: 45px }
+}
+
+@media (min-width: 640px) and (max-width: 1039px) and (min-height: 850px) {
+  #lightPanel .lights { padding: 1px 0 }
+  #lightPanel .base-lights { padding-block: 3px 0 }
+  #lightPanel .base-lights #rgbZones { grid-row: 2 }
+}
+@media (max-width: 624px) and (min-width: 560px) and (orientation: landscape) {
+  #stage.ruler-screen .zoom button, #stage.layers .zoom button { min-width: 34px; width: 34px }
+  #stage.ruler-screen .zoom #rulerQuick svg, #stage.layers .zoom label { display: none }
+  #stage.layers #angle { width: 54px }
+}
+
+/* The centres of the arrows and the two key banks share one axis.
+   Only the banks receive input. The gap between them belongs to the stage. */
+#statusLabel, .side-keys + aside #keyLabel,
+body.focus #stage #keyDeck, #stage.ruler-expanded #keyDeck { display: none }
+.side-keys + aside #statusLabel { display: inline }
+.side-keys + aside #keyPad { padding-bottom: 0 }
+#stage.side-keys { --key-gutter: calc(var(--key-axis) + 38px) }
+body:not(.focus) #stage.side-keys:not(.ruler-expanded) #viewport {
+  inset-inline: var(--key-gutter);
+  overflow: clip;
+}
+body:not(.focus) #stage.side-keys #prev { left: var(--key-axis) }
+body:not(.focus) #stage.side-keys #next { left: calc(100% - var(--key-axis)) }
+body:not(.focus) #stage.side-keys .step { top: 50% }
+#stage #keyDeck {
+  position: absolute;
+  z-index: 3;
+  inset-block: 0;
+  right: calc(var(--key-axis) - 30px);
+  width: 60px;
+  min-width: 0;
+  grid-template-rows: 1fr clamp(54px, 100% - 632px, 156px) 1fr;
+  gap: 0;
+  pointer-events: none;
+}
+#stage #keyDeck > div {
+  pointer-events: auto;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, 1fr);
+  grid-row: 3;
+  align-self: start;
+  height: clamp(236px, 100% - 64px, 268px);
+  gap: 1px;
+  padding: 4px;
+  background: #1f2024ed;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 15px #0002;
+  border-radius: 17px;
+}
+#stage #keyDeck > div:last-child {
+  grid-row: 1;
+  grid-template-rows: repeat(4, 1fr) 18px;
+  align-self: end;
+  height: clamp(208px, 100% - 64px, 246px);
+}
+#stage #keyDeck button {
+  height: 100%;
+  padding: 0;
+  justify-content: center;
+  outline-offset: -1px;
+  border-radius: 12px;
+}
+#stage #keyDeck span { display: none }
+#stage #keyDeck b { width: 34px; margin: 0 }
+#stage #keyDeck [data-op=side] b { width: 31px }
+#stage #keyDeck svg { width: 20px; height: 20px }
+#stage #keyDeck output { font-size: 11px; line-height: 18px; font-weight: 550 }
+
+/* With the controls beside the model, a portrait tablet has the full
+   width of its bottom panel available for the selected tool. */
+@media (min-width: 640px) and (max-width: 1039px) and (min-height: 850px) {
+  .side-keys + aside { grid-template-columns: 1fr minmax(0, 40%) }
+  .side-keys + aside #keyPad {
+    grid-area: 1 / 2;
+    border: 0;
+    padding-left: 0;
+    background: none;
+  }
+  .side-keys + aside #keyTitle { height: 48px }
+  .side-keys + aside #dockTools { grid-area: 1 / 1 }
+  .side-keys + aside #dockBody { grid-column: 1 / -1 }
+  .side-keys + aside #lightPanel {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 32px;
+  }
+  .side-keys + aside #lightPanel .lights {
+    display: block;
+    padding: 12px 0;
+    border: none;
+  }
+  .side-keys + aside #lightPanel :is(#rgbZones,#colors) { margin: 6px 0; height: 44px }
+}

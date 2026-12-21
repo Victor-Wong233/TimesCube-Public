@@ -1,0 +1,6 @@
+TimesVibe Chick Digits 1.0
+Original numeric glyph artwork created for TimesVibe from hand-drawn skeletons.
+Reference font identity could not be established; this is not the original font.
+Glyph coverage: ASCII 0-9, colon and space only. Other text uses the existing system fonts.
+Permission is granted to use, modify, embed and redistribute these original glyph sources and the generated font with this notice.
+No third-party font outlines are included. Build dependencies are not bundled.
