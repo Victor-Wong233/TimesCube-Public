@@ -1,3 +1,4 @@
+import { orderPhotos } from '../photo-order.js'
 import { assetVersion } from '../menu/vibe.js'
 import { paint } from '../render.js'
 import { toolAlert } from '../utilities/index.js'
@@ -9,7 +10,7 @@ import { stateName, wireChamber } from './controls.js'
 // language and timer for the review. Never read a user's imported images.
 export function createSketch(root, t, state, record, getScene) {
   const album = new Image(), orbit = new Image()
-  const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ name, slice, img: album }))
+  const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ name, slice, img: album, received: slice, captured:[2,0,1][slice], shuffle:[1,2,0][slice] }))
   const art = { samples, orbit, photos: samples, imported: [] }
   album.src = '/art/album.png'
   orbit.src = '/art/orbit.png'
@@ -27,6 +28,7 @@ export function createSketch(root, t, state, record, getScene) {
     const host = root.querySelector('#tcMock')
     if (!root.open || !host || host.hidden) return
     const s = state()
+    orderPhotos(samples,s)
     revision = assetVersion()
     cancelAnimationFrame(quickFrame)
     if(s.quick && !s.quick.reduced && Date.now()-s.quick.started<quickTiming.settle) quickFrame=requestAnimationFrame(render)

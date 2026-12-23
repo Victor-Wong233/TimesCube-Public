@@ -24,7 +24,9 @@ export function stateName(s, t) {
   if (s.page === 'setup') {
     const { step, focus } = s.setup
     if (step === 'language') return t('显示语言', 'Language') + ' · ' + Object.values(languages)[focus]
-    return 'Wi-Fi' + ' · ' + localized(setupView(s).actions[focus].key, t)
+    if (step === 'detail') return 'Wi-Fi'
+    if (step === 'binding') return localized('设备绑定码',t)
+    return 'Wi-Fi' + ' · ' + localized(setupView(s).actions[focus]?.key || 'Wi-Fi', t)
   }
   if (s.page === 'tool') {
     const v = s.tool

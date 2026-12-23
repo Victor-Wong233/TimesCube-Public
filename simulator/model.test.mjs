@@ -292,7 +292,7 @@ test('五个菜单、设置逐级返回、亮度即时生效与灯光预选取�
   assert.deepEqual([s.screenBrightness, s.page, s.choice], [50, 'group', 0])
 })
 test('照片操作保留来源与预览位置，取消移除不动原图，选项在两处同步', () => {
-  const s = createState()
+  const s = createState({crop:'cover',interval:0,stamp:false})
   s.importCount = 8
   drive(s, 'e', 1, 'e', 1, 'e', 7, 'e', 'e', 1, 'e', 'e')
   assert.equal(s.page, 'photoActions')
@@ -302,8 +302,16 @@ test('照片操作保留来源与预览位置，取消移除不动原图，选�
   drive(s, 'b', 1, 'e', 1, 'e', 1, 'e', 1, 'e', 1, 'e')
   assert.deepEqual([s.crop, s.interval, s.stamp], ['contain', 5, true])
   drive(s, 'b', -2, 'e', 1, 'e', 'e', 1, 'e')
-  assert.equal(s.crop, 'cover')
+  assert.equal(s.interval, 5)
   assert.equal(s.page, 'slideshow')
+  assert.equal(choices(s).length, 7)
+  drive(s, 'e', -2, 'b')
+  assert.equal(s.interval, 5)
+  drive(s, 'e', -2, 'e')
+  assert.equal(s.interval, 15)
+  drive(s, 2, 'e', 2, 'e', 1, 'e')
+  assert.equal(s.photoOrder, 2)
+  assert.equal(s.reverseOrder, false)
 })
 test('表盘顶部仅三类，空收藏可返回全部，已有本地表盘可应用、收藏和移除', () => {
   const s = createState({ downloads: 64 })

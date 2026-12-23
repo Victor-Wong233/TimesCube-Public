@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- |
 | [setup.language](http://127.0.0.1:4820/?review=map&feature=setup.language) 首启与语言 | 新用户首次打开 | 转动主旋钮浏览语言，确认简体中文，从配网页按返回 | 19 种语言，默认简体中文。确认后进入配网，返回保留选择 | 首屏返回不会跳过引导 |
 | [setup.skip](http://127.0.0.1:4820/?review=map&feature=setup.skip) 离线进入主页 | 选择语言 → 配网 | 选择跳过，按下进入菜单，转五格后返回 | 星环主页，菜单定位我的表盘。五项循环，顶部无品牌标题 | 返回星环，设备设置可重新配网 |
-| [setup.wifi](http://127.0.0.1:4820/?review=map&feature=setup.wifi) 搜索 Wi-Fi | 选择语言 → Wi-Fi | 按下搜索 Wi-Fi，再返回并选择跳过 | 核对搜索列表和信号，离线时可以跳过 | 退至 Wi-Fi，跳过进主页 |
+| [setup.wifi](http://127.0.0.1:4820/?review=map&feature=setup.wifi) 搜索 Wi-Fi | 选择语言 → Wi-Fi | 添加新的 Wi-Fi 网络，搜索后返回并跳过 | 核对搜索列表和信号，离线时可以跳过 | 退至 Wi-Fi，跳过进主页 |
 
 ## 我的表盘
 
@@ -73,8 +73,8 @@
 | --- | --- | --- | --- | --- |
 | [settings.night](http://127.0.0.1:4820/?review=map&feature=settings.night) 夜间模式 | 设备设置 → 夜间模式 | 开启后设置跨午夜时段和亮度，再关闭 | 关闭隐藏关联项，开启可调起止时间和亮度，检查生效边界 | 返回设备设置原行 |
 | [settings.brightness](http://127.0.0.1:4820/?review=map&feature=settings.brightness) 屏幕亮度 | 设备设置 → 屏幕亮度 | 调整亮度，核对侧旋钮与灯光控制 | 上下光源统一调节，每格 5%，底座 RGB 独立 | 按下或返回保留，回到原行 |
-| [settings.slideshow](http://127.0.0.1:4820/?review=map&feature=settings.slideshow) 幻灯片设置 | 设备设置 → 幻灯片设置 | 设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对 | 两处共用同一组照片偏好，不切换当前主页 | 返回幻灯片设置，再返回设备设置 |
-| [settings.wifi](http://127.0.0.1:4820/?review=map&feature=settings.wifi) Wi-Fi | 设备设置 → Wi-Fi | 查看状态与地址，选择搜索 Wi-Fi | 核对调试区 App 已配网与搜索列表两种场景 | 返回 Wi-Fi，再退到设置原行 |
+| [settings.slideshow](http://127.0.0.1:4820/?review=map&feature=settings.slideshow) 幻灯片设置 | 设备设置 → 幻灯片设置 | 调速度和相框背景，切换排序与倒转，开关标题、时钟、天气和温度 | 随机时禁用倒转，返回照片核对效果 | 返回幻灯片设置，再返回设备设置 |
+| [settings.wifi](http://127.0.0.1:4820/?review=map&feature=settings.wifi) Wi-Fi | 设备设置 → Wi-Fi | 添加新的 Wi-Fi 网络，搜索并检查开放与加密网络 | 核对调试区 App 已配网与搜索列表两种场景 | 返回 Wi-Fi，再退到设置原行 |
 | [settings.date](http://127.0.0.1:4820/?review=map&feature=settings.date) 日期格式 | 设备设置 → 日期格式 | 切换 24 小时制，选择日期格式 | 仅两项，提供 9 种格式。上级行与选中项显示相同格式 | 返回取消，按下应用 |
 | [tool.lang](http://127.0.0.1:4820/?review=map&feature=tool.lang) 双语言与重访 | 语言 → 模拟器 / 显示屏 | 首访检查双简中。设界面英文，在设备设置切设备语言，先取消再确认并刷新 | 两套选择分开保存，列表同序。取消保留原语言 | 语言面板可独立切回 |
 | [settings.wind](http://127.0.0.1:4820/?review=map&feature=settings.wind) 风速单位 | 偏好 → 风速单位 | 在弹窗内选择 m/s、km/h、mph 或 kt，按下确认 | 当前值有勾选标记，返回不提交预选 | 回到风速单位 |

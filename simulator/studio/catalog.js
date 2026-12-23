@@ -28,8 +28,8 @@ const rows = [
   [
     'setup.wifi',
     'setup',
-    '搜索 Wi-Fi|选择语言 → Wi-Fi|按下搜索 Wi-Fi，再返回并选择跳过|核对搜索列表和信号，离线时可以跳过|退至 Wi-Fi，跳过进主页',
-    'Find Wi-Fi|Language → Wi-Fi|Select search, go back, then skip|Check network list and signal. Offline setup can be skipped|Return to Wi-Fi, skip to home',
+    '搜索 Wi-Fi|选择语言 → Wi-Fi|添加新的 Wi-Fi 网络，搜索后返回并跳过|核对搜索列表和信号，离线时可以跳过|退至 Wi-Fi，跳过进主页',
+    'Find Wi-Fi|Language → Wi-Fi|Add network, search, go back, then skip|Check network list and signal. Offline setup can be skipped|Return to Wi-Fi, skip to home',
   ],
   [
     'face.browse',
@@ -196,14 +196,14 @@ const rows = [
   [
     'settings.slideshow',
     'slideshow',
-    '幻灯片设置|设备设置 → 幻灯片设置|设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对|两处共用同一组照片偏好，不切换当前主页|返回幻灯片设置，再返回设备设置',
-    'Slideshow settings|Settings → Photos|Set fit, interval and overlay. Verify in Albums|Shared photo settings, unchanged home|Back to playback then settings',
+    '幻灯片设置|设备设置 → 幻灯片设置|调速度和相框背景，切换排序与倒转，开关标题、时钟、天气和温度|随机时禁用倒转，返回照片核对效果|返回幻灯片设置，再返回设备设置',
+    'Slideshow settings|Settings → Slideshow|Change speed, frame, order, reverse, title, clock and weather|Shuffle disables reverse. Verify on photos|Back to playback then settings',
   ],
   [
     'settings.wifi',
     'wifi',
-    'Wi-Fi|设备设置 → Wi-Fi|查看状态与地址，选择搜索 Wi-Fi|核对调试区 App 已配网与搜索列表两种场景|返回 Wi-Fi，再退到设置原行',
-    'Wi-Fi|Settings → Wi-Fi|Inspect network, addresses and search|Check provisioned and network search scenarios|Back to Wi-Fi, then Settings',
+    'Wi-Fi|设备设置 → Wi-Fi|添加新的 Wi-Fi 网络，搜索并检查开放与加密网络|核对调试区 App 已配网与搜索列表两种场景|返回 Wi-Fi，再退到设置原行',
+    'Wi-Fi|Settings → Wi-Fi|Add network, search and inspect open and secured networks|Check provisioned and network search scenarios|Back to Wi-Fi, then Settings',
   ],
   [
     'settings.date',

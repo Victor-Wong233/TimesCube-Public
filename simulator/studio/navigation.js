@@ -40,9 +40,9 @@ const paths = {
   ],
   settings: [
     ['屏幕亮度','旋转统一调整，按下或返回保留，与侧旋钮和灯光控制同步','Screen brightness','Turn to adjust. Press or go back to keep. Shared with side dial and Lighting'],
-    ['幻灯片设置','显示方式、自动轮播、叠加时钟与相簿共用','Slideshow settings','Fit, interval and clock shared with Albums'],
+    ['幻灯片设置','播放速度、相框背景、照片显示顺序、倒转显示顺序、显示标题、显示时钟、显示天气和温度','Slideshow settings','Speed, frame, order, reverse, title, clock and weather'],
     ['夜间模式','开启 → 开始、结束、亮度。关闭隐藏关联项','Night mode','Enable for start, end and brightness. Disable to hide them'],
-    ['Wi-Fi','当前网络及地址 → 搜索 Wi-Fi → 核对网络列表 → 返回原行','Wi-Fi','View status and addresses → Search → Networks → Back'],
+    ['Wi-Fi','添加新的 Wi-Fi 网络 → 搜索 → 开放网络确认 / 加密网络键盘 → 返回原行','Wi-Fi','Add network → Search → Confirm or enter password → Back'],
     ['日期格式','24 小时制、日期格式，确认后回显','Date format','24-hour clock and date order. Confirm to apply'],
     ['风速单位','m/s、km/h、mph、kt，按下应用，返回取消','Wind unit','m/s, km/h, mph, kt. Press to apply, Back to cancel'],
     ['温度','摄氏度 / 华氏度，确认保存，返回取消','Temperature','Celsius / Fahrenheit. Press to save, Back to cancel'],

@@ -6,6 +6,8 @@ import {
   menu,
   choices,
   intervals,
+  speedTrack,
+  backgroundOrder,
   profiles,
   scenes,
   targetAt,
@@ -77,9 +79,14 @@ export const defaults = {
   cutout: false,
   face: 0,
   photo: 0,
-  crop: 'cover',
-  interval: 0,
-  stamp: false,
+  crop: 'contain',
+  interval: 15,
+  stamp: true,
+  frameBackground: 0,
+  photoOrder: 0,
+  reverseOrder: false,
+  showTitle: true,
+  showWeather: false,
   screenBrightness: 55,
   baseMode: 0,
   staticIndex: 0,
@@ -155,7 +162,10 @@ export function createState(saved = {}) {
   if (!Number.isInteger(state.scene) || !scenes[state.scene]) state.scene = 0
   state.size = clamp(state.size, 50, 110)
   state.heading = clamp(state.heading, -180, 180)
-  if (![0, 5, 15, 60].includes(state.interval)) state.interval = 0
+  if (!Number.isInteger(state.interval) || state.interval < 0 || state.interval > 120 || state.interval % 5)
+    state.interval = 0
+  for (const key of ['frameBackground', 'photoOrder'])
+    if (![0, 1, 2].includes(state[key])) state[key] = defaults[key]
   state.photo = 0
   return state
 }
@@ -291,7 +301,7 @@ function parent(s) {
           ? 'night'
           : route === 'dateFormat'
             ? 'dateTime'
-            : s.cursor === 4 && ['crop', 'interval'].includes(route)
+            : ['photoOrder', 'frameBackground'].includes(route)
               ? 'slideshow'
               : 'group'
       setPage(s, to)
@@ -337,7 +347,12 @@ function openEntry(s) {
     setPage(s, 'grid')
     return
   }
-  if (['stamp', 'hour24', 'nightOn', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route)) {
+  if (route === 'slideshowSeconds') {
+    s.slideDraft = s.interval || defaults.interval
+    return
+  }
+  if (route === 'reverseOrder' && s.photoOrder === 2) return
+  if (['reverseOrder', 'showTitle', 'showWeather', 'stamp', 'hour24', 'nightOn', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route)) {
     s[route] = !s[route]
     return
   }
@@ -355,7 +370,9 @@ function openEntry(s) {
       dateFormat: DATE_FORMAT_ORDER.indexOf(s.dateFormat),
       language: languageCodes.indexOf(s.deviceLanguage),
       crop: +(s.crop === 'contain'),
-      interval: intervals.indexOf(s.interval),
+      interval: intervals(s).indexOf(s.interval),
+      frameBackground: backgroundOrder.indexOf(s.frameBackground),
+      photoOrder: s.photoOrder,
     }[route] ?? 0,
   )
 }
@@ -505,7 +522,9 @@ function confirm(s) {
       return s.deviceLanguage
     default:
       if (s.page === 'crop') s.crop = ['cover', 'contain'][s.choice]
-      if (s.page === 'interval') s.interval = intervals[s.choice]
+      if (s.page === 'interval') s.interval = intervals(s)[s.choice]
+      if (s.page === 'frameBackground') s.frameBackground = backgroundOrder[s.choice]
+      if (s.page === 'photoOrder') s.photoOrder = s.choice
       if (s.page === 'dateFormat') s.dateFormat = DATE_FORMAT_ORDER[s.choice]
       if (Object.hasOwn(units, s.page)) s[s.page] = s.choice
       parent(s)
@@ -518,6 +537,7 @@ export function input(s, action, delta = 1, length = 3) {
     if (['power', 'enter', 'side'].includes(action)) delete s.quick
   }
   if (action === 'power') {
+    delete s.slideDraft
     s.on = !s.on
     s.screenAwake = true
     if (s.page === 'tool') leaveTool(s)
@@ -555,6 +575,12 @@ export function input(s, action, delta = 1, length = 3) {
   if (s.page === 'setup') return setupInput(s, action, delta)
   if (s.page === 'tool') {
     toolInput(s, action, delta)
+    return
+  }
+  if (s.page === 'slideshow' && s.slideDraft != null) {
+    if (action === 'turn') s.slideDraft = clamp(s.slideDraft - 5 * delta, 5, 120)
+    if (action === 'enter') s.interval = s.slideDraft
+    if (action === 'enter' || action === 'back') delete s.slideDraft
     return
   }
   if (action === 'back') return parent(s)
@@ -598,6 +624,17 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
     return
   }
   if (candidate < 0) return
+  if (s.page === 'slideshow') {
+    if (candidate === 3 && s.photoOrder === 2) return
+    if (candidate === 0) {
+      s.choice = 0
+      const fraction = clamp((x - speedTrack.left) / speedTrack.width, 0, 1)
+      s.interval = 120 - Math.round(fraction * 23) * 5
+      delete s.slideDraft
+      return
+    }
+    delete s.slideDraft
+  }
   if (s.page === 'menu') s.cursor = candidate
   if (choices(s).length) s.choice = candidate
   return input(s, 'enter')

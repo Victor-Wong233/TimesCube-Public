@@ -275,8 +275,17 @@ function popup(s) {
 function paintPopup(c, s, art) {
   const warning = confirmations[s.page]
   const { top, height, rows, confirm } = popup(s)
-  rectangle(c, 0, 0, 800, 1280, 0, 'rgba(0,0,0,.75)')
+  const option = optionPages.includes(s.page)
+  if (!option) rectangle(c, 0, 0, 800, 1280, 0, 'rgba(0,0,0,.75)')
   const sheet = asset('/timesvibe/dialog-surface/panel.png')
+  if (option) {
+    c.save()
+    c.shadowColor = '#0003'
+    c.shadowBlur = 16
+    c.shadowOffsetY = 4
+    rectangle(c, 48, top, 704, height, 64, '#eee')
+    c.restore()
+  }
   if (sheet) {
     c.drawImage(sheet, 0, 0, 720, 72, 40, top - 8, 720, 72)
     c.drawImage(sheet, 0, 72, 720, 936, 40, top + 64, 720, height - 128)
@@ -298,8 +307,9 @@ function paintPopup(c, s, art) {
   }
   for (const { x, y, w, h, i, name } of rows) {
     const selected = s.choice === i
-    const option = optionPages.includes(s.page)
-    const cap = asset(
+    if (option && i > 0 && !selected && s.choice !== i - 1)
+      rectangle(c, x + 48, y - 4, w - 96, 1.5, 0, '#0004')
+    const cap = (!option || selected) && asset(
       '/timesvibe/popup-capsules/capsule-' +
         (w === 316 ? 320 : w) +
         '-80' +
@@ -307,7 +317,7 @@ function paintPopup(c, s, art) {
         '.png',
     )
     if (cap) c.drawImage(cap, x - 4, y - 4, w + 8, h + 8)
-    else rectangle(c, x, y, w, h, h / 2, selected ? '#000' : '#ddd')
+    else if (!option || selected) rectangle(c, x, y, w, h, h / 2, selected ? '#000' : '#ddd')
     if (option && selectedOption(s) === i) {
       const check = asset(icon + '32/check-' + (selected ? 'focus' : 'primary') + '.png')
       if (check) c.drawImage(check, x + w - 56, y + 24, 32, 32)

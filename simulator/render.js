@@ -1,3 +1,4 @@
+import { picture } from './menu/vibe.js'
 import { paintQuick } from './menu/quick-paint.js'
 import { wrap, DATE_FORMAT_PATTERNS } from './menu/items.js'
 import { nightActive, clockDate } from './model.js'
@@ -91,8 +92,8 @@ const stars = Array.from({ length: 130 }, (_, i) => [
   ((Math.cos(i * 11) + 1) * 826) % 1024,
   0.6 + (i % 5) / 5,
 ])
-export function drawPhoto(c, asset, crop, pixelGrid = false) {
-  background(c, '#08090a')
+export function drawPhoto(c, asset, crop, pixelGrid = false, frame = 0) {
+  background(c, frame === 1 ? '#fff' : '#000')
   const { img, slice } = asset
   const width = img.naturalWidth ?? img.width
   if (!width) return
@@ -102,6 +103,13 @@ export function drawPhoto(c, asset, crop, pixelGrid = false) {
   const [x, y, dw, dh] = fitPhoto(w, h, crop)
   const grid = pixelGrid && w === h && (w === 16 || w === 32)
   c.save()
+  if (frame === 2 && crop === 'contain') {
+    const [,,bw,bh] = fitPhoto(w,h,'cover')
+    c.save()
+    c.filter = 'blur(18px)'
+    c.drawImage(img, start, 0, w, h, 300-bw*0.56, 512-bh*0.56, bw*1.12, bh*1.12)
+    c.restore()
+  }
   if (grid) c.imageSmoothingEnabled = false
   c.drawImage(img, start, 0, w, h, x, y, dw, dh)
   if (grid) {
@@ -143,7 +151,7 @@ export function drawFace(c, index, d, art, s = {}) {
       label(c, dateLine({ day, date }, '   /   '), 922, 28, 500, 4)
       break
     case 3:
-      drawPhoto(c, art.samples[0], 'cover')
+      drawPhoto(c, art.samples.find(p => p.slice === 0) || art.samples[0], 'cover')
       mist(c, 288, 920, 460, '#031128ba')
       label(c, clock, 810, 118, 340, -5)
       label(c, dateLine({ day, date }, '   '), 918, 26, 520, 5)
@@ -280,7 +288,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
       s,
       art,
       (id) => drawFace(c, id, now, art, s),
-      (asset, crop) => drawPhoto(c, asset, crop, s.pixelGrid),
+      (asset, crop) => drawPhoto(c, asset, crop, s.pixelGrid, s.frameBackground),
     )
   if (s.page !== 'show') return paintMenu(c, s, motion)
   if (s.mode === 'chamber') {
@@ -290,11 +298,29 @@ function renderLCD(c, s, art, now, motion, wallTime) {
     displayClock(c, s, now)
   } else if (s.mode === 'faces') drawFace(c, s.face, now, art, s)
   else {
-    drawPhoto(c, art.photos[s.photo], s.crop, s.pixelGrid)
-    if (s.stamp) {
-      mist(c, 300, 935, 365, '#000a')
-      label(c, dialTime(now, s), 891, 84, 380, -3)
-      clockPeriod(c, now, s)
+    drawPhoto(c, art.photos[s.photo], s.crop, s.pixelGrid, s.frameBackground)
+    if (s.stamp || s.showWeather || s.showTitle) {
+      const text = (s.photo + 1) + ' / ' + art.photos.length + ' · ' + lcd(s.interval ? '自动轮播' : '手动浏览')
+      const h = 12 + (s.stamp ? 48 : 0) + (s.showWeather ? 36 : 0) + (s.showTitle ? 27 : 0)
+      const w = s.showTitle ? Math.min(286,Math.max(132, text.length * 12 + 24)) : 132
+      const x = 588 - w / 2
+      c.save()
+      c.beginPath()
+      c.roundRect(588-w, 12, w, h, 12)
+      c.clip()
+      picture(c, '/timesvibe/slideshow-widgets/backplate.png', 588-w, 12, w, h)
+      let y = 21
+      if (s.stamp) {
+        label(c, dialTime(now,s) + (s.hour24 ? '' : now.getHours()<12 ? ' AM' : ' PM'), y+21,33,600,0,'#fff',x,w-18)
+        y += 48
+      }
+      if (s.showWeather) {
+        picture(c, '/timesvibe/operation-icons/action/40/weather-inverse.png', x-38, y, 30, 30)
+        label(c, s.networkName ? (s.tempUnit ? '75°F' : '24°C') : '—', y+15,18,500,0,'#fff',x+17,65)
+        y += 36
+      }
+      if (s.showTitle) label(c,text,y+10,16,400,0,'#fff',x,w-16)
+      c.restore()
     }
   }
 }
