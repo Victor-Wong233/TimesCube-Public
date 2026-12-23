@@ -137,14 +137,14 @@
       "zh-Hans": {
         "name": "搜索 Wi-Fi",
         "entry": "选择语言 → Wi-Fi",
-        "action": "按下搜索 Wi-Fi，再返回并选择跳过",
+        "action": "添加新的 Wi-Fi 网络，搜索后返回并跳过",
         "expect": "核对搜索列表和信号，离线时可以跳过",
         "exit": "退至 Wi-Fi，跳过进主页"
       },
       "en": {
         "name": "Find Wi-Fi",
         "entry": "Language → Wi-Fi",
-        "action": "Select search, go back, then skip",
+        "action": "Add network, search, go back, then skip",
         "expect": "Check network list and signal. Offline setup can be skipped",
         "exit": "Return to Wi-Fi, skip to home"
       }
@@ -697,15 +697,15 @@
       "zh-Hans": {
         "name": "幻灯片设置",
         "entry": "设备设置 → 幻灯片设置",
-        "action": "设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对",
-        "expect": "两处共用同一组照片偏好，不切换当前主页",
+        "action": "调速度和相框背景，切换排序与倒转，开关标题、时钟、天气和温度",
+        "expect": "随机时禁用倒转，返回照片核对效果",
         "exit": "返回幻灯片设置，再返回设备设置"
       },
       "en": {
         "name": "Slideshow settings",
-        "entry": "Settings → Photos",
-        "action": "Set fit, interval and overlay. Verify in Albums",
-        "expect": "Shared photo settings, unchanged home",
+        "entry": "Settings → Slideshow",
+        "action": "Change speed, frame, order, reverse, title, clock and weather",
+        "expect": "Shuffle disables reverse. Verify on photos",
         "exit": "Back to playback then settings"
       }
     },
@@ -717,14 +717,14 @@
       "zh-Hans": {
         "name": "Wi-Fi",
         "entry": "设备设置 → Wi-Fi",
-        "action": "查看状态与地址，选择搜索 Wi-Fi",
+        "action": "添加新的 Wi-Fi 网络，搜索并检查开放与加密网络",
         "expect": "核对调试区 App 已配网与搜索列表两种场景",
         "exit": "返回 Wi-Fi，再退到设置原行"
       },
       "en": {
         "name": "Wi-Fi",
         "entry": "Settings → Wi-Fi",
-        "action": "Inspect network, addresses and search",
+        "action": "Add network, search and inspect open and secured networks",
         "expect": "Check provisioned and network search scenarios",
         "exit": "Back to Wi-Fi, then Settings"
       }

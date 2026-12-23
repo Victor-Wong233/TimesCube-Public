@@ -1,0 +1,230 @@
+{
+  "en": {
+    "title": "Wi-Fi password",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "busy": "Connecting…",
+    "open": "This network does not require a password.",
+    "hints": [
+      "Open Wi-Fi connects without a password.",
+      "Wi-Fi passwords are case-sensitive and cannot contain spaces.",
+      "Turn to choose a row · Press to choose a key · Press again to enter"
+    ]
+  },
+  "zh-Hans": {
+    "title": "输入密码",
+    "cancel": "取消",
+    "confirm": "确认",
+    "busy": "连接中…",
+    "open": "此网络无需密码，确认后连接。",
+    "hints": [
+      "免密码 Wi‑Fi 可直接连接。",
+      "Wi‑Fi 密码区分大小写，且不能含空格。",
+      "旋转选行 · 按下选字 · 再按输入"
+    ]
+  },
+  "zh-Hant": {
+    "title": "輸入密碼",
+    "cancel": "取消",
+    "confirm": "確認",
+    "busy": "連接中…",
+    "open": "此網路無需密碼，確認後連接。",
+    "hints": [
+      "免密碼 Wi‑Fi 可直接連線。",
+      "Wi‑Fi 密碼區分大小寫，且不能含空格。",
+      "旋轉選列 · 按下選字 · 再按輸入"
+    ]
+  },
+  "ja": {
+    "title": "Wi-Fi パスワード",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "busy": "接続中…",
+    "open": "このネットワークはパスワード不要です。",
+    "hints": [
+      "パスワード不要の Wi-Fi はそのまま接続できます。",
+      "Wi-Fi パスワードは大文字と小文字を区別し、空白は使えません。",
+      "回して行を選択 · 押して文字を選択 · もう一度押して入力"
+    ]
+  },
+  "de": {
+    "title": "Wi-Fi password",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "busy": "VERBINDEN…",
+    "open": "Dieses Netzwerk benötigt kein Passwort.",
+    "hints": [
+      "Offenes WLAN verbindet sich ohne Passwort.",
+      "WLAN-Passwörter beachten Groß- und Kleinschreibung und erlauben keine Leerzeichen.",
+      "Drehen für die Zeile · Drücken zur Zeichenwahl · Erneut drücken zur Eingabe"
+    ]
+  },
+  "th": {
+    "title": "Wi-Fi password",
+    "cancel": "ยกเลิก",
+    "confirm": "ยืนยัน",
+    "busy": "กำลังเชื่อม…",
+    "open": "เครือข่ายนี้ไม่ต้องใช้รหัสผ่าน",
+    "hints": [
+      "เชื่อมต่อ Wi-Fi แบบเปิดได้โดยไม่ต้องใส่รหัสผ่าน",
+      "รหัสผ่าน Wi-Fi แยกตัวพิมพ์เล็กและใหญ่ และห้ามมีช่องว่าง",
+      "หมุนเลือกแถว · กดเพื่อเลือกตัวอักษร · กดอีกครั้งเพื่อป้อน"
+    ]
+  },
+  "ru": {
+    "title": "Wi-Fi password",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить",
+    "busy": "ПОДКЛЮЧЕНИЕ…",
+    "open": "Для этой сети пароль не требуется.",
+    "hints": [
+      "К открытой сети Wi-Fi можно подключиться без пароля.",
+      "Пароль Wi-Fi учитывает регистр и не допускает пробелов.",
+      "Поворот — строка · Нажатие — выбор символа · Ещё раз — ввод"
+    ]
+  },
+  "ko": {
+    "title": "Wi-Fi password",
+    "cancel": "취소",
+    "confirm": "확인",
+    "busy": "연결 중…",
+    "open": "이 네트워크는 비밀번호가 필요하지 않습니다.",
+    "hints": [
+      "개방형 Wi-Fi에는 비밀번호 없이 연결할 수 있습니다.",
+      "Wi-Fi 비밀번호는 대소문자를 구분하며 공백을 넣을 수 없습니다.",
+      "돌려서 줄 선택 · 눌러서 문자 선택 · 다시 눌러 입력"
+    ]
+  },
+  "vi": {
+    "title": "Wi-Fi password",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "busy": "ĐANG KẾT NỐI…",
+    "open": "Mạng này không cần mật khẩu.",
+    "hints": [
+      "Wi-Fi mở có thể kết nối mà không cần mật khẩu.",
+      "Mật khẩu Wi-Fi phân biệt chữ hoa, chữ thường và không được có dấu cách.",
+      "Xoay để chọn hàng · Nhấn để chọn ký tự · Nhấn lần nữa để nhập"
+    ]
+  },
+  "fr": {
+    "title": "Wi-Fi password",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "busy": "CONNEXION…",
+    "open": "Ce réseau ne nécessite pas de mot de passe.",
+    "hints": [
+      "Un réseau Wi-Fi ouvert est accessible sans mot de passe.",
+      "Le mot de passe Wi-Fi respecte la casse et ne permet pas les espaces.",
+      "Tournez pour choisir la ligne · Appuyez pour choisir le caractère · Rappuyez pour le saisir"
+    ]
+  },
+  "tr": {
+    "title": "Wi-Fi password",
+    "cancel": "İptal",
+    "confirm": "Onayla",
+    "busy": "BAĞLANIYOR…",
+    "open": "Bu ağ parola gerektirmez.",
+    "hints": [
+      "Açık Wi-Fi ağına parolasız bağlanabilirsiniz.",
+      "Wi-Fi parolası büyük/küçük harfe duyarlıdır ve boşluk içeremez.",
+      "Çevirip satırı seçin · Basıp karakteri seçin · Girmek için tekrar basın"
+    ]
+  },
+  "es": {
+    "title": "Wi-Fi password",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "busy": "CONECTANDO…",
+    "open": "Esta red no necesita contraseña.",
+    "hints": [
+      "Puedes conectarte a una red Wi-Fi abierta sin contraseña.",
+      "La contraseña Wi-Fi distingue mayúsculas y minúsculas y no admite espacios.",
+      "Gira para elegir fila · Pulsa para elegir un carácter · Pulsa de nuevo para escribirlo"
+    ]
+  },
+  "pt": {
+    "title": "Wi-Fi password",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "busy": "A LIGAR…",
+    "open": "Esta rede não exige senha.",
+    "hints": [
+      "Redes Wi-Fi abertas permitem conexão sem senha.",
+      "A senha do Wi-Fi diferencia maiúsculas de minúsculas e não aceita espaços.",
+      "Gire para escolher a linha · Pressione para escolher o caractere · Pressione de novo para inserir"
+    ]
+  },
+  "id": {
+    "title": "Wi-Fi password",
+    "cancel": "Batal",
+    "confirm": "Konfirmasi",
+    "busy": "MENGHUBUNGKAN…",
+    "open": "Jaringan ini tidak memerlukan kata sandi.",
+    "hints": [
+      "Wi-Fi terbuka dapat diakses tanpa kata sandi.",
+      "Kata sandi Wi-Fi peka huruf besar dan kecil dan tidak boleh berisi spasi.",
+      "Putar untuk memilih baris · Tekan untuk memilih karakter · Tekan lagi untuk memasukkan"
+    ]
+  },
+  "it": {
+    "title": "Wi-Fi password",
+    "cancel": "Annulla",
+    "confirm": "Conferma",
+    "busy": "CONNESSIONE…",
+    "open": "Questa rete non richiede una password.",
+    "hints": [
+      "Puoi collegarti al Wi-Fi aperto senza password.",
+      "La password Wi-Fi distingue maiuscole e minuscole e non ammette spazi.",
+      "Ruota per scegliere la riga · Premi per scegliere il carattere · Premi ancora per inserirlo"
+    ]
+  },
+  "uk": {
+    "title": "Wi-Fi password",
+    "cancel": "Скасувати",
+    "confirm": "Підтвердити",
+    "busy": "ПІДКЛЮЧЕННЯ…",
+    "open": "Ця мережа не потребує пароля.",
+    "hints": [
+      "До відкритої мережі Wi-Fi можна під’єднатися без пароля.",
+      "Пароль Wi-Fi чутливий до регістру й не може містити пробілів.",
+      "Поворот — рядок · Натискання — вибір символу · Ще раз — введення"
+    ]
+  },
+  "sv": {
+    "title": "Wi-Fi password",
+    "cancel": "Avbryt",
+    "confirm": "Bekräfta",
+    "busy": "ANSLUTER…",
+    "open": "Det här nätverket kräver inget lösenord.",
+    "hints": [
+      "Du kan ansluta till öppna Wi-Fi-nätverk utan lösenord.",
+      "Wi-Fi-lösenord skiljer på stora och små bokstäver och får inte innehålla mellanslag.",
+      "Vrid för att välja rad · Tryck för att välja tecken · Tryck igen för att mata in"
+    ]
+  },
+  "da": {
+    "title": "Wi-Fi password",
+    "cancel": "Annuller",
+    "confirm": "Bekræft",
+    "busy": "FORBINDER…",
+    "open": "Dette netværk kræver ikke en adgangskode.",
+    "hints": [
+      "Du kan tilslutte åbne Wi-Fi-netværk uden adgangskode.",
+      "Wi-Fi-adgangskoder skelner mellem store og små bogstaver og må ikke indeholde mellemrum.",
+      "Drej for at vælge række · Tryk for at vælge tegn · Tryk igen for at indtaste"
+    ]
+  },
+  "pl": {
+    "title": "Wi-Fi password",
+    "cancel": "Anuluj",
+    "confirm": "Potwierdź",
+    "busy": "ŁĄCZENIE…",
+    "open": "Ta sieć nie wymaga hasła.",
+    "hints": [
+      "Z otwartą siecią Wi-Fi połączysz się bez hasła.",
+      "Hasło Wi-Fi rozróżnia wielkie i małe litery i nie może zawierać spacji.",
+      "Obróć, by wybrać wiersz · Naciśnij, by wybrać znak · Naciśnij ponownie, by wpisać"
+    ]
+  }
+}

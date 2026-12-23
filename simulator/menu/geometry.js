@@ -46,8 +46,9 @@ export function sections(s) {
     return settings.map(([title, list]) => [title, list.length])
   if (s.page === 'slideshow')
     return [
-      ['显示方式', 2],
-      ['小组件', 1],
+      ['播放速度', 1],
+      ['显示偏好', 3],
+      ['小组件', 3],
     ]
   if (s.page === 'dateTime') return [['日期格式', 2]]
   if (s.page === 'group' && s.cursor === 2)
@@ -79,9 +80,11 @@ export function rows(s) {
     if (title) y += 35
     const size = Math.min(n, 11)
     for (let i = 0; i < size; i++) {
+      const extra = s.page === 'slideshow' && index === 3 ? 19.2 : 0
       result.push({
         y,
-        h,
+        h: h + extra,
+        panelExtra: s.page === 'slideshow' && index === 1 ? 19.2 : 0,
         index,
         active: index === s.choice,
         heading: i === 0 ? title : '',
@@ -89,7 +92,7 @@ export function rows(s) {
         separator: !tools && i > 0,
       })
       index++
-      y += h + (tools ? 12.8 : 0)
+      y += h + extra + (tools ? 12.8 : 0)
     }
     y += 26
   }
@@ -102,6 +105,7 @@ export function rows(s) {
   return result
 }
 export const hitBack = (x, y) => x >= 0 && x <= 100 && y >= 10 && y <= 105
+export const speedTrack = { left: 108, width: 384 }
 export const sliderX = 66,
   sliderWidth = 468
 export const sliderValue = (x) => Math.min(1, Math.max(0, (x - sliderX) / sliderWidth))

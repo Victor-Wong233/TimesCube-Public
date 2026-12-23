@@ -1,3 +1,5 @@
+import { networkRows } from './network-view.js'
+import { startDetail, detailInput, detailTap, detailTick } from './wifi-detail.js'
 import { chooseLanguage, languageInput, languageTap, languageView } from './language.js'
 
 export const backButton = { x: 57, y: 61, width: 76, height: 76 }
@@ -20,8 +22,8 @@ export function nearby(count = 4) {
     ['WPA2', 'WPA3', ''][i % 3], 3 - i % 3,
   ]))
 }
-function network(q) {
-  Object.assign(q, { step: 'network', focus: 0, first: 0 })
+function network(s, focus = 0) {
+  s.setup = { step: 'network', focus, fromSettings: s.setup.fromSettings }
 }
 export function provision(s, name) {
   s.networkName = name
@@ -30,66 +32,94 @@ export function provision(s, name) {
     s.welcomed = true
     s.page = 'show'
     delete s.setup
-  } else network(s.setup)
+  } else network(s)
 }
 function scan(s) {
-  Object.assign(s.setup, { step: 'scanning', focus: 0, first: 0, ready: Date.now() + 750, results: nearby(s.scanCount) })
+  const q = s.setup
+  if (q.scanning) return
+  Object.assign(q, {scanning:true, scanned:false, results:[], ready:Date.now()+750, count:s.scanCount})
+}
+function finish(s, result) {
+  if (result !== 'back' && result !== 'connect') return !!result
+  const q = s.setup
+  const name = q.list.selected
+  s.setup = q.list
+  delete s.setup.selected
+  if (result === 'connect') provision(s, name)
+  return true
 }
 export function scanTick(s, now) {
   const q = s.setup
-  if (s.page !== 'setup' || q?.step !== 'scanning' || now < q.ready) return false
-  q.step = q.results.length ? 'list' : 'empty'
+  if (s.page !== 'setup') return false
+  if (q.step === 'detail') return finish(s, detailTick(s, now))
+  if (!q.scanning) return false
+  if (now >= q.ready) Object.assign(q, {scanning:false, scanned:true, results:nearby(q.count)})
   return true
 }
 export function setupView(s) {
-  const q = s.setup
-  if (q.step === 'language') return languageView(s)
-  const list = q.step === 'list'
-  const keys = list ? [...q.results.map(r => r[0]), '重试']
-    : q.step === 'empty' ? ['重试']
-    : q.step === 'scanning' || q.step === 'unsupported' ? ['返回']
-    : ['搜索 Wi-Fi', ...(s.networkName ? ['断开连接'] : []), ...(q.fromSettings ? [] : ['跳过'])]
-  return { actions: keys.map((key, i) => ({
-    key, active: i === q.focus, x: 300, y: list ? 158 + (i - q.first) * 73 : 476 + i * 75,
-    width: 540, height: 66, hidden: list && (i < q.first || i >= q.first + 11),
-  })) }
+  if (s.setup.step === 'language') return languageView(s)
+  if (s.networkName && s.networkItem?.[0] !== s.networkName)
+    s.networkItem = nearby(36).find(item => item[0] === s.networkName)
+  return {actions: networkRows(s)}
 }
 export function setupInput(s, action, delta = 1) {
   const q = s.setup
   if (q.step === 'language') {
     const code = languageInput(s, action, delta)
     if (code) {
-      network(q)
+      network(s)
       if (s.networkName) provision(s, s.networkName)
     }
     return code
   }
-  const actions = setupView(s).actions
-  if (action === 'turn') {
-    q.focus = Math.max(0, Math.min(actions.length - 1, q.focus + delta))
-    q.first = Math.min(q.focus, Math.max(q.first || 0, q.focus - 10))
+  if (q.step === 'detail') {
+    finish(s, detailInput(s,action,delta))
     return
   }
-  const key = actions[q.focus]?.key
-  if (action === 'back' || (action === 'enter' && key === '返回')) {
-    if (q.step === 'unsupported') Object.assign(q, {step:'list', focus:q.prior, first:q.priorFirst})
-    else if (q.step !== 'network') network(q)
+  if (q.step === 'binding') {
+    if (action === 'back' || action === 'enter') network(s,1)
+    return
+  }
+  const { actions } = setupView(s)
+  if (action === 'turn') {
+    q.focus = Math.max(0, Math.min(actions.length - 1, q.focus + delta))
+    return
+  }
+  if (action === 'back') {
+    if (q.step === 'list') network(s)
     else if (q.fromSettings) {
       s.page = 'group'
       delete s.setup
     } else chooseLanguage(q, s.deviceLanguage)
-  } else if (action === 'enter') {
-    if (key === '跳过') {
+    return
+  }
+  if (action !== 'enter') return
+  const row = actions[q.focus]
+  switch (row?.kind) {
+    case 'addNetwork':
+      Object.assign(q,{step:'list',focus:Number(!!s.networkName),scanned:false,results:[]})
+      break
+    case 'search': scan(s); break
+    case 'binding': q.step = 'binding'; break
+    case 'skip':
       s.welcomed = true
       s.page = 'show'
       delete s.setup
-    } else if (key === '断开连接') provision(s, '')
-    else if (key === '搜索 Wi-Fi' || key === '重试') scan(s)
-    else if (q.step === 'list') {
-      if (q.results[q.focus][1] === '802.1X')
-        Object.assign(q, { step:'unsupported', prior:q.focus, priorFirst:q.first, focus:0 })
-      else provision(s, key)
-    }
+      break
+    case 'current':
+      if (!q.results.some(r=>r[0]===row.key)) return
+      // A connected result can also be selected to re-enter its password.
+    case 'ssid':
+      if (row.item[1] === '802.1X') {
+        s.feedback = '网络安全模式不兼容'
+        s.until = Date.now()+1800
+        return
+      }
+      q.selected = row.key
+      s.setup = {fromSettings:q.fromSettings,focus:0,step:'detail',list:q,network:row.item}
+      startDetail(s,row.item)
+      s.setup.list = q
+      break
   }
 }
 export function setupTap(s, x, y) {
@@ -97,12 +127,17 @@ export function setupTap(s, x, y) {
   if (s.setup.step === 'language') {
     const code = languageTap(s, hit)
     if (code) {
-      network(s.setup)
+      network(s)
       if (s.networkName) provision(s, s.networkName)
     }
     return code
   }
+  if (s.setup.step === 'detail') {
+    finish(s, detailTap(s,x,y))
+    return
+  }
   if (hit(backButton)) return setupInput(s, 'back')
+  if (s.setup.step === 'binding') return
   const i = setupView(s).actions.findIndex(hit)
   if (i < 0) return
   s.setup.focus = i

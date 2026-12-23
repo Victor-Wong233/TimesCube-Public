@@ -14,21 +14,34 @@ export const staticColors = ['青紫', ...colors]
 export const effectIndex = (s) => (s.baseMode ? s.dynamicIndex : s.staticIndex)
 export const effectNames = (s) => (s.baseMode ? effects : staticColors)
 export const effectName = (s) => effectNames(s)[effectIndex(s)]
-export const intervals = [0, 5, 15, 60]
+const albumIntervals = [0, 5, 15, 60]
+export const intervals = s => albumIntervals.includes(s.interval)
+  ? albumIntervals : [...albumIntervals, s.interval].sort((a, b) => a - b)
+export const backgroundOrder = [2, 0, 1]
 // Display order is independent of the stored TimesVibe format ID.
 export const DATE_FORMAT_PATTERNS = [
   'yyyy-mm-dd', 'dd/mm/yyyy', 'mm/dd/yyyy', 'dd-mm-yyyy', 'mm-dd-yyyy',
   'yyyy.mm.dd', 'dd.mm.yyyy', 'mm.dd.yyyy', 'yyyy/mm/dd',
 ]
 export const DATE_FORMAT_ORDER = [0, 3, 4, 5, 6, 7, 8, 1, 2]
-export const optionPages = ['windUnit', 'tempUnit', 'dateFormat', 'crop', 'interval']
+export const optionPages = ['windUnit', 'tempUnit', 'dateFormat', 'crop', 'interval', 'frameBackground', 'photoOrder']
 export const selectedOption = s => {
   if (s.page === 'dateFormat') return DATE_FORMAT_ORDER.indexOf(s.dateFormat)
   if (s.page === 'crop') return +(s.crop === 'contain')
-  if (s.page === 'interval') return intervals.indexOf(s.interval)
+  if (s.page === 'interval') return intervals(s).indexOf(s.interval)
+  if (s.page === 'frameBackground') return backgroundOrder.indexOf(s.frameBackground)
   return s[s.page]
 }
 export const slideshow = [
+  ['播放速度', 'slideshowSeconds'],
+  ['相框背景', 'frameBackground'],
+  ['照片显示顺序', 'photoOrder'],
+  ['倒转显示顺序', 'reverseOrder'],
+  ['显示标题', 'showTitle'],
+  ['显示时钟', 'stamp'],
+  ['显示天气和温度', 'showWeather'],
+]
+const albumSettings = [
   ['显示方式', 'crop'],
   ['自动轮播', 'interval'],
   ['叠加时钟', 'stamp'],
@@ -68,7 +81,7 @@ export const confirmations = {
 export const units = { windUnit: ['m/s', 'km/h', 'mph', 'kt'], tempUnit: ['摄氏度', '华氏度'] }
 export const groups = [
   [...profiles.map((name) => [name, 'face']), ['分类', 'faceFilter']],
-  [['示例', 'samples'], ['本机照片', 'imported'], ...slideshow],
+  [['示例', 'samples'], ['本机照片', 'imported'], ...albumSettings],
   [
     ['亮度', 'screenBrightness'],
     ['颜色', 'screenColor'],
@@ -140,7 +153,11 @@ export function choices(s) {
     case 'crop':
       return ['填满屏幕', '完整显示']
     case 'interval':
-      return ['已关闭', '5 s', '15 s', '60 s']
+      return intervals(s).map(value => value ? value + ' s' : '已关闭')
+    case 'frameBackground':
+      return ['模糊', '黑底', '白底']
+    case 'photoOrder':
+      return ['接收时间', '拍照时间', '随机']
     case 'photoActions':
       return s.album === 'imported' ? ['应用', '移除当前照片'] : ['应用']
     case 'confirmRemove':

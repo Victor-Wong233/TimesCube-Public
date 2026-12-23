@@ -33,6 +33,7 @@ const paths = [
     ['单位和日期格式', '退出弹窗，保留原值', 'Units and date format', 'Dismiss without applying changes'],
     ['实用工具', '退编辑或详情。番茄钟离页结束，秒表和倒计时继续运行', 'Tools', 'Leave details. Pomodoro stops, stopwatch and countdown continue'],
     ['灯光控制', '保留亮度，取消未确认的选色、类型和效果，回到原行', 'Lighting', 'Keep brightness. Cancel pending colours, types or effects and restore focus'],
+    ['播放速度', '按下编辑，右转加快，按下保存，返回取消', 'Slide speed', 'Press to edit, turn right for faster playback, press to save or back to cancel'],
     ['设置页', '取消未确认的单位或系统操作，返回原行', 'Settings', 'Discard pending units or system actions and return to the same row'],
     ['菜单', '返回原展示页', 'Menu', 'Restore previous display'],
     ['照片', '返回上次表盘', 'Photos', 'Return to last face'],

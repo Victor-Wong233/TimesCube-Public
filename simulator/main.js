@@ -1,3 +1,4 @@
+import { orderPhotos, captureTime } from './photo-order.js'
 import { provision } from './setup/flow.js'
 import '@fontsource-variable/inter'
 import './style.css'
@@ -115,6 +116,8 @@ let saved = {}
 try {
   saved = JSON.parse(localStorage.getItem(key)) || {}
 } catch {}
+// Older builds saved false even when the grid switch had never been touched.
+if (saved.gridRevision !== 1) saved.pixelGrid = true
 const query = new URLSearchParams(location.search)
 const preview = query.get('preview')
 const setupPreview = preview === 'setup'
@@ -143,7 +146,8 @@ if (menuPreview) {
 const motion = createMenuMotion(drawLCD)
 const load = (src) => Object.assign(new Image(), { src })
 const album = load('/art/album.png')
-const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ img: album, name, slice }))
+const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ img: album, name, slice, received: slice, captured: [2, 0, 1][slice], shuffle: [1, 2, 0][slice] }))
+let photoSequence = 0, sortedBy = ''
 let imported = []
 const art = { samples, imported, photos: samples, orbit: load('/art/orbit.png'), frame }
 let paused = false
@@ -498,6 +502,15 @@ function sync() {
     delete s.removeIndex
     cards = []
   }
+  const sort = [s.photoOrder, s.reverseOrder, imported.length, photoSequence].join('/')
+  if (sortedBy !== sort) {
+    const active = s.source === 'imported' ? imported : samples
+    const current = active[s.photo]
+    for (const list of [samples, imported]) orderPhotos(list, s)
+    if (current) s.photo = active.indexOf(current)
+    cards = []
+    sortedBy = sort
+  }
   s.importCount = imported.length
   s.importBytes = imported.reduce((sum, file) => sum + file.bytes, 0)
   art.imported = imported
@@ -528,6 +541,9 @@ function sync() {
   $('screen').setAttribute('aria-pressed', !orbit && !layers && !s.shell)
   $('layers').setAttribute('aria-pressed', layers)
   $('crop').value = s.crop
+  if (s.interval && !$('interval').querySelector('option[value="' + s.interval + '"]')) {
+    $('interval').add(new Option(s.interval + ' s', s.interval))
+  }
   $('interval').value = s.interval
   $('stamp').checked = s.stamp
   $('stage').classList.toggle('layers', layers)
@@ -544,7 +560,7 @@ function sync() {
   dock?.reflect(s)
   $('appNetwork').checked = Boolean(s.networkName)
   $('nearbyCount').value = String(s.scanCount)
-  $('nearbyCount').disabled = s.setup?.step === 'scanning'
+  $('nearbyCount').disabled = !!s.setup?.scanning
   if (sundialPreview || menuPreview || setupPreview || session) return
   persist()
 }
@@ -554,9 +570,9 @@ function persist() {
       key,
       JSON.stringify(
         Object.fromEntries(
-          Object.keys(defaults)
+          ['gridRevision', ...Object.keys(defaults)]
             .filter((k) => k !== 'photo')
-            .map((k) => [k, s[k]]),
+            .map((k) => [k, k === 'gridRevision' ? 1 : s[k]]),
         ),
       ),
     )
@@ -627,7 +643,8 @@ $('files').onchange = async (e) => {
       canvas.width = Math.max(1, Math.round(img.width * ratio))
       canvas.height = Math.max(1, Math.round(img.height * ratio))
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-      target.push({ img: canvas, bytes: file.size, name: file.name.replace(/\.[^.]+$/, '') })
+      target.push({ img: canvas, bytes: file.size, received: ++photoSequence,
+        captured: await captureTime(file), shuffle: Math.random(), name: file.name.replace(/\.[^.]+$/, '') })
     } catch {
       failed++
     } finally {
@@ -1034,8 +1051,9 @@ setInterval(() => {
   if (document.hidden || !s.on) return
   const before = s.downloads
   const quick = s.quick
+  const connecting = s.page === 'setup' && s.setup.step === 'detail'
   if (tick(s)) {
-    if (quick || before !== s.downloads || s.page === 'setup') sync()
+    if ((connecting && s.page !== 'setup') || quick || before !== s.downloads || (s.page === 'setup' && !s.setup.scanning && s.setup.step !== 'detail')) sync()
     else drawLCD()
   }
 }, 80)
