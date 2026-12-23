@@ -97,7 +97,7 @@ export function initConsole({ ui, uiLanguage, lcdLanguage }) {
   }
   history()
   window.addEventListener('timescube:locale', history)
-  const views = { orbit: '3D 整机', whole: '正面', screen: '屏幕', layers: '分层' }
+  const views = { screen: '屏幕', orbit: '3D 整机', whole: '正面', layers: '分层' }
   const stage = by('stage')
   const pad = by('keyPad')
   const deck = by('keyDeck')

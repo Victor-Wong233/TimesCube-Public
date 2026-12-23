@@ -11,8 +11,6 @@ export function seed(f) {
   const state = createState({
     mode,
     welcomed: key !== 'setup',
-    wifi: ['market', 'calendarBound'].includes(key) ? 'Studio' : '',
-    bound: key === 'calendarBound',
     shell: view !== 'screen',
     face: key === 'sundial' ? 5 : 0,
     size: key === 'sundial' ? 65 : 90,
@@ -25,10 +23,10 @@ export function seed(f) {
     state.cursor = ['face', 'photo', 'light', 'utility', 'settings'].indexOf(f.group)
     input(state, 'enter')
     if (!['library', 'albums'].includes(key)) {
-      const route = { split: 'screenBrightness', calendarBound: 'calendar', lcd: 'language' }[key] || key
+      const route = { split: 'screenBrightness', lcd: 'language' }[key] || key
       state.choice = entries(state).findIndex(([, id]) => route === id)
       if (state.choice < 0) throw Error('Missing LCD route for ' + f.id)
-      input(state, 'enter')
+      if (route !== 'pixelGrid') input(state, 'enter')
     }
   }
   const panel = f.group === 'light' && f.id !== 'light.dimmer'

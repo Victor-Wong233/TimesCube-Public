@@ -6,14 +6,13 @@ import './navigation.css'
 const paths = {
   setup: [
     ['选择语言','旋转浏览 19 种语言，按下确认 → 配网','Language','Browse 19 languages, press to continue'],
-    ['模拟 App','配对 → 联网 → 激活 → 授权绑定或暂不绑定','Simulated app','Pair → connect → activate → bind or defer'],
-    ['搜索 Wi-Fi','选择网络 → 模拟连接，失败可重试或返回','Wi-Fi','Choose network → connect. Retry or go back on failure'],
-    ['进入主页','连接完成或跳过 → 星环表盘 → 按下主旋钮','Home','Finish or skip → Orbit → press the dial'],
+    ['搜索 Wi-Fi','查看连接条件 → 返回 Wi-Fi → 跳过','Wi-Fi','Check device connection → Back → Skip'],
+    ['进入主页','跳过 → 星环表盘 → 按下主旋钮','Home','Skip → Orbit → press the dial'],
   ],
   face: [
     ['表盘预览','旋转浏览内置和已下载款，按下 → 应用 / 收藏 / 移除下载款','Preview','Turn through installed faces → apply, save or remove a download'],
     ['分类','点顶部分组或旋转至分类 → 全部 / 最近 / 收藏','Filter','Tap category or turn to Filter → all, recent or favourites'],
-    ['表盘市场','数字 / 指针 / 艺术 → 联网后按下模拟下载，返回可取消','Store','Digital / analogue / art → download when online. Back cancels'],
+    ['表盘市场','服务未连接时显示连接条件，返回保留当前表盘','Store','Show service requirements, Back keeps the current face'],
     ['应用','管理列表按下应用回主页，返回放弃列表预览','Apply','In the library, apply to return home. Back discards the library preview'],
   ],
   photo: [
@@ -37,17 +36,24 @@ const paths = {
     ['秒表','开始 → 计次 → 暂停 → 浏览记录或归零','Stopwatch','Start → laps → pause → review laps or reset'],
     ['倒计时','时长 → 开始 → 暂停 / 继续 → 结束提示。可离页计时','Countdown','Set time → start → pause / resume → completion. Continues off-page'],
     ['计分板','选 A / B → 按下编辑，旋转加减分，重置需确认','Scores','Select A or B, press to edit, turn to score. Confirm reset'],
-    ['日历','选日期 → 日程 / 切月 / 今天 / 日历设置 → 模拟授权或解除','Calendar','Select day → agenda, month, today or calendar settings → link or unlink'],
+    ['日历','选日期 → 日程 / 切月 / 今天 / 日历设置 → Google / Microsoft 服务状态','Calendar','Select day → agenda, month, today or calendar settings → Google / Microsoft service status'],
     ['返回','先退出编辑或详情，再回工具原行 → 主菜单','Back','Leave editor or details first → tools row → main menu'],
   ],
   settings: [
-    ['夜间模式','开启 → 开始、结束、亮度。关闭隐藏关联项','Night mode','Enable for start, end and brightness. Disable to hide them'],
-    ['色温','较冷 → 较暖滑条。旋转逐级预览，按下应用，返回取消','Temperature','Cooler → warmer slider. Turn to preview, press to apply or Back to cancel'],
+    ['屏幕亮度','旋转统一调整，按下或返回保留，与侧旋钮和灯光控制同步','Screen brightness','Turn to adjust. Press or go back to keep. Shared with side dial and Lighting'],
     ['照片播放','显示方式、自动轮播、叠加时钟与相簿共用','Playback','Fit, interval and clock shared with Albums'],
-    ['Wi-Fi','模拟配网、绑定或解除、断开。取消保留原状态','Wi-Fi','Setup, bind, unbind or disconnect. Cancel keeps state'],
-    ['日期与时间','自动 / 手动、24 小时制、日期格式、时区','Date & time','Auto / manual, 24-hour clock, date order, time zone'],
-    ['显示语言','19 种语言，确认只更改 LCD，返回取消','Language','Apply to LCD only. Back cancels'],
-    ['设备规格','7″ IPS · 600 × 1024 · 存储 4 Gb，返回设备设置','Device info','7″ IPS · 600 × 1024 · 4 Gb storage → Settings'],
+    ['夜间模式','开启 → 开始、结束、亮度。关闭隐藏关联项','Night mode','Enable for start, end and brightness. Disable to hide them'],
+    ['Wi-Fi','当前网络及地址 → 搜索 Wi-Fi → 未连接设备时提示 → 返回原行','Wi-Fi','View status and addresses → Search → connection requirements → Back'],
+    ['时间与日期','自动 / 手动、24 小时制、日期格式、时区','Time & date','Auto / manual, 24-hour clock, date order, time zone'],
+    ['风速单位','m/s、km/h、mph、kt，按下应用，返回取消','Wind unit','m/s, km/h, mph, kt. Press to apply, Back to cancel'],
+    ['温度','摄氏度 / 华氏度，确认保存，返回取消','Temperature','Celsius / Fahrenheit. Press to save, Back to cancel'],
+    ['设备语言','19 种语言，确认只更改 LCD，返回取消','Language','Apply to LCD only. Back cancels'],
+    ['PC端表盘创作&MCP','查看服务连接条件，返回原行','PC studio & MCP','Check connection requirements, Back to row'],
+    ['像素网格 · 16 / 32','按下开关，仅影响 16×16 和 32×32 像素内容','Pixel grid','Toggle grid for 16×16 and 32×32 pixel artwork only'],
+    ['关于','查看可用空间和版本 500011，按下自动更新行切换偏好','About','Check remaining MB and version 500011. Press Auto update to toggle'],
+    ['设备绑定码','无设备时提示连接条件，返回系统管理原行','Binding code','Needs a connected device. Back to System'],
+    ['重置设置和网络','默认取消 → 选择确认 → 恢复偏好并回到首次使用，保留内容','Reset settings and network','Cancel by default. Confirm to restore settings and start setup. Keep content'],
+    ['清除内置存储数据','默认取消 → 选择确认 → 移除导入副本与下载表盘，保留偏好，回原行','Clear storage','Confirm to remove imported copies and downloads. Keep settings. Back to row'],
   ],
   nav: [
     ['主页快切','左右键或主旋钮 → 五卡滑动。已安装表盘 → 手办 → 盆栽 → 首款表盘','Quick preview','Arrows or dial → five cards. Installed faces → figure → plant → first face'],
@@ -66,7 +72,7 @@ const paths = {
   ],
   tool: [
     ['工具栏','比例尺、语言、手机预览，关闭后回模拟器','Toolbar','Scale, language or mobile preview. Close to return'],
-    ['视角 / 调试','复位回正面。恢复默认保留语言、配网和校准','Debug','Reset view to front. Reset settings retains language, network and calibration'],
+    ['视角 / 调试','复位回正面。恢复默认保留语言和校准','Debug','Reset view to front. Reset settings retains language and calibration'],
   ],
 }
 

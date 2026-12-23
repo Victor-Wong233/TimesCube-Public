@@ -5,7 +5,6 @@ import { dialMotion, rotary, scenes, presets, quickIndex, quickItems } from '../
 import { menu, choices as list, pageTitle, installed, albumCount } from '../menu/geometry.js'
 import { translate, languages } from '../locale/catalog.js'
 import { setupView } from '../setup/flow.js'
-import { words } from '../setup/words.js'
 
 const localized = (name, t) => t(name, translate(name, 'en'))
 export const icon = (symbol) => createElement(symbol, { 'aria-hidden': 'true' }).outerHTML
@@ -23,15 +22,9 @@ export function stateName(s, t) {
   const title = localized(pageTitle(s), t)
   if (s.page === 'menu') return t('菜单', 'Menu') + ' / ' + localized(menu[s.cursor], t)
   if (s.page === 'setup') {
-    const { step, focus, error } = s.setup
+    const { step, focus } = s.setup
     if (step === 'language') return t('显示语言', 'Language') + ' · ' + Object.values(languages)[focus]
-    const w = words[t('zh-Hans', 'en')]
-    const view = setupView(s)
-    if (view.loading) return w[step]
-    const action = view.actions[focus]?.key
-    const name = { rescan: w.scan, done: t('完成', 'Done') }[action] || w[action] || action
-    const label = { network: w.title, failed: w[error], authorize: w.pending }[step] || w[step]
-    return label + ' · ' + name
+    return (step === 'unavailable' ? localized('设备未连接', t) : 'Wi-Fi') + ' · ' + localized(setupView(s).actions[focus].key, t)
   }
   if (s.page === 'tool') {
     const v = s.tool
@@ -64,7 +57,6 @@ export function stateName(s, t) {
     return title + ' · ' + (albumCount(s) ? s.photoFocus + 1 + ' / ' + albumCount(s) : '0')
   if (s.page !== 'show') {
     if (s.feedback) return title + ' · ' + localized(s.feedback, t)
-    if (s.downloading) return title + ' · ' + t('下载中', 'Downloading')
     const name = list(s)[s.choice]
     if (name) return title + ' · ' + localized(name, t) + (name === '叠加时钟' ? (s.stamp ? ' ✓' : ' ○') : '')
     if (s.page === 'date' || s.page === 'time')

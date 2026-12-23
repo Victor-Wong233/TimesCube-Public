@@ -1,5 +1,5 @@
 import { quickPosition } from './menu/quick-paint.js'
-import { libraryPage, libraryTap } from './menu/library.js'
+import { libraryPage, libraryTap, confirmationHit } from './menu/library.js'
 import { languageHit } from './setup/language.js'
 import {
   menu,
@@ -16,7 +16,8 @@ import {
   installed,
   faceList,
   faceNames,
-  marketFace,
+  confirmations,
+  units,
   albumCount,
   effectNames,
   effectIndex,
@@ -27,7 +28,7 @@ import {
   sliderValue,
 } from './menu/geometry.js'
 import { lcdLanguage } from './locale/catalog.js'
-import { startSetup, setupTick, setupInput, setupTap } from './setup/index.js'
+import { startSetup, setupInput, setupTap } from './setup/index.js'
 import { startTool, toolInput, toolTap, leaveTool } from './utilities/index.js'
 export { startSetup }
 export { menu, menuGeometry, menuHit } from './menu/geometry.js'
@@ -53,16 +54,14 @@ export function dialMotion(start, dx, dy) {
 export const defaults = {
   mode: 'faces',
   welcomed: false,
-  wifi: '',
-  bound: false,
-  calendarSource: 'local',
-  google: false,
-  microsoft: false,
+  windUnit: 0,
+  tempUnit: 0,
+  pixelGrid: false,
+  autoUpdate: true,
   nightOn: false,
   nightStart: 22,
   nightEnd: 7,
   nightLevel: 30,
-  temperature: 50,
   autoTime: true,
   timeZone: 0,
   hour24: true,
@@ -101,8 +100,7 @@ export function createState(saved = {}) {
     ...defaults,
     page: 'show',
     filter: 0,
-    category: 0,
-    positions: [0, 0, 0],
+    importBytes: 0,
     importCount: 0,
     photoFocus: 0,
     source: 'samples',
@@ -140,14 +138,10 @@ export function createState(saved = {}) {
         .filter((i) => installed(state).includes(i)),
     ),
   ).join(',')
-  if (
-    !['local', 'google', 'microsoft'].includes(state.calendarSource) ||
-    !state.bound ||
-    !state[state.calendarSource]
-  )
-    state.calendarSource = 'local'
-  for (const k of ['temperature', 'dateFormat', 'nightStart', 'nightEnd', 'nightLevel']) {
-    const max = k === 'nightLevel' || k === 'temperature' ? 100 : k.startsWith('night') ? 23 : 2
+  for (const [key, options] of Object.entries(units))
+    if (!Number.isInteger(state[key]) || !options[state[key]]) state[key] = 0
+  for (const k of ['dateFormat', 'nightStart', 'nightEnd', 'nightLevel']) {
+    const max = k === 'nightLevel' ? 100 : k.startsWith('night') ? 23 : 2
     if (!Number.isInteger(state[k]) || state[k] < (k === 'nightLevel' ? 5 : 0) || state[k] > max)
       state[k] = defaults[k]
   }
@@ -284,14 +278,6 @@ function parent(s) {
     case 'grid':
       group(s, +(s.album === 'imported'))
       break
-    case 'marketList':
-      if (s.downloading) {
-        s.downloading = null
-        feedback(s, '取消')
-        break
-      }
-      setPage(s, 'market', s.category)
-      break
     case 'market':
       group(s, faceList(s).length)
       break
@@ -328,21 +314,7 @@ function feedback(s, label) {
 }
 export function tick(s, now = Date.now()) {
   if (!s.on) return false
-  if (s.page === 'setup') return setupTick(s)
   if (settleHome(s, now)) return true
-  if (s.page === 'marketList' && s.downloading) {
-    if (now >= s.downloading.end) {
-      const { id } = s.downloading
-      s.downloading = null
-      if (!s.wifi) feedback(s, '请先连接 Wi-Fi')
-      else {
-        s.downloads |= 1 << id
-        remember(s, id)
-        feedback(s, '已下载')
-      }
-    }
-    return true
-  }
   if (s.feedback && now >= s.until) {
     s.feedback = ''
     return true
@@ -355,6 +327,7 @@ function openEntry(s) {
     startTool(s, route)
     return
   }
+  if (route === 'available') return
   if (route === 'wifi') {
     startSetup(s, true)
     return
@@ -370,7 +343,7 @@ function openEntry(s) {
     setPage(s, 'grid')
     return
   }
-  if (['stamp', 'autoTime', 'hour24', 'nightOn', 'baseLight'].includes(route)) {
+  if (['stamp', 'autoTime', 'hour24', 'nightOn', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route)) {
     s[route] = !s[route]
     if (route === 'autoTime' && s.autoTime) s.timeOffset = zoneOffset(s.timeZone)
     return
@@ -390,12 +363,12 @@ function openEntry(s) {
       baseEffect: effectIndex(s),
       timeZone: s.timeZone,
       faceFilter: s.filter,
-      temperature: s.temperature,
+      windUnit: s.windUnit,
+      tempUnit: s.tempUnit,
       dateFormat: s.dateFormat,
       language: languageCodes.indexOf(s.deviceLanguage),
       crop: +(s.crop === 'contain'),
       interval: intervals.indexOf(s.interval),
-      market: s.category,
     }[route] ?? 0,
   )
 }
@@ -413,9 +386,7 @@ function editField(s, delta) {
 function turn(s, delta, length) {
   const page = s.page
   if (page === 'menu') s.cursor = cycle(s.cursor + delta, menu.length)
-  else if (page === 'temperature') s.choice = clamp(s.choice + delta * 5, 0, 100)
   else if (page === 'language') s.choice = clamp(s.choice + delta, 0, languageCodes.length - 1)
-  else if (page === 'specs') s.choice = clamp(s.choice + delta, 0, 3)
   else if (page === 'nightStart' || page === 'nightEnd') s[page] = cycle(s[page] + delta, 24)
   else if (adjusters.includes(page)) {
     const key = page
@@ -425,8 +396,7 @@ function turn(s, delta, length) {
     s.photoFocus = cycle(s.photoFocus + delta, albumCount(s) || 1)
   else if (choices(s).length) {
     const count = choices(s).length
-    s.choice = page === 'marketList' ? clamp(s.choice + delta, 0, count - 1) : cycle(s.choice + delta, count)
-    if (page === 'marketList') s.positions[s.category] = s.choice
+    s.choice = cycle(s.choice + delta, count)
   } else if (page === 'show') {
     if (s.mode === 'photos') s.photo = cycle(s.photo + delta, length)
     else rotateHome(s, delta)
@@ -443,22 +413,40 @@ function confirm(s) {
       group(s, s.cursor === 0 ? installed(s).indexOf(s.face) : +(s.cursor === 1 && s.source === 'imported'))
       break
     case 'group':
+    case 'about':
     case 'dateTime':
     case 'slideshow':
     case 'night':
       openEntry(s)
       break
-    case 'market':
-      s.category = s.choice
-      setPage(s, 'marketList', s.positions[s.category])
+    case 'resetSettings':
+      if (!s.choice) return parent(s)
+      // Keep local content and workbench view options. Restart first use with clean device preferences.
+      for (const key of Object.keys(defaults)) {
+        if (!['downloads', 'favorites', 'recent', 'physical', 'shell', 'prop', 'scene', 'size', 'heading', 'cutout'].includes(key))
+          s[key] = defaults[key]
+      }
+      s.source = 'samples'
+      s.deviceLanguage = 'zh-Hans'
+      s.cursor = s.choice = 0
+      startSetup(s)
+      return s.deviceLanguage
+    case 'clearStorage':
+      if (!s.choice) return parent(s)
+      s.downloads = 0
+      s.favorites &= (1 << profiles.length) - 1
+      s.recent = s.recent.split(',').filter(i => +i < profiles.length).join(',')
+      if (s.face >= profiles.length) s.face = 0
+      if (s.source === 'imported') {
+        s.source = 'samples'
+        s.photo = 0
+        if (s.mode === 'photos') s.mode = 'faces'
+      }
+      s.importBytes = s.importCount = s.photoFocus = 0
+      s.discardImports = true
+      parent(s)
+      feedback(s, '完成')
       break
-    case 'marketList': {
-      const id = marketFace(s)
-      if (s.downloads & (1 << id)) feedback(s, '已下载')
-      else if (!s.wifi) feedback(s, '请先连接 Wi-Fi')
-      else s.downloading = { id, end: Date.now() + 1800 }
-      break
-    }
     case 'faceFilter':
       s.filter = s.choice
       group(s, faceList(s).length ? 0 : 1)
@@ -555,7 +543,7 @@ function confirm(s) {
     default:
       if (s.page === 'crop') s.crop = ['cover', 'contain'][s.choice]
       if (s.page === 'interval') s.interval = intervals[s.choice]
-      if (s.page === 'dateFormat' || s.page === 'temperature') s[s.page] = s.choice
+      if (s.page === 'dateFormat' || Object.hasOwn(units, s.page)) s[s.page] = s.choice
       parent(s)
   }
 }
@@ -570,7 +558,6 @@ export function input(s, action, delta = 1, length = 3) {
     s.screenAwake = true
     if (s.page === 'tool') leaveTool(s)
     if (s.page !== 'setup') s.page = 'show'
-    s.downloading = null
     return
   }
   if (!s.on) {
@@ -607,7 +594,6 @@ export function input(s, action, delta = 1, length = 3) {
     return
   }
   if (action === 'back') return parent(s)
-  if (s.downloading) return
   if (action === 'turn') turn(s, delta, length)
   if (action === 'enter') return confirm(s)
 }
@@ -615,6 +601,12 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
   if (!s.on) return input(s, 'enter')
   if (!s.screenAwake) return
   if (s.page === 'setup') return setupTap(s, x, y)
+  if (Object.hasOwn(confirmations, s.page)) {
+    const i = confirmationHit(s, x, y)
+    if (i < 0) return
+    s.choice = i
+    return input(s, 'enter')
+  }
   if (libraryPage(s)) return libraryTap(s, x, y, input)
   if (s.page !== 'show' && s.page !== 'menu' && hitBack(x, y)) return input(s, 'back')
   if (s.page === 'tool') {
@@ -635,10 +627,6 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
   if (candidate === 'brightness') {
     const key = s.page
     const ratio = sliderValue(x)
-    if (key === 'temperature') {
-      s.choice = Math.round(ratio * 20) * 5
-      return
-    }
     s[key] =
       key === 'nightStart' || key === 'nightEnd'
         ? Math.round(ratio * 23)
@@ -670,7 +658,7 @@ export const shortcuts = {
 }
 export function verticalList(s) {
   return (
-    ['menu', 'setup', 'tool', 'grid', 'time', 'date', 'temperature', 'specs'].includes(s.page) ||
+    ['menu', 'setup', 'tool', 'grid', 'time', 'date'].includes(s.page) ||
     choices(s).length > 0
   )
 }

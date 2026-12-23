@@ -26,16 +26,10 @@ const rows = [
     'Offline start|Language → setup|Skip, press the dial, turn five steps and go back|Orbit home → My faces. Five cards wrap without a brand heading|Back to Orbit. Reconnect in Settings',
   ],
   [
-    'setup.app',
-    'setup',
-    'App 配网与绑定|选择语言 → 模拟 App 配网|观察配对、连接和激活，选择授权绑定，再用暂不绑定重试|成功后进入主页。仅联网不代表已绑定，无真实账号授权|过程中返回取消，重新选择配网方式',
-    'App setup|Language → simulated app|Watch pairing, connection and activation. Approve binding, then repeat and defer|Enter home. Connectivity is independent from simulated binding|Back cancels pending work',
-  ],
-  [
     'setup.wifi',
     'setup',
-    '网络异常与重试|选择语言 → 搜索 Wi-Fi|试密码错误、超时、重试与取消，再选开放网络连接|失败说明原因，取消后结果失效，连接成功后按下进主页|逐级退至配网，可跳过',
-    'Wi-Fi retries|Language → scan|Test invalid password, timeout, retry and cancel. Connect to an open network|Show cause. Ignore cancelled work. Press on success for home|Back to setup or skip',
+    '搜索 Wi-Fi|选择语言 → Wi-Fi|按下搜索 Wi-Fi，再返回并选择跳过|未连接设备时给出提示，不列出虚构网络，不索取密码|退至 Wi-Fi，跳过进主页',
+    'Find Wi-Fi|Language → Wi-Fi|Select search, go back, then skip|No device connected. No invented networks or password prompts|Return to Wi-Fi, skip to home',
   ],
   [
     'face.browse',
@@ -64,14 +58,14 @@ const rows = [
   [
     'face.market',
     'market',
-    '表盘市场|我的表盘 → 表盘市场|按分类预览，先取消下载，再完成。回列表应用，检查主页快切后试移除|下载款排在摆件前。确认移除后退出快切序列，内置款保留|返回分类，再回我的表盘',
-    'Face store|My faces → Store|Pick a category, preview, cancel a download and retry. Apply and check quick preview, then remove|Downloads appear before objects. Removal requires confirmation and updates the sequence|Back to categories, then library',
+    '表盘市场|我的表盘 → 表盘市场|打开市场，查看服务状态，按下或返回|服务未连接，保留已安装的表盘和收藏|回到我的表盘的市场入口',
+    'Face store|My faces → Store|Open store, check service status and press or go back|Service disconnected. Installed faces and favourites retained|Back to store entry',
   ],
   [
     'face.offline',
     'library',
-    '市场离线反馈|离线 → 我的表盘|进入表盘市场，选择一款尝试下载|显示联网提示，本地列表不新增，原表盘仍可用|返回主菜单，可到设备设置配网',
-    'Offline store|Offline → My faces|Choose a store face to download|Prompt to connect. Installed faces remain available and unchanged|Back to menu, Wi-Fi in Settings',
+    '离线表盘|离线 → 我的表盘|收藏一款内置表盘，切到收藏后应用|离线可使用本地资源，不依赖账号|回到主页',
+    'Local faces|Offline → My faces|Favourite a built-in face and apply from favourites|Local resources work without an account|Back home',
   ],
   [
     'photo.import',
@@ -182,10 +176,10 @@ const rows = [
     'Calendar|Utilities → Calendar|Turn across a month boundary, open agenda, change month and return to today|Selection tracks focus, empty dates show feedback, today highlighted|Agenda → month → tools',
   ],
   [
-    'utility.authorization',
-    'calendarBound',
-    '授权与解除|联网并绑定 App → 日历设置|选 Google 或 Microsoft，先取消再授权，查看示例日程，再解除|仅演示授权，不访问真实账号。取消不改变来源，离线时检查缓存|退回月历，再回实用工具',
-    'Calendar access|Connected and bound → Calendar settings|Pick Google or Microsoft, cancel then authorise. Inspect a demo event and unlink|Simulation only. No real accounts. Cancel keeps source. Check cache offline|Back to month, then tools',
+    'utility.sources',
+    'calendar',
+    '日历来源|实用工具 → 日历 → 日历设置|选择 Google 或 Microsoft，按返回后再选本地日历|外部服务未接入时说明连接条件，日期和本地日历保留|退至原来源行，再回日程或月历',
+    'Calendar sources|Calendar → Calendars|Select Google or Microsoft, then return to the local calendar|Show disconnected state. Preserve the selected day and local calendar|Return to source, agenda or month',
   ],
   [
     'settings.night',
@@ -194,10 +188,10 @@ const rows = [
     'Night mode|Settings → Night mode|Enable, set overnight hours and brightness, then disable|Dependent controls hidden when off. Check hour boundaries|Back to settings row',
   ],
   [
-    'settings.temperature',
-    'temperature',
-    '色温滑条|设备设置 → 色温|旋转从较冷逐级调至较暖，返回后重进，再调节并按下|滑条与浅色区域同步预览。返回恢复旧值，确认后保留新值|回到设备设置的色温行',
-    'Temperature slider|Settings → Temperature|Turn from cooler to warmer, go back, reopen, adjust and press|Slider and pale areas preview together. Back restores the old value, press to keep the new one|Return to Temperature in Settings',
+    'settings.brightness',
+    'screenBrightness',
+    '屏幕亮度|设备设置 → 屏幕亮度|调整亮度，核对侧旋钮与灯光控制|上下光源统一调节，每格 5%，底座 RGB 独立|按下或返回保留，回到原行',
+    'Screen brightness|Settings → Screen brightness|Change level and compare side dial and Lighting|Both emitters change in 5-point steps. RGB is independent|Press or go back to keep',
   ],
   [
     'settings.slideshow',
@@ -208,26 +202,68 @@ const rows = [
   [
     'settings.wifi',
     'wifi',
-    'Wi-Fi 与绑定|设备设置 → Wi-Fi|取消连接再重试，检查未联网提示、授权绑定、解绑确认及断开|仅模拟。取消保留原连接或绑定，断网不等于解绑|退出配网，回到 Wi-Fi 行',
-    'Wi-Fi and binding|Settings → Wi-Fi|Cancel then reconnect. Test offline prompt, bind, confirm unbind and disconnect|Simulation only. Cancel keeps connection or binding. Disconnect does not unbind|Back to Wi-Fi row',
+    'Wi-Fi|设备设置 → Wi-Fi|查看状态与地址，选择搜索 Wi-Fi|未连接设备时地址为空，搜索提示连接设备|返回 Wi-Fi，再退到设置原行',
+    'Wi-Fi|Settings → Wi-Fi|Inspect network, addresses and search|Disconnected device shows no addresses. Search explains the connection requirement|Back to Wi-Fi, then Settings',
   ],
   [
     'settings.date',
     'dateTime',
-    '日期与时间|设备设置 → 日期与时间|切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间|仅手动时显示编辑入口，核对本地与 UTC 偏移跨日|返回取消时区，按下应用，再恢复自动',
+    '时间与日期|设备设置 → 时间与日期|切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间|仅手动时显示编辑入口，核对本地与 UTC 偏移跨日|返回取消时区，按下应用，再恢复自动',
     'Date and time|Settings → Date and time|Toggle 24-hour time and date order. Try a UTC offset and manual time|Editors only in manual mode. Check dates across time zones|Back cancels time zone. Press to apply. Restore automatic time',
   ],
   [
     'tool.lang',
     'lcd',
-    '双语言与重访|语言 → 模拟器 / 显示屏|首访检查双简中。设界面英文，在设备设置切显示语言，先取消再确认并刷新|两套选择分开保存，列表同序。取消保留原语言|语言面板可独立切回',
+    '双语言与重访|语言 → 模拟器 / 显示屏|首访检查双简中。设界面英文，在设备设置切设备语言，先取消再确认并刷新|两套选择分开保存，列表同序。取消保留原语言|语言面板可独立切回',
     'Independent languages|Language → UI and LCD|Check both start in Simplified Chinese. Set UI to English. Cancel then confirm an LCD choice and reload|Independent saved choices. Back cancels, order stays fixed|Set each language back separately',
   ],
   [
-    'settings.specs',
-    'specs',
-    '设备规格|设备设置 → 设备规格|核对产品名称、面板参数、分辨率和存储容量|7 英寸 IPS，600 × 1024，存储空间 4 Gb，未将容量当作运行内存|返回设备设置',
-    'Device info|Settings → Device info|Verify model, panel, resolution and storage|7-inch IPS, 600 × 1024 and 4 Gb of storage. RAM unspecified|Back to Settings',
+    'settings.wind',
+    'windUnit',
+    '风速单位|偏好 → 风速单位|选择 m/s、km/h、mph 或 kt，按下确认|当前值有勾选标记，返回不提交预选|回到风速单位',
+    'Wind unit|Preferences → Wind unit|Choose m/s, km/h, mph or kt|Check saved choice. Back discards pending choice|Back to wind unit',
+  ],
+  [
+    'settings.tempUnit',
+    'tempUnit',
+    '温度|偏好 → 温度|选择摄氏度或华氏度|确认保存单位，不改变屏幕色彩|回到温度',
+    'Temperature|Preferences → Temperature|Choose Celsius or Fahrenheit|Save unit without changing display colour|Back to temperature',
+  ],
+  [
+    'settings.pc',
+    'pcStudio',
+    'PC端表盘创作&MCP|偏好 → PC端表盘创作&MCP|查看连接条件|服务未接入时显示状态，不展示无效连接链接|返回偏好原行',
+    'PC studio & MCP|Preferences → PC studio|Review connection requirements|Show service state without invalid links|Back to preference row',
+  ],
+  [
+    'settings.grid',
+    'pixelGrid',
+    '像素网格|偏好 → 像素网格|按下切换后查看 16×16、32×32 及普通照片|只为两种方形像素图叠加网格，不影响菜单与普通图片|留在开关行，返回主菜单',
+    'Pixel grid|Preferences → Grid|Toggle and view 16×16, 32×32 and standard photos|Only square 16 and 32 pixel images use the grid|Stay on switch, Back to menu',
+  ],
+  [
+    'settings.about',
+    'about',
+    '关于|设备设置 → 系统管理 → 关于|检查可用空间和单个版本号，按下切换自动更新|500 MB 减去导入文件字节数，最低 0 MB。版本 500011。开关保存更新偏好|返回关于原行',
+    'About|Settings → System → About|Check free space and version. Toggle auto update|500 MB less imported bytes, clamped to zero. Version 500011. Save update preference|Back to About row',
+  ],
+  [
+    'settings.code',
+    'bindingCode',
+    '设备绑定码|系统管理 → 设备绑定码|查看设备连接状态|无设备时提示先连接设备，不生成数字或二维码|回到设备绑定码',
+    'Binding code|System → Binding code|Check connection|No device, no generated numbers or QR code|Back to code row',
+  ],
+  [
+    'settings.reset',
+    'resetSettings',
+    '重置设置和网络|系统管理 → 重置设置和网络|先返回，再进入确认，核对首次使用|默认取消。确认恢复设备偏好，保留内容，重新选择语言|取消回原行，确认进入首启',
+    'Reset settings and network|System → Reset|Cancel first, then confirm and check first use|Cancel by default. Reset preferences and keep content|Cancel to row, confirm to first use',
+  ],
+  [
+    'settings.clear',
+    'clearStorage',
+    '清除内置存储数据|系统管理 → 清除内置存储数据|先取消，后确认清除，检查可用空间|仅移除导入副本与下载表盘，保留内置内容、偏好和电脑原文件|回到清除原行',
+    'Clear storage|System → Clear storage|Cancel, then confirm and check free space|Remove imported copies and downloaded faces only. Keep preferences and original files|Back to clear row',
   ],
   [
     'nav.menu',
@@ -298,8 +334,8 @@ const rows = [
   [
     'tool.memory',
     'chamber',
-    '偏好与重置|正常模式 → 空间舱|修改摆件、两组灯和语言，刷新后恢复默认设置|导入仅在当前页，重置保留语言、配网、标尺和走查记录|回星环与默认灯值',
-    'Preferences and reset|Normal mode → Chamber|Change prop, lights and language. Reload and reset|Imports are temporary. Reset keeps language, network, calibration and reviews|Return to Orbit and default lighting',
+    '偏好与重置|正常模式 → 空间舱|修改摆件、两组灯和语言，刷新后恢复默认设置|导入仅在当前页，重置保留语言、标尺和走查记录|回星环与默认灯值',
+    'Preferences and reset|Normal mode → Chamber|Change prop, lights and language. Reload and reset|Imports are temporary. Reset keeps language, calibration and reviews|Return to Orbit and default lighting',
   ],
 ]
 const physical = ['tool.scale', 'tool.mobile']
@@ -316,7 +352,7 @@ export const features = rows.map(([id, start, cn, en]) => ({
       : 'device',
 }))
 
-// Keep metadata generation independent from the live clock and simulated services.
+// Keep metadata generation independent from the live clock and remote services.
 export function startView({ start }) {
   if (['chamber', 'reef', 'base', 'sundial', 'photos'].includes(start)) return 'orbit'
   if (['faces', 'language', 'phone'].includes(start)) return 'whole'

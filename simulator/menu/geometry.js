@@ -1,4 +1,4 @@
-import { wrap, menu, choices, adjusters } from './items.js'
+import { wrap, menu, choices, adjusters, settings } from './items.js'
 export * from './items.js'
 
 const distances = [0, 123.2, 231.2, 325.52]
@@ -43,12 +43,7 @@ export function menuHit(x, y, cursor = 0) {
 // One source of geometry drives the LCD, device UV clicks and walkthrough.
 export function sections(s) {
   if (s.page === 'group' && s.cursor === 4)
-    return [
-      ['显示', 3],
-      ['连接', 1],
-      ['偏好', 2],
-      ['系统', 1],
-    ]
+    return settings.map(([title, list]) => [title, list.length])
   if (s.page === 'slideshow')
     return [
       ['显示方式', 2],
@@ -67,14 +62,24 @@ export function sections(s) {
     ]
   return [['', choices(s).length]]
 }
+const systemStart = settings.slice(0, -1).reduce((n, [, items]) => n + items.length, 0)
+// A swipe pages through the long settings list. Physical and virtual dials still move one row.
+export function swipeSteps(s, direction) {
+  if (s.page !== 'group' || s.cursor !== 4) return direction
+  if (direction > 0) return s.choice < systemStart - 1 ? systemStart - s.choice : 0
+  return s.choice >= systemStart - 1 ? -s.choice : 0
+}
 export function rows(s) {
   const result = []
   const tools = s.page === 'group' && s.cursor === 3
+  const device = s.page === 'group' && s.cursor === 4
+  if (s.page === 'about')
+    return [0, 1].map(index => ({index, y: 115 + index * 77, h: 66, panel: 1, active: index === s.choice}))
   const count = choices(s).length
-  const start = count > 11 ? Math.max(0, Math.min(s.choice - 5, count - 11)) : 0
+  const start = !device && count > 11 ? Math.max(0, Math.min(s.choice - 5, count - 11)) : 0
   let y = tools ? 128 : 115,
     index = start
-  const h = tools ? 96.8 : 70.4
+  const h = tools ? 96.8 : device ? 66 : 70.4
   for (const [title, n] of sections(s)) {
     if (title) y += 35
     const size = Math.min(n, 11)
@@ -93,6 +98,12 @@ export function rows(s) {
     }
     y += 26
   }
+  if (device) {
+    // Keep the focused row in view, with the last two sections visible together at the end.
+    const bottom = result.at(-1).y + h
+    const scroll = s.choice >= systemStart - 1 ? bottom - 895 : 0
+    for (const r of result) r.y -= scroll
+  }
   return result
 }
 export const hitBack = (x, y) => x >= 0 && x <= 100 && y >= 10 && y <= 105
@@ -109,8 +120,9 @@ export function targetAt(s, x, y, cursor = s.cursor) {
     if (y > 215 && y < 596) return Math.min(s.fields.length - 1, Math.floor((x * s.fields.length) / 600))
     return y >= 628 && y <= 730 ? 'press' : -1
   }
-  if (s.page === 'temperature' || adjusters.includes(s.page)) return y >= 148 && y < 242 ? 'brightness' : -1
+  if (adjusters.includes(s.page)) return y >= 148 && y < 242 ? 'brightness' : -1
+  if (s.page === 'group' && s.cursor === 4 && (y < 110 || y > 943)) return -1
   if (choices(s).length)
     return x >= 30 && x <= 570 ? (rows(s).find((r) => r.y <= y && r.y + r.h > y)?.index ?? -1) : -1
-  return s.page === 'specs' ? -1 : 'press'
+  return -1
 }

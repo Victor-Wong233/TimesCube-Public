@@ -9,7 +9,7 @@ import { createMenuMotion } from './menu/motion.js'
 import { onAssetReady } from './menu/vibe.js'
 import { startSetup, tick, clockDate, quickIndex, quickTiming } from './model.js'
 import { toolAlert, leaveTool } from './utilities/index.js'
-import { languageCodes, targetAt, installed, faceNames } from './menu/geometry.js'
+import { languageCodes, targetAt, swipeSteps, installed, faceNames } from './menu/geometry.js'
 import { initLocales, uiLanguage, lcdLanguage, ui } from './locale/index.js'
 import { initPhone } from './lan/panel.js'
 import { initRuler } from './ruler/index.js'
@@ -297,14 +297,13 @@ function paintNow(redrawCards = true) {
     c.save()
     c.scale(0.4, 0.4)
     if (s.mode === 'faces') drawFace(c, installed(s)[i], clockDate(s, date), art, s)
-    else drawPhoto(c, art.photos[i], 'cover')
+    else drawPhoto(c, art.photos[i], 'cover', s.pixelGrid)
     c.restore()
   })
 }
 function selectContent(mode, i) {
   delete s.quick
   if (s.page === 'tool') leaveTool(s)
-  s.downloading = null
   s.feedback = ''
   delete s.setup
   s.mode = mode
@@ -487,12 +486,19 @@ function sync() {
     lastDisplay = performance.now()
     lastSession = s.quick.session
   }
+  // Dropping the old array also isolates any decode still in flight.
+  if (s.discardImports) {
+    imported = []
+    delete s.discardImports
+    cards = []
+  }
   if (s.removeIndex !== undefined) {
     imported.splice(s.removeIndex, 1)
     delete s.removeIndex
     cards = []
   }
   s.importCount = imported.length
+  s.importBytes = imported.reduce((sum, file) => sum + file.bytes, 0)
   art.imported = imported
   const list = s.source === 'imported' && imported.length ? imported : samples
   if (art.photos !== list) cards = []
@@ -571,7 +577,7 @@ function send(action, delta = 1, automatic = false) {
   applyInput(language)
 }
 function applyInput(language) {
-  if (language) changeLanguage('lcd', language, !session && !setupPreview)
+  if (language) changeLanguage('lcd', language, !session && !setupPreview && !(s.page === 'setup' && (menuPreview || sundialPreview)))
   else sync()
 }
 const rowAt = (x, y) => targetAt(s, x, y, motion.cursor)
@@ -617,7 +623,7 @@ $('files').onchange = async (e) => {
       canvas.width = Math.max(1, Math.round(img.width * ratio))
       canvas.height = Math.max(1, Math.round(img.height * ratio))
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-      target.push({ img: canvas, name: file.name.replace(/\.[^.]+$/, '') })
+      target.push({ img: canvas, bytes: file.size, name: file.name.replace(/\.[^.]+$/, '') })
     } catch {
       failed++
     } finally {
@@ -649,11 +655,6 @@ $('screenBrightness').oninput = (e) => {
 $('reset').onclick = () => {
   s = createState({
     welcomed: s.welcomed,
-    wifi: s.wifi,
-    bound: s.bound,
-    google: s.google,
-    microsoft: s.microsoft,
-    calendarSource: s.calendarSource,
   })
   if (!s.welcomed && s.page === 'show' && (setupPreview || !preview)) startSetup(s)
   product?.home()
@@ -669,7 +670,7 @@ $('angle').oninput = () => {
   layout()
   art.scene?.physical($('matter'), s, Number($('angle').value))
 }
-for (const id of ['orbit', 'whole', 'screen', 'layers']) {
+for (const id of ['screen', 'orbit', 'whole', 'layers']) {
   const button = $(id)
   function selectView() {
     orbit = id === 'orbit'
@@ -800,7 +801,10 @@ function drag(target, knob) {
     } else if (!knob && !$('stage').classList.contains('large')) {
       const dy = e.clientY - start.y
       if (Math.abs(dx) > Math.max(32, Math.abs(dy))) send('turn', -Math.sign(dx))
-      else if (verticalList(s) && Math.abs(dy) > Math.max(32, Math.abs(dx))) send('turn', -Math.sign(dy))
+      else if (verticalList(s) && Math.abs(dy) > Math.max(32, Math.abs(dx))) {
+        const steps = swipeSteps(s, -Math.sign(dy))
+        if (steps) send('turn', steps)
+      }
     }
     start = null
   }

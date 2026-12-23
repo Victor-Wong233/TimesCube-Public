@@ -1,6 +1,11 @@
 import { lcd, languages } from '../locale/catalog.js'
 import {
   adjusters,
+  confirmations,
+  deviceVersion,
+  freeSpace,
+  groups,
+  units,
   effectName,
   effectIndex,
   lightModes,
@@ -15,9 +20,10 @@ import {
 } from './geometry.js'
 import { clockDate, presets } from '../model.js'
 import { bottomHint, focus, header, icons, label, panel, picture, rectangle, surface } from './vibe.js'
+import { paintConfirmation } from './library.js'
 import { paintLanguage } from '../setup/index.js'
 
-const names = ['watchface', 'album', null, 'tools', 'settings']
+const names = ['watchface.png', 'album.png', 'lighting.svg', 'tools.png', 'settings.png']
 const menuArt = '/timesvibe/menu-frosted-stack/'
 function drawStack(c, cursor, showHint) {
   picture(c, menuArt + 'background.png', 0, 0, 600, 1024)
@@ -32,9 +38,7 @@ function drawStack(c, cursor, showHint) {
       const tone = selected ? 'selected' : 'unselected'
       if (!picture(c, menuArt + tone + '.png', -270, -120, 540, 240))
         rectangle(c, -225, -75, 450, 150, 75, selected ? '#ebc9ac' : '#cccccc')
-      if (names[row.index])
-        picture(c, menuArt + 'icons/' + tone + '/' + names[row.index] + '.png', -180, -36, 72, 72)
-      else picture(c, icons + 'entry/40/brightness-primary.png', -174, -30, 60, 60)
+      picture(c, menuArt + 'icons/' + tone + '/' + names[row.index], -180, -36, 72, 72)
     }
     c.globalAlpha = row.opacity
     const gray = Math.round(Math.min(1, row.d) * 51 + 26 * Math.max(0, row.d - 1))
@@ -46,12 +50,18 @@ function drawStack(c, cursor, showHint) {
 
 const glyphs = {
   night: 'moon',
-  temperature: 'thermometer',
+  windUnit: 'wind',
+  tempUnit: 'thermometer',
+  pcStudio: 'screen',
+  pixelGrid: 'grid',
+  about: 'info',
+  bindingCode: 'shield',
+  resetSettings: 'reset',
+  clearStorage: 'trash',
   slideshow: 'slideshow',
   wifi: 'wifi',
   dateTime: 'clock',
   language: 'language',
-  specs: 'info',
   screenBrightness: 'brightness',
   baseLight: 'sun',
   baseMode: 'grid',
@@ -97,7 +107,7 @@ function row(c, r, title, route, value, opts = {}) {
     )
   if (opts.tint) rectangle(c, 54, y - 12, 24, 24, 12, opts.tint)
   const x = icon || opts.tint ? 96 : 54
-  label(c, lcd(title), x, y, (value ? 329 : 462) - x, 19.5, ink, active ? 600 : 500)
+  label(c, lcd(title), x, y, (value ? 329 : opts.on !== undefined ? 466 : 510) - x, 19.5, ink, active ? 600 : 500)
   if (typeof opts.on === 'boolean') toggle(c, y, opts.on, active)
   else {
     if (value)
@@ -133,7 +143,12 @@ function status(s, route) {
     case 'dateFormat':
       return choices({ page: 'dateFormat' })[s.dateFormat]
     case 'wifi':
-      return s.wifi || lcd('未连接')
+      return lcd('未连接')
+    case 'available':
+      return freeSpace(s)
+    case 'windUnit':
+    case 'tempUnit':
+      return lcd(units[route][s[route]])
     case 'timeZone':
       return zoneLabels[s.timeZone]
     case 'language':
@@ -162,6 +177,8 @@ function picker(c, s) {
   const labels = choices(s),
     items = entries(s)
   const saved = {
+    tempUnit: s.tempUnit,
+    windUnit: s.windUnit,
     crop: +(s.crop === 'contain'),
     interval: intervals.indexOf(s.interval),
     timeZone: s.timeZone,
@@ -170,13 +187,20 @@ function picker(c, s) {
     baseMode: s.baseMode,
     baseEffect: effectIndex(s),
   }[s.page]
+  const device = s.page === 'group' && s.cursor === 4
+  if (device) {
+    c.save()
+    c.beginPath()
+    c.rect(0, 110, 600, 833)
+    c.clip()
+  }
   for (const r of rows(s)) {
     const i = r.index,
       route = items[i]?.[1]
     row(c, r, labels[i], route, status(s, route), {
       tools: s.cursor === 3,
       checked: saved === i,
-      readonly: saved !== undefined,
+      readonly: saved !== undefined || ['available', 'resetSettings', 'clearStorage'].includes(route),
       tint:
         route === 'screenColor'
           ? presets[s.color]
@@ -187,65 +211,35 @@ function picker(c, s) {
                 ? presets[i - 1]
                 : duo(c)
               : null,
-      on: ['nightOn', 'autoTime', 'hour24', 'stamp', 'baseLight'].includes(route) ? s[route] : undefined,
+      on: ['nightOn', 'autoTime', 'hour24', 'stamp', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route) ? s[route] : undefined,
     })
   }
-  if (s.page === 'group' && s.cursor === 4 && s.choice === 3)
-    label(c, 'App   ·   ' + lcd(s.bound ? '已绑定' : '未绑定'), 300, 887, 490, 18, '#333', 500, 'center')
-  if (s.cursor !== 3) bottomHint(c, lcd('确认'), lcd('返回'))
-}
-function slider(c, y, ratio, color = false) {
-  focus(c, 30, y - 44, 540, 88)
-  const x = 66 + 468 * ratio
-  if (color) {
-    const gradient = c.createLinearGradient(66, 0, 534, 0)
-    for (const [stop, tint] of [
-      [0, '#48CBEA'],
-      [0.5, 'white'],
-      [1, '#F3BD52'],
-    ])
-      gradient.addColorStop(stop, tint)
-    rectangle(c, 66, y - 2.25, 468, 4.5, 2.25, gradient)
-  } else {
-    rectangle(c, 66, y - 2.25, 468, 4.5, 2, '#444')
-    rectangle(c, 66, y - 2.25, x - 66, 4.5, 2, '#aaa')
-  }
-  rectangle(c, x - 9, y - 9, 18, 18, 9, '#ccc')
-  rectangle(c, x - 6, y - 6, 12, 12, 6, '#000')
+  if (device) c.restore()
+  if (s.page === 'about')
+    label(c, lcd('版本') + '：' + deviceVersion, 300, 814, 510, 16, '#343944', 400, 'center')
+  else if (s.cursor !== 3) bottomHint(c, lcd('确认'), lcd('返回'))
 }
 function adjust(c, s) {
   const hour = ['nightStart', 'nightEnd'].includes(s.page)
-  const color = s.page === 'temperature'
-  const value = color ? s.choice : s[s.page]
-  label(
-    c,
-    lcd(
-      color
-        ? '较冷'
-        : s.page === 'screenBrightness'
-          ? '屏幕光'
-          : s.page === 'baseBrightness'
-            ? '底座 RGB 氛围灯'
-            : pageTitle(s),
-    ),
-    66,
-    128,
-    215,
-    18,
-  )
-  label(
-    c,
-    color ? lcd('较暖') : hour ? two(value) + ':00' : value + '%',
-    534,
-    128,
-    230,
-    18,
-    '#000',
-    500,
-    'right',
-  )
-  slider(c, 195, value / (hour ? 23 : 100), color)
+  const value = s[s.page]
+  const title = s.page === 'screenBrightness' ? '屏幕光' : s.page === 'baseBrightness' ? '底座 RGB 氛围灯' : pageTitle(s)
+  label(c, lcd(title), 66, 128, 275, 18)
+  label(c, hour ? two(value) + ':00' : value + '%', 534, 128, 170, 18, '#000', 500, 'right')
+  focus(c, 30, 151, 540, 88)
+  const x = 66 + 468 * value / (hour ? 23 : 100)
+  rectangle(c, 66, 193, 468, 4.5, 2, '#444')
+  rectangle(c, 66, 193, x - 66, 4.5, 2, '#aaa')
+  rectangle(c, x - 9, 186, 18, 18, 9, '#ccc')
+  rectangle(c, x - 6, 189, 12, 12, 6, '#000')
   bottomHint(c, lcd('确认'), lcd('返回'))
+}
+function connection(c, s) {
+  const device = s.page === 'bindingCode'
+  const icon = s.page === 'pcStudio' ? 'screen' : device ? 'shield' : 'wifi'
+  picture(c, icons + 'action/40/' + icon + '-primary.png', 278, 287, 44, 44)
+  label(c, lcd(device ? '设备未连接' : '服务未连接'), 300, 385, 505, 25, '#111', 600, 'center')
+  label(c, lcd('请先连接设备'), 300, 433, 505, 19, '#444', 400, 'center')
+  label(c, '↩ ' + lcd('返回'), 300, 979, 520, 15, '#343944', 400, 'center')
 }
 function editDate(c, s) {
   const width = 540 / s.fields.length
@@ -284,27 +278,14 @@ export function paintMenu(c, s, motion) {
   else if (s.page === 'menu') drawStack(c, motion?.cursor ?? s.cursor, motion?.showHint ?? true)
   else {
     surface(c)
-    header(c, lcd(pageTitle(s)))
+    header(c, lcd(Object.hasOwn(confirmations, s.page) ? '设备设置' : pageTitle(s)))
     if (s.page === 'date' || s.page === 'time') editDate(c, s)
-    else if (s.page === 'temperature' || adjusters.includes(s.page)) adjust(c, s)
-    else if (s.page === 'specs') {
-      const specs = [
-        [lcd('设备规格'), 'TimesCube'],
-        [lcd('显示屏'), '7″ IPS'],
-        [lcd('逻辑画布'), '600 × 1024'],
-        [lcd('存储空间'), '4 Gb'],
-      ]
-      specs.forEach(([name, val], i) =>
-        row(
-          c,
-          { y: 115 + i * 70.4, h: 70.4, panel: i ? 0 : 4, separator: i > 0, active: i === s.choice },
-          name,
-          null,
-          val,
-          { readonly: true },
-        ),
-      )
-      bottomHint(c, lcd('确认'), lcd('返回'))
+    else if (adjusters.includes(s.page)) adjust(c, s)
+    else if (['market', 'bindingCode', 'pcStudio'].includes(s.page)) connection(c, s)
+    else if (Object.hasOwn(confirmations, s.page)) {
+      const choice = groups[4].findIndex(([, route]) => route === s.page)
+      picker(c, { ...s, page: 'group', choice })
+      paintConfirmation(c, s)
     } else if (choices(s).length) picker(c, s)
   }
   c.restore()

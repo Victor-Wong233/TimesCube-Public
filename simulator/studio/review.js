@@ -180,8 +180,8 @@ export function initReview({ getScene, t, uiLanguage, lcdLanguage, show, tryCase
       t('输入回放', 'Input history') +
       '</div><ol id="tcSteps"></ol><div id="quickSketch"></div><p>' +
       t(
-        '草图与整机共用屏幕和按键逻辑，空间舱为示意。草图不改已有设置。配网、下载和授权均为模拟。标尺与导入请到模拟器试用。',
-        'Private sketch with shared LCD and inputs, schematic chamber. Network, downloads and authorisation are simulated. Use the simulator for calibration and imports.',
+        '草图与整机共用屏幕和按键逻辑，空间舱为示意。草图不改已有设置。外部服务未接入时仅显示连接条件。标尺与导入请到模拟器试用。',
+        'Private sketch with shared LCD and inputs, schematic chamber. Disconnected services show connection requirements. Use the simulator for calibration and imports.',
       ) +
       '</p></div></div><div class="tc-inspect"><select id="wireFeature" aria-label="' +
       t('场景起点', 'Entry point') +

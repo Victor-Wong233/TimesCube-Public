@@ -10,15 +10,15 @@ export const controlRules = [
     '主旋钮 · 按压',
     'Press dial',
     'Enter',
-    '确认语言和配网。主页按下打开菜单，丢弃尚未应用的快切目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。',
+    '确认语言和 Wi-Fi 选择。主页按下打开菜单，丢弃尚未应用的快切目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。',
     'Confirm setup. Press on home to open the menu and drop pending previews. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row.',
   ],
   [
     '返回键',
     'Back',
     'Esc / ⌫',
-    '逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和色温。配网中返回取消。照片回表盘，番茄钟离页结束。Esc 优先关弹窗。',
-    'Go up one level. Back does not undo a quick switch. Keep brightness and discard pending colour, type, effect or temperature. Cancel setup. Photos return to clock. Exit ends Pomodoro. Esc closes dialogs first.',
+    '逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和单位。确认框默认取消。照片回表盘，番茄钟离页结束。Esc 优先关弹窗。',
+    'Go up one level. Back does not undo a quick switch. Keep brightness and discard pending colour, type, effect or unit. Dialogs default to Cancel. Photos return to clock. Exit ends Pomodoro. Esc closes dialogs first.',
   ],
   [
     '电源键',
@@ -102,8 +102,8 @@ export const standardGroups = [
       ],
       [
         'LCD / RGB',
-        '灯光控制分为屏幕光和底座 RGB 氛围灯两组。亮度实时生效，底座四区联动。色温滑条从较冷到较暖，旋转预览，按下应用，返回取消。',
-        'Lighting has Screen and Base RGB groups. Brightness updates live. All base zones work together. Turn the temperature slider from cooler to warmer to preview, press to apply or go back to cancel.',
+        '灯光控制分为屏幕光和底座 RGB 氛围灯两组。亮度实时生效，底座四区联动。设备设置与侧旋钮共用屏幕光亮度。',
+        'Lighting has Screen and Base RGB groups. Brightness updates live. All base zones work together. Settings and the side dial share the same screen brightness.',
       ],
       [
         '8 + 8',
@@ -138,8 +138,8 @@ export const standardGroups = [
       ],
       [
         '4 Gb',
-        '已确认存储空间 4 Gb，运行内存待定。联网、App 绑定、表盘下载和日历授权使用模拟数据，不读取真实密码或账号。',
-        '4 Gb storage. RAM unspecified. Network, binding, downloads and calendar links use demo data only.',
+        '存储空间 4 Gb。关于页显示 500 MB 减去本次导入的文件大小。服务未接入时不生成网络、绑定码、授权结果或下载记录。',
+        '4 Gb storage. About shows 500 MB minus imported files. Disconnected services never generate networks, codes, grants or downloads.',
       ],
       [
         '03B',

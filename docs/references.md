@@ -32,9 +32,9 @@ TimesCube 无扬声器，主旋钮负责导航与确认，侧旋钮负责屏幕�
 
 对照 TimesVibe `7584b152` 中的 `DeviceMenu.tsx`、`NingguangMenu.tsx`、`menuVisuals.ts` 与 V6 浅色交付图。采用五项循环和 160 ms 余弦过渡。TimesVibe 1.17.192 的 registry.json 和 tokens.json 为适配依据，以正式模拟器原屏对照。位置按 800 × 1280 到 600 × 1024 分轴映射，字体、图标及圆形控件按宽度等比缩放。保留透明 IPS 预览。选中一项时，附近四个入口仍可直接辨认和点按。
 
-层级对照 TimesVibe 7584b152 的 productDefinitions.ts、TimesVibeApp.tsx、WifiOnboardingPage、LanguagePage、functionHomes 及各功能页面。保留语言选择、可跳过配网、绑定确认、资源预览与应用分离、工具计时和设置逐级返回。按 TimesCube 的五项顺序组织，去掉屏幕主菜单标题，空间舱的调试功能保留在内容面板。保留无声视觉反馈，排除录音、噪声传感、音频与未确认硬件。
+层级对照 TimesVibe 7584b152 的 productDefinitions.ts、TimesVibeApp.tsx、WifiOnboardingPage、LanguagePage、functionHomes 及各功能页面。保留语言选择、可跳过配网、资源预览与应用分离、工具计时和设置逐级返回。按 TimesCube 的五项顺序组织，去掉屏幕主菜单标题，空间舱的调试功能保留在内容面板。保留无声视觉反馈，排除录音、噪声传感、音频与未确认硬件。
 
-市场以本地绘制的精简示例测试下载及取消。联网、绑定和日历服务仅用本地状态，日程为演示。硬件存储容量按 4 Gb 记录，不推断可用空间。具体操作和返回逻辑见[功能框架](http://127.0.0.1:4820/?review=map)及 [48 条走查路径](review/paths.md)。
+设备设置对照 TimesVibe 3c87b14d 的分组和「关于」版式。未接入的服务仅显示连接条件。可用空间按 500 MB 扣除导入文件大小。具体操作和返回逻辑见[功能框架](http://127.0.0.1:4820/?review=map)及 [54 条走查路径](review/paths.md)。
 
 ### 主页旋钮快切
 
@@ -49,4 +49,4 @@ TimesCube 在已安装表盘之后加入手办与盆栽，两者前屏显示时�
 - 两组亮度每格变化 5 个百分点，实时生效，按下或返回保留。颜色、灯光类型和具体效果按下应用，返回取消。
 - [侧旋钮演练](http://127.0.0.1:4820/?review=wire&feature=light.dimmer)检查转动唤醒和调亮度。短按只熄屏或原地唤醒，保留计时、页面和底座 RGB。整机休眠由电源键控制。
 - [灯光键演练](http://127.0.0.1:4820/?review=wire&feature=light.keys)检查短按在当前类型内切到下一项，底座关闭时同时点亮。长按 800 ms 仅切换底座开关，松手不补发短按。
-- [设备设置](http://127.0.0.1:4820/?preview=settings)内的色温使用分级滑条，旋转从较冷到较暖预览，按下确认，返回取消。硬件输入时序与光学效果另用样机验证。
+- [设备设置](http://127.0.0.1:4820/?preview=settings)与侧旋钮共用屏幕亮度。主菜单的灯光图标沿用同组图标的叠层效果，未选中为灰阶，选中为暖色渐变。硬件输入时序与光学效果另用样机验证。

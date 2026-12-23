@@ -245,13 +245,12 @@ test('所有走查编号唯一，中英文五字段与启动状态可解析', as
         'night',
         'dateTime',
         'grid',
-        'marketList',
         'market',
         'tool',
         'slideshow',
-        'temperature',
+        'windUnit', 'tempUnit', 'pcStudio', 'bindingCode', 'resetSettings', 'clearStorage',
         'language',
-        'specs',
+        'about',
       ].includes(state.page),
     )
     assert.ok(['faces', 'photos', 'chamber'].includes(state.mode))
@@ -265,13 +264,13 @@ function drive(s, ...actions) {
 test('五个菜单、设置逐级返回、亮度即时生效与灯光预选取消', () => {
   const s = createState()
   assert.deepEqual(menu, ['我的表盘', '相簿管理', '灯光控制', '实用工具', '设备设置'])
-  drive(s, 'e', -1, 'e', 5, 'e', -1, 'b')
-  assert.equal(s.choice, 5)
+  drive(s, 'e', -1, 'e', 7, 'e', -1, 'b')
+  assert.equal(s.choice, 7)
   assert.equal(s.deviceLanguage, 'zh-Hans')
   drive(s, 'e', -1)
   assert.equal(input(s, 'enter'), 'en')
-  drive(s, 1, 'e')
-  assert.equal(s.page, 'specs')
+  drive(s, 3, 'e')
+  assert.equal(s.page, 'about')
   drive(s, 'b', 'b', -2, 'e')
   assert.deepEqual(choices(s), ['亮度', '颜色', '开关', '灯光选择', '静态灯光', '亮度'])
   drive(s, 5, 'e', 22)
@@ -303,23 +302,17 @@ test('照片操作保留来源与预览位置，取消移除不动原图，选�
   assert.deepEqual([s.importCount, s.photoFocus, s.removeIndex], [7, 6, 7])
   drive(s, 'b', 1, 'e', 1, 'e', 1, 'e', 1, 'e', 1, 'e')
   assert.deepEqual([s.crop, s.interval, s.stamp], ['contain', 5, true])
-  drive(s, 'b', -2, 'e', 2, 'e', 'e', 1, 'e')
+  drive(s, 'b', -2, 'e', 1, 'e', 'e', 1, 'e')
   assert.equal(s.crop, 'cover')
   assert.equal(s.page, 'slideshow')
 })
-test('下载需联网、取消不安装、完成不自动切换、确认应用、收藏与移除', () => {
-  const s = createState()
-  drive(s, 'e', 'e', -2, 'e', 'e', 'e')
-  assert.equal(s.feedback, '请先连接 Wi-Fi')
-  s.wifi = 'Studio'
-  drive(s, 'e', 'b')
-  tick(s)
-  assert.equal(s.downloads, 0)
-  drive(s, 'e')
-  s.downloading.end = 0
-  tick(s)
-  assert.deepEqual([s.downloads, s.face, s.page], [64, 0, 'marketList'])
-  drive(s, 'b', 'b', -1, 'e', 1, 'e')
+test('未接入市场时离开不新增表盘，已有本地表盘仍可应用、收藏和移除', () => {
+  const s = createState({downloads:64})
+  drive(s, 'e', 'e', -2, 'e')
+  assert.equal(s.page,'market')
+  tick(s,Date.now()+5000)
+  assert.deepEqual([s.downloads,s.face],[64,0])
+  drive(s, 'b', -1, 'e', 1, 'e')
   assert.equal(s.favorites, 64)
   drive(s, -1, 'e')
   assert.equal(s.face, 6)
@@ -329,13 +322,13 @@ test('下载需联网、取消不安装、完成不自动切换、确认应用�
 })
 test('夜间时段跨日，关闭后不显示依赖选项；日期编辑限天数，退出不保存', () => {
   const s = createState()
-  drive(s, 'e', -1, 'e', 'e')
+  drive(s, 'e', -1, 'e', 2, 'e')
   assert.equal(choices(s).length, 1)
   drive(s, 'e')
   assert.equal(choices(s).length, 4)
   assert.ok(nightActive(s, new Date(2026, 11, 1, 23)))
   assert.ok(!nightActive(s, new Date(2026, 11, 2, 7)))
-  drive(s, 'b', 4, 'e', 'e', 1, 'e')
+  drive(s, 'b', 2, 'e', 'e', 1, 'e')
   s.fields = [2028, 2, 29]
   drive(s, 1)
   assert.deepEqual(s.fields, [2029, 2, 28])
