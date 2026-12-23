@@ -24,7 +24,7 @@ export function stateName(s, t) {
   if (s.page === 'setup') {
     const { step, focus } = s.setup
     if (step === 'language') return t('显示语言', 'Language') + ' · ' + Object.values(languages)[focus]
-    return (step === 'unavailable' ? localized('设备未连接', t) : 'Wi-Fi') + ' · ' + localized(setupView(s).actions[focus].key, t)
+    return 'Wi-Fi' + ' · ' + localized(setupView(s).actions[focus].key, t)
   }
   if (s.page === 'tool') {
     const v = s.tool
@@ -59,8 +59,6 @@ export function stateName(s, t) {
     if (s.feedback) return title + ' · ' + localized(s.feedback, t)
     const name = list(s)[s.choice]
     if (name) return title + ' · ' + localized(name, t) + (name === '叠加时钟' ? (s.stamp ? ' ✓' : ' ○') : '')
-    if (s.page === 'date' || s.page === 'time')
-      return title + ' · ' + s.fields.join(s.page === 'date' ? '/' : ':')
     if (typeof s[s.page] === 'number') return title + ' · ' + s[s.page]
     return title
   }

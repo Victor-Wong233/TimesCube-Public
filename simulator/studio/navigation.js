@@ -6,13 +6,12 @@ import './navigation.css'
 const paths = {
   setup: [
     ['选择语言','旋转浏览 19 种语言，按下确认 → 配网','Language','Browse 19 languages, press to continue'],
-    ['搜索 Wi-Fi','查看连接条件 → 返回 Wi-Fi → 跳过','Wi-Fi','Check device connection → Back → Skip'],
+    ['搜索 Wi-Fi','查看网络列表 → 返回 Wi-Fi → 跳过','Wi-Fi','Browse networks → Back → Skip'],
     ['进入主页','跳过 → 星环表盘 → 按下主旋钮','Home','Skip → Orbit → press the dial'],
   ],
   face: [
     ['表盘预览','旋转浏览内置和已下载款，按下 → 应用 / 收藏 / 移除下载款','Preview','Turn through installed faces → apply, save or remove a download'],
     ['分类','点顶部分组或旋转至分类 → 全部 / 最近 / 收藏','Filter','Tap category or turn to Filter → all, recent or favourites'],
-    ['表盘市场','服务未连接时显示连接条件，返回保留当前表盘','Store','Show service requirements, Back keeps the current face'],
     ['应用','管理列表按下应用回主页，返回放弃列表预览','Apply','In the library, apply to return home. Back discards the library preview'],
   ],
   photo: [
@@ -41,14 +40,14 @@ const paths = {
   ],
   settings: [
     ['屏幕亮度','旋转统一调整，按下或返回保留，与侧旋钮和灯光控制同步','Screen brightness','Turn to adjust. Press or go back to keep. Shared with side dial and Lighting'],
-    ['照片播放','显示方式、自动轮播、叠加时钟与相簿共用','Playback','Fit, interval and clock shared with Albums'],
+    ['幻灯片设置','显示方式、自动轮播、叠加时钟与相簿共用','Slideshow settings','Fit, interval and clock shared with Albums'],
     ['夜间模式','开启 → 开始、结束、亮度。关闭隐藏关联项','Night mode','Enable for start, end and brightness. Disable to hide them'],
-    ['Wi-Fi','当前网络及地址 → 搜索 Wi-Fi → 未连接设备时提示 → 返回原行','Wi-Fi','View status and addresses → Search → connection requirements → Back'],
-    ['时间与日期','自动 / 手动、24 小时制、日期格式、时区','Time & date','Auto / manual, 24-hour clock, date order, time zone'],
+    ['Wi-Fi','当前网络及地址 → 搜索 Wi-Fi → 核对网络列表 → 返回原行','Wi-Fi','View status and addresses → Search → Networks → Back'],
+    ['日期格式','24 小时制、日期格式，确认后回显','Date format','24-hour clock and date order. Confirm to apply'],
     ['风速单位','m/s、km/h、mph、kt，按下应用，返回取消','Wind unit','m/s, km/h, mph, kt. Press to apply, Back to cancel'],
     ['温度','摄氏度 / 华氏度，确认保存，返回取消','Temperature','Celsius / Fahrenheit. Press to save, Back to cancel'],
     ['设备语言','19 种语言，确认只更改 LCD，返回取消','Language','Apply to LCD only. Back cancels'],
-    ['PC端表盘创作&MCP','查看服务连接条件，返回原行','PC studio & MCP','Check connection requirements, Back to row'],
+    ['PC端表盘创作&MCP','创作工具与 MCP 二维码、联系方式','PC studio & MCP','Editor and MCP QR codes, contact information'],
     ['像素网格 · 16 / 32','按下开关，仅影响 16×16 和 32×32 像素内容','Pixel grid','Toggle grid for 16×16 and 32×32 pixel artwork only'],
     ['关于','查看可用空间和版本 500011，按下自动更新行切换偏好','About','Check remaining MB and version 500011. Press Auto update to toggle'],
     ['设备绑定码','无设备时提示连接条件，返回系统管理原行','Binding code','Needs a connected device. Back to System'],

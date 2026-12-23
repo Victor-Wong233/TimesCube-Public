@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createState, input, startSetup, tapDisplay, tick} from '../model.js'
 import {languages, translate} from '../locale/catalog.js'
 import {choices, entries, settings, rows, targetAt, freeSpace} from '../menu/geometry.js'
-import {setupView} from './flow.js'
+import {provision, setupView} from './flow.js'
 
 const enter = s => input(s, 'enter')
 const back = s => input(s, 'back')
@@ -16,7 +16,7 @@ function open(s, route) {
   return enter(s)
 }
 
-test('First use offers Wi-Fi and skip only, without reusing old account flags or fabricating results', () => {
+test('First use offers Wi-Fi and skip only, without reusing old account flags', () => {
   const s = createState({wifi:'Studio',bound:true,google:true,microsoft:true,calendarSource:'google', temperature:90})
   for (const key of ['wifi','bound','google','microsoft','calendarSource','temperature']) assert.ok(!(key in s))
   startSetup(s)
@@ -27,8 +27,13 @@ test('First use offers Wi-Fi and skip only, without reusing old account flags or
   assert.deepEqual(setupView(s).actions.map(r=>r.key),['搜索 Wi-Fi','跳过'])
   tapDisplay(s,300,476)
   tick(s,Date.now()+60000)
-  assert.equal(s.setup.step,'unavailable')
+  assert.equal(s.setup.step,'list')
+  assert.deepEqual(s.setup.results.map(r=>r[0]), ['Divoom','Home-5G','Cafe-Free','Office-Enterprise'])
+  turn(s,3)
   enter(s)
+  assert.equal(s.setup.step,'unsupported')
+  back(s)
+  back(s)
   back(s)
   assert.equal(s.setup.step,'language')
   tapDisplay(s,300,236)
@@ -57,7 +62,7 @@ test('14 settings rows share scroll and touch geometry and all labels have 19 la
       if (!['zh-Hans','zh-Hant','ja'].includes(code)) assert.doesNotMatch(translate(name,code),/\p{Script=Han}/u)
     }
     tapDisplay(s,300,r.y+33)
-    if (route==='pixelGrid') { assert.ok(s.pixelGrid); continue }
+    if (route==='pixelGrid') { assert.equal(s.pixelGrid, false); continue }
     assert.equal(s.page,route==='wifi'?'setup':route)
     back(s)
     assert.deepEqual([s.page,s.choice],['group',i])
@@ -80,6 +85,7 @@ test('Preferences, unit editing, brightness and About share live device state', 
   open(s,'screenBrightness')
   turn(s,1)
   back(s)
+  assert.equal(s.pixelGrid, true)
   open(s,'pixelGrid')
   open(s,'about')
   assert.deepEqual(choices(s),['可用空间','自动更新'])
@@ -90,7 +96,7 @@ test('Preferences, unit editing, brightness and About share live device state', 
   assert.equal(freeSpace(s),'0 MB')
   tapDisplay(s,505,224)
   const r=createState(s)
-  assert.deepEqual([r.screenBrightness,r.windUnit,r.tempUnit,r.pixelGrid,r.autoUpdate],[60,3,1,true,false])
+  assert.deepEqual([r.screenBrightness,r.windUnit,r.tempUnit,r.pixelGrid,r.autoUpdate],[60,3,1,false,false])
   assert.equal(freeSpace(r),'500 MB')
 })
 
@@ -120,4 +126,36 @@ test('Reset and clear default to cancel. Reset keeps content, clear keeps settin
   tapDisplay(s,428,589)
   assert.deepEqual([s.page,s.importCount,s.downloads,s.face,s.favorites,s.nightOn],['group',0,0,0,1,true])
   assert.equal(freeSpace(s),'500 MB')
+})
+
+test('Wi-Fi scenarios use isolated fixtures, support long lists, no results, cancel and reconnect', () => {
+  const s = createState()
+  open(s,'wifi')
+  s.scanCount = 0
+  enter(s)
+  tick(s, Date.now()+1000)
+  assert.equal(s.setup.step,'empty')
+  s.scanCount = 36
+  enter(s)
+  tick(s,Date.now()+1000)
+  turn(s,35)
+  assert.equal(setupView(s).actions[35].key,'Nearby-WiFi-32')
+  assert.equal(setupView(s).actions[35].hidden,false)
+  enter(s)
+  assert.equal(s.networkName,'Nearby-WiFi-32')
+  turn(s,1)
+  enter(s)
+  assert.equal(s.networkName,'')
+  enter(s)
+  back(s)
+  tick(s,Date.now()+1000)
+  assert.equal(s.setup.step,'network')
+  provision(s,'Divoom')
+  assert.equal(createState(s).networkName,'Divoom')
+  assert.equal(createState(s).scanCount,4)
+  const first = createState()
+  startSetup(first)
+  enter(first)
+  provision(first,'Divoom')
+  assert.ok(first.welcomed && first.page === 'show')
 })

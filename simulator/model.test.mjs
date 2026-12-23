@@ -245,7 +245,6 @@ test('所有走查编号唯一，中英文五字段与启动状态可解析', as
         'night',
         'dateTime',
         'grid',
-        'market',
         'tool',
         'slideshow',
         'windUnit', 'tempUnit', 'pcStudio', 'bindingCode', 'resetSettings', 'clearStorage',
@@ -306,12 +305,15 @@ test('照片操作保留来源与预览位置，取消移除不动原图，选�
   assert.equal(s.crop, 'cover')
   assert.equal(s.page, 'slideshow')
 })
-test('未接入市场时离开不新增表盘，已有本地表盘仍可应用、收藏和移除', () => {
-  const s = createState({downloads:64})
-  drive(s, 'e', 'e', -2, 'e')
-  assert.equal(s.page,'market')
-  tick(s,Date.now()+5000)
-  assert.deepEqual([s.downloads,s.face],[64,0])
+test('表盘顶部仅三类，空收藏可返回全部，已有本地表盘可应用、收藏和移除', () => {
+  const s = createState({ downloads: 64 })
+  drive(s, 'e', 'e')
+  tapDisplay(s, 300, 62)
+  assert.deepEqual(choices(s), ['分类'])
+  tapDisplay(s, 495, 62)
+  assert.equal(choices(s).length, 8)
+  drive(s, -1, 'e')
+  assert.equal(s.page, 'faceFilter')
   drive(s, 'b', -1, 'e', 1, 'e')
   assert.equal(s.favorites, 64)
   drive(s, -1, 'e')
@@ -320,7 +322,7 @@ test('未接入市场时离开不新增表盘，已有本地表盘仍可应用�
   drive(s, 'e', 'e', 'e', 2, 'e', 1, 'e')
   assert.deepEqual([s.face, s.favorites, s.downloads], [0, 0, 0])
 })
-test('夜间时段跨日，关闭后不显示依赖选项；日期编辑限天数，退出不保存', () => {
+test('夜间时段跨日，关闭后不显示依赖选项，日期格式仅两项且返回不改变格式', () => {
   const s = createState()
   drive(s, 'e', -1, 'e', 2, 'e')
   assert.equal(choices(s).length, 1)
@@ -328,15 +330,22 @@ test('夜间时段跨日，关闭后不显示依赖选项；日期编辑限天�
   assert.equal(choices(s).length, 4)
   assert.ok(nightActive(s, new Date(2026, 11, 1, 23)))
   assert.ok(!nightActive(s, new Date(2026, 11, 2, 7)))
-  drive(s, 'b', 2, 'e', 'e', 1, 'e')
-  s.fields = [2028, 2, 29]
-  drive(s, 1)
-  assert.deepEqual(s.fields, [2029, 2, 28])
-  drive(s, 'b')
-  assert.equal(s.timeOffset, 0)
-  assert.equal(s.choice, 1)
-  drive(s, -2, 'e', 1, 'e')
-  assert.equal(s.timeZone, 1)
+  drive(s, 'b', 2, 'e')
+  assert.deepEqual(choices(s), ['24 小时制', '日期格式'])
+  drive(s, 'e', 1, 'e')
+  assert.equal(s.hour24, false)
+  drive(s, 1, 'b')
+  assert.equal(s.dateFormat, 0)
   assert.equal(s.page, 'dateTime')
-  assert.equal(createState(s).timeOffset, s.timeOffset)
+  drive(s, 'e', 1, 'e')
+  assert.equal(createState(s).dateFormat, 3)
+  const patterns = ['yyyy-mm-dd', 'dd-mm-yyyy', 'mm-dd-yyyy', 'yyyy.mm.dd', 'dd.mm.yyyy', 'mm.dd.yyyy', 'yyyy/mm/dd', 'dd/mm/yyyy', 'mm/dd/yyyy']
+  for (const [index, pattern] of patterns.entries()) {
+    drive(s, 'e')
+    assert.deepEqual(choices(s), patterns)
+    drive(s, index - s.choice, 'e')
+    const restored = createState(s)
+    drive(restored, 'e', -1, 'e', 4, 'e', 1, 'e')
+    assert.equal(choices(restored)[restored.choice], pattern)
+  }
 })

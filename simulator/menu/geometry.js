@@ -49,12 +49,7 @@ export function sections(s) {
       ['显示方式', 2],
       ['小组件', 1],
     ]
-  if (s.page === 'dateTime')
-    return [
-      ['时间', s.autoTime ? 1 : 3],
-      ['日期格式', 2],
-      ['时区', 1],
-    ]
+  if (s.page === 'dateTime') return [['日期格式', 2]]
   if (s.page === 'group' && s.cursor === 2)
     return [
       ['屏幕光', 2],
@@ -116,10 +111,6 @@ export function targetAt(s, x, y, cursor = s.cursor) {
   if (s.page === 'menu') return menuHit(x, y, cursor)
   if (s.page === 'setup') return 'setup'
   if (hitBack(x, y)) return 'back'
-  if (s.page === 'date' || s.page === 'time') {
-    if (y > 215 && y < 596) return Math.min(s.fields.length - 1, Math.floor((x * s.fields.length) / 600))
-    return y >= 628 && y <= 730 ? 'press' : -1
-  }
   if (adjusters.includes(s.page)) return y >= 148 && y < 242 ? 'brightness' : -1
   if (s.page === 'group' && s.cursor === 4 && (y < 110 || y > 943)) return -1
   if (choices(s).length)

@@ -1,6 +1,6 @@
 # TimesVibe UI 资源
 
-TimesVibe 原版 UI 资源已获授权随 TimesCube 公开协作版发布和使用。初版取自 TimesVibe 7584b152。设备设置中的风速、屏幕、重置、清除图标与设置译文对照 TimesVibe 3c87b14d 补充，不导入原项目代码。sources.json 按原始 public 路径记录 SHA-256。utility 下的四个 SVG 为原有绘图节点提取的静态图形，未带入脚本。其余 UI 图形保留原作者权利，本项目授权不包含单独分发素材或再许可。
+TimesVibe 原版 UI 资源已获授权随 TimesCube 公开协作版发布和使用。初版取自 TimesVibe 7584b152。设备设置中的风速、屏幕、重置、清除图标与设置译文对照 TimesVibe 3c87b14d 补充。语言页的 120 帧地球动画、ConnectionGuide 的两张工具二维码和 19 种语言文案沿用同一授权，二维码指向 DivoomDevelop 的两个公开项目。仅复用界面素材和文案，不导入原项目代码。sources.json 按原始 public 路径记录 SHA-256。utility 下的四个 SVG 为原有绘图节点提取的静态图形，未带入脚本。其余 UI 图形保留原作者权利，本项目授权不包含单独分发素材或再许可。
 
 主菜单选中和未选中的 lighting.svg 是 TimesCube 新增的灯光图标，沿用同组图标的尺寸、配色与叠层。
 

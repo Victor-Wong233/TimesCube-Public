@@ -1,5 +1,5 @@
 import { paintQuick } from './menu/quick-paint.js'
-import { wrap } from './menu/items.js'
+import { wrap, DATE_FORMAT_PATTERNS } from './menu/items.js'
 import { nightActive, clockDate } from './model.js'
 import { box, text } from './menu/surface.js'
 import { libraryPage, paintLibrary } from './menu/library.js'
@@ -179,13 +179,9 @@ function dialTime(d, s) {
   return pad(s.hour24 === false ? d.getHours() % 12 || 12 : d.getHours()) + ':' + pad(d.getMinutes())
 }
 function dialDate(d, s) {
-  if (!s.dateFormat) return calendar(d)
-  const day = pad(d.getDate()),
-    month = pad(d.getMonth() + 1)
-  return {
-    day: calendar(d).day,
-    date: s.dateFormat === 1 ? day + '/' + month : d.getFullYear() + '/' + month + '/' + day,
-  }
+  const parts = { yyyy: String(d.getFullYear()).padStart(4, '0'), mm: pad(d.getMonth() + 1), dd: pad(d.getDate()) }
+  const pattern = DATE_FORMAT_PATTERNS[s.dateFormat] ?? DATE_FORMAT_PATTERNS[0]
+  return { day: calendar(d).day, date: pattern.replace(/yyyy|mm|dd/g, (part) => parts[part]) }
 }
 function clockPeriod(c, d, s) {
   if (s.hour24 === false) label(c, d.getHours() < 12 ? 'AM' : 'PM', 60, 26, 600, 2, '#fff', 518)

@@ -4,8 +4,8 @@ export const languageCodes = Object.keys(languages)
 export const menu = ['我的表盘', '相簿管理', '灯光控制', '实用工具', '设备设置']
 export const profiles = ['星环', '深潜', '分秒', '暮峰', '弦波', '日晷']
 export const scenes = ['透明陈列', '赛博鱼缸', '浮空生态']
-export const market = ['极光', '蓝调', '晨光', '墨色', '流沙', '霓虹']
-export const faceNames = [...profiles, ...market]
+const legacyFaces = ['极光', '蓝调', '晨光', '墨色', '流沙', '霓虹']
+export const faceNames = [...profiles, ...legacyFaces]
 export const filters = ['全部', '最近', '收藏']
 export const colors = ['琥珀', '暖白', '冷白', '薄荷', '冰蓝', '薰衣草', '樱粉']
 export const lightModes = ['静态灯光', '动态灯效']
@@ -14,25 +14,20 @@ export const staticColors = ['青紫', ...colors]
 export const effectIndex = (s) => (s.baseMode ? s.dynamicIndex : s.staticIndex)
 export const effectNames = (s) => (s.baseMode ? effects : staticColors)
 export const effectName = (s) => effectNames(s)[effectIndex(s)]
-// Static UTC offsets in this simulator. The first option follows the browser.
-export const zoneMinutes = [
-  'local',
-  ...Array.from({ length: 105 }, (_, i) => (i - 48) * 15).filter(
-    (n) => n % 60 === 0 || [-570, -210, 210, 270, 330, 345, 390, 525, 570, 630, 765, 825].includes(n),
-  ),
-]
-export const zoneLabels = zoneMinutes.map((n) =>
-  n === 'local'
-    ? Intl.DateTimeFormat().resolvedOptions().timeZone
-    : 'UTC' +
-      (n < 0 ? '−' : '+') +
-      String(Math.trunc(Math.abs(n) / 60)).padStart(2, '0') +
-      ':' +
-      String(Math.abs(n) % 60).padStart(2, '0'),
-)
-export const zoneOffset = (index) =>
-  index ? (zoneMinutes[index] + new Date().getTimezoneOffset()) * 60000 : 0
 export const intervals = [0, 5, 15, 60]
+// Display order is independent of the stored TimesVibe format ID.
+export const DATE_FORMAT_PATTERNS = [
+  'yyyy-mm-dd', 'dd/mm/yyyy', 'mm/dd/yyyy', 'dd-mm-yyyy', 'mm-dd-yyyy',
+  'yyyy.mm.dd', 'dd.mm.yyyy', 'mm.dd.yyyy', 'yyyy/mm/dd',
+]
+export const DATE_FORMAT_ORDER = [0, 3, 4, 5, 6, 7, 8, 1, 2]
+export const optionPages = ['windUnit', 'tempUnit', 'dateFormat', 'crop', 'interval']
+export const selectedOption = s => {
+  if (s.page === 'dateFormat') return DATE_FORMAT_ORDER.indexOf(s.dateFormat)
+  if (s.page === 'crop') return +(s.crop === 'contain')
+  if (s.page === 'interval') return intervals.indexOf(s.interval)
+  return s[s.page]
+}
 export const slideshow = [
   ['显示方式', 'crop'],
   ['自动轮播', 'interval'],
@@ -47,12 +42,12 @@ export function freeSpace(s) {
 export const settings = [
   ['显示', [
     ['屏幕亮度', 'screenBrightness'],
-    ['照片播放', 'slideshow'],
+    ['幻灯片设置', 'slideshow'],
     ['夜间模式', 'night'],
   ]],
   ['连接', [['Wi-Fi', 'wifi']]],
   ['偏好', [
-    ['时间与日期', 'dateTime'],
+    ['日期格式', 'dateTime'],
     ['风速单位', 'windUnit'],
     ['温度', 'tempUnit'],
     ['设备语言', 'language'],
@@ -72,7 +67,7 @@ export const confirmations = {
 }
 export const units = { windUnit: ['m/s', 'km/h', 'mph', 'kt'], tempUnit: ['摄氏度', '华氏度'] }
 export const groups = [
-  [...profiles.map((name) => [name, 'face']), ['表盘市场', 'market'], ['分类', 'faceFilter']],
+  [...profiles.map((name) => [name, 'face']), ['分类', 'faceFilter']],
   [['示例', 'samples'], ['本机照片', 'imported'], ...slideshow],
   [
     ['亮度', 'screenBrightness'],
@@ -108,7 +103,7 @@ export function groupRows(s) {
   if (s.cursor === 2)
     return groups[2].map((row) => (row[1] === 'baseEffect' ? [lightModes[s.baseMode], row[1]] : row))
   if (s.cursor !== 0) return groups[s.cursor]
-  return [...faceList(s).map((i) => [faceNames[i], 'face']), ...groups[0].slice(-2)]
+  return [...faceList(s).map((i) => [faceNames[i], 'face']), ...groups[0].slice(-1)]
 }
 export function entries(s) {
   switch (s.page) {
@@ -131,16 +126,8 @@ export function entries(s) {
       ]
     case 'dateTime':
       return [
-        ['自动时间', 'autoTime'],
-        ...(!s.autoTime
-          ? [
-              ['日期', 'date'],
-              ['时间', 'time'],
-            ]
-          : []),
         ['24 小时制', 'hour24'],
         ['日期格式', 'dateFormat'],
-        ['时区', 'timeZone'],
       ]
     default:
       return []
@@ -180,10 +167,8 @@ export function choices(s) {
       return lightModes
     case 'screenColor':
       return colors
-    case 'timeZone':
-      return zoneLabels
     case 'dateFormat':
-      return ['MM / DD', 'DD / MM', 'YYYY / MM / DD']
+      return DATE_FORMAT_ORDER.map(id => DATE_FORMAT_PATTERNS[id])
     default:
       return entries(s).map(([name]) => name)
   }
@@ -205,10 +190,7 @@ export function pageTitle(s) {
       nightStart: '开始',
       nightEnd: '结束',
       nightLevel: '亮度',
-      time: '时间',
       dateFormat: '日期格式',
-      timeZone: '时区',
-      date: '日期',
     }[s.page] ??
     menu[s.cursor]
   )

@@ -1,5 +1,5 @@
 import { lcd } from '../locale/catalog.js'
-import { surface, header, panel, focus, label, picture, bottomHint } from '../menu/vibe.js'
+import { asset, surface, header, panel, focus, label, picture, bottomHint } from '../menu/vibe.js'
 import { setupView } from './flow.js'
 import { languageView } from './language.js'
 
@@ -28,7 +28,10 @@ export function paintLanguage(c, s) {
   surface(c)
   if (s.page === 'language') header(c, '')
   else picture(c, '/timesvibe/global-glass/spatial/title-safety.png', 0, 0, 600, 154)
-  if (!picture(c, '/timesvibe/language-globe/0.png', 273, 37, 54, 54))
+  const frame = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.floor(performance.now() / 50) % 120
+  const globe = (i) => picture(c, '/timesvibe/language-globe/' + i + '.png', 273, 37, 54, 54)
+  for (let i = 1; i <= 5; i++) asset('/timesvibe/language-globe/' + (frame + i) % 120 + '.png')
+  if (!globe(frame) && !globe(0))
     center(c, view.title, 64, 360, 24, '#000', 600)
   panel(c, 30, 128, 540, 864)
   view.list.forEach((row, i) => {
@@ -44,13 +47,33 @@ export function paintLanguage(c, s) {
 export function paintSetup(c, s) {
   if (s.setup.step === 'language') return paintLanguage(c, s)
   surface(c)
-  header(c, 'Wi-Fi')
+  const q = s.setup
+  header(c, q.step === 'list' ? lcd('选择网络') : 'Wi-Fi')
   const { actions } = setupView(s)
-  if (s.setup.step === 'unavailable') {
-    center(c, lcd('设备未连接'), 267, 500, 25, '#000', 600)
-    center(c, lcd('请先连接设备'), 316, 500, 19, '#444')
+  if (q.step === 'list') {
+    const visible = actions.filter(r => !r.hidden)
+    panel(c, 30, 121, 540, visible.length * 73)
+    for (const [i, r] of visible.entries()) {
+      const item = q.results[q.first + i]
+      listRow(c, {...r, height:73}, item ? r.key : lcd(r.key), 19, item ? 104 : 54, 338, i === visible.length - 1)
+      if (!item) continue
+      const color = r.active ? '#fff' : '#111'
+      for (let j = 0; j < 3; j++) {
+        c.fillStyle = j < item[2] ? color : '#999'
+        c.fillRect(54 + 9 * j, r.y + 5 - 7 * j, 6, 7 + 7 * j)
+      }
+      label(c, (s.networkName === r.key ? '✓ ' : '') + item[1], 546, r.y, 95, 16, color, 500, 'right')
+    }
+    if (actions.length > visible.length)
+      label(c, (q.focus + 1) + ' / ' + actions.length, 300, 947, 260, 15, '#444', 400, 'center')
+    bottomHint(c, lcd('确认'), lcd('返回'))
+    return
+  }
+  if (q.step !== 'network') {
+    const title = {scanning:'正在搜索…',empty:'未发现网络',unsupported:'网络安全模式不兼容'}[q.step]
+    center(c, lcd(title), 290, 500, 25, '#111', 600)
   } else {
-    const info = [['当前网络', '—'], ['连接状态', lcd('未连接')], ['IP', '—'], ['MAC', '—']]
+    const info = [['当前网络', s.networkName || '—'], ['连接状态', lcd(s.networkName ? '已连接' : '未连接')], ['IP', s.networkName ? '192.0.2.8' : '—'], ['MAC', s.networkName ? '02:54:43:00:00:01' : '—']]
     panel(c, 30, 115, 540, 272)
     info.forEach(([key, value], i) => {
       const y = 149 + i * 68

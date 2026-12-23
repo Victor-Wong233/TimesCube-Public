@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- |
 | [setup.language](http://127.0.0.1:4820/?review=map&feature=setup.language) 首启与语言 | 新用户首次打开 | 转动主旋钮浏览语言，确认简体中文，从配网页按返回 | 19 种语言，默认简体中文。确认后进入配网，返回保留选择 | 首屏返回不会跳过引导 |
 | [setup.skip](http://127.0.0.1:4820/?review=map&feature=setup.skip) 离线进入主页 | 选择语言 → 配网 | 选择跳过，按下进入菜单，转五格后返回 | 星环主页，菜单定位我的表盘。五项循环，顶部无品牌标题 | 返回星环，设备设置可重新配网 |
-| [setup.wifi](http://127.0.0.1:4820/?review=map&feature=setup.wifi) 搜索 Wi-Fi | 选择语言 → Wi-Fi | 按下搜索 Wi-Fi，再返回并选择跳过 | 未连接设备时给出提示，不列出虚构网络，不索取密码 | 退至 Wi-Fi，跳过进主页 |
+| [setup.wifi](http://127.0.0.1:4820/?review=map&feature=setup.wifi) 搜索 Wi-Fi | 选择语言 → Wi-Fi | 按下搜索 Wi-Fi，再返回并选择跳过 | 核对搜索列表和信号，离线时可以跳过 | 退至 Wi-Fi，跳过进主页 |
 
 ## 我的表盘
 
@@ -30,7 +30,7 @@
 | [face.contrast](http://127.0.0.1:4820/?review=map&feature=face.contrast) 明暗与遮挡 | 日晷与小手办 | 切空舱、手办，再改深潜，调整屏幕光亮度 | 白底能辨认后壁与摆件，深色指针和背景遮光更多 | 切屏幕看原始画面 |
 | [face.locale](http://127.0.0.1:4820/?review=map&feature=face.locale) 日期与语言 | 语言 → 显示屏 | 切换日语、泰语、德语，查看六款表盘和菜单 | 日期与设备菜单随显示屏改变。控制界面保持原语言，无裁切 | 关窗后保留选择 |
 | [face.actions](http://127.0.0.1:4820/?review=map&feature=face.actions) 款式与收藏 | 我的表盘 | 旋转预览，按下收藏，按分类筛选，再应用。取消最后一个收藏 | 收藏标记、最近记录与空列表提示可辨，预览不更改原表盘 | 应用回主页，返回放弃预览 |
-| [face.market](http://127.0.0.1:4820/?review=map&feature=face.market) 表盘市场 | 我的表盘 → 表盘市场 | 打开市场，查看服务状态，按下或返回 | 服务未连接，保留已安装的表盘和收藏 | 回到我的表盘的市场入口 |
+| [face.tabs](http://127.0.0.1:4820/?review=map&feature=face.tabs) 表盘分类 | 我的表盘 → 顶部分类 | 从左至右点按最近使用、收藏、全部，再用主旋钮检查空收藏 | 顶部三等分，焦点与实际列表一致 | 取消分类回到原列表 |
 | [face.offline](http://127.0.0.1:4820/?review=map&feature=face.offline) 离线表盘 | 离线 → 我的表盘 | 收藏一款内置表盘，切到收藏后应用 | 离线可使用本地资源，不依赖账号 | 回到主页 |
 
 ## 相簿管理
@@ -73,14 +73,14 @@
 | --- | --- | --- | --- | --- |
 | [settings.night](http://127.0.0.1:4820/?review=map&feature=settings.night) 夜间模式 | 设备设置 → 夜间模式 | 开启后设置跨午夜时段和亮度，再关闭 | 关闭隐藏关联项，开启可调起止时间和亮度，检查生效边界 | 返回设备设置原行 |
 | [settings.brightness](http://127.0.0.1:4820/?review=map&feature=settings.brightness) 屏幕亮度 | 设备设置 → 屏幕亮度 | 调整亮度，核对侧旋钮与灯光控制 | 上下光源统一调节，每格 5%，底座 RGB 独立 | 按下或返回保留，回到原行 |
-| [settings.slideshow](http://127.0.0.1:4820/?review=map&feature=settings.slideshow) 照片播放 | 设备设置 → 照片播放 | 设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对 | 两处共用同一组照片偏好，不切换当前主页 | 返回照片播放，再返回设备设置 |
-| [settings.wifi](http://127.0.0.1:4820/?review=map&feature=settings.wifi) Wi-Fi | 设备设置 → Wi-Fi | 查看状态与地址，选择搜索 Wi-Fi | 未连接设备时地址为空，搜索提示连接设备 | 返回 Wi-Fi，再退到设置原行 |
-| [settings.date](http://127.0.0.1:4820/?review=map&feature=settings.date) 时间与日期 | 设备设置 → 时间与日期 | 切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间 | 仅手动时显示编辑入口，核对本地与 UTC 偏移跨日 | 返回取消时区，按下应用，再恢复自动 |
+| [settings.slideshow](http://127.0.0.1:4820/?review=map&feature=settings.slideshow) 幻灯片设置 | 设备设置 → 幻灯片设置 | 设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对 | 两处共用同一组照片偏好，不切换当前主页 | 返回幻灯片设置，再返回设备设置 |
+| [settings.wifi](http://127.0.0.1:4820/?review=map&feature=settings.wifi) Wi-Fi | 设备设置 → Wi-Fi | 查看状态与地址，选择搜索 Wi-Fi | 核对调试区 App 已配网与搜索列表两种场景 | 返回 Wi-Fi，再退到设置原行 |
+| [settings.date](http://127.0.0.1:4820/?review=map&feature=settings.date) 日期格式 | 设备设置 → 日期格式 | 切换 24 小时制，选择日期格式 | 仅两项，提供 9 种格式。上级行与选中项显示相同格式 | 返回取消，按下应用 |
 | [tool.lang](http://127.0.0.1:4820/?review=map&feature=tool.lang) 双语言与重访 | 语言 → 模拟器 / 显示屏 | 首访检查双简中。设界面英文，在设备设置切设备语言，先取消再确认并刷新 | 两套选择分开保存，列表同序。取消保留原语言 | 语言面板可独立切回 |
-| [settings.wind](http://127.0.0.1:4820/?review=map&feature=settings.wind) 风速单位 | 偏好 → 风速单位 | 选择 m/s、km/h、mph 或 kt，按下确认 | 当前值有勾选标记，返回不提交预选 | 回到风速单位 |
-| [settings.tempUnit](http://127.0.0.1:4820/?review=map&feature=settings.tempUnit) 温度 | 偏好 → 温度 | 选择摄氏度或华氏度 | 确认保存单位，不改变屏幕色彩 | 回到温度 |
-| [settings.pc](http://127.0.0.1:4820/?review=map&feature=settings.pc) PC端表盘创作&MCP | 偏好 → PC端表盘创作&MCP | 查看连接条件 | 服务未接入时显示状态，不展示无效连接链接 | 返回偏好原行 |
-| [settings.grid](http://127.0.0.1:4820/?review=map&feature=settings.grid) 像素网格 | 偏好 → 像素网格 | 按下切换后查看 16×16、32×32 及普通照片 | 只为两种方形像素图叠加网格，不影响菜单与普通图片 | 留在开关行，返回主菜单 |
+| [settings.wind](http://127.0.0.1:4820/?review=map&feature=settings.wind) 风速单位 | 偏好 → 风速单位 | 在弹窗内选择 m/s、km/h、mph 或 kt，按下确认 | 当前值有勾选标记，返回不提交预选 | 回到风速单位 |
+| [settings.tempUnit](http://127.0.0.1:4820/?review=map&feature=settings.tempUnit) 温度 | 偏好 → 温度 | 在弹窗内选择摄氏度或华氏度 | 确认保存单位，不改变屏幕色彩 | 回到温度 |
+| [settings.pc](http://127.0.0.1:4820/?review=map&feature=settings.pc) PC端表盘创作&MCP | 偏好 → PC端表盘创作&MCP | 核对创作工具与 MCP 两个二维码 | 扫码链接与官方项目一致，显示联系信息 | 返回偏好原行 |
+| [settings.grid](http://127.0.0.1:4820/?review=map&feature=settings.grid) 像素网格 | 偏好 → 像素网格 | 默认开启。按下切换后查看 16×16、32×32 及普通照片 | 只为两种方形像素图叠加网格，不影响菜单与普通图片 | 留在开关行，返回主菜单 |
 | [settings.about](http://127.0.0.1:4820/?review=map&feature=settings.about) 关于 | 设备设置 → 系统管理 → 关于 | 检查可用空间和单个版本号，按下切换自动更新 | 500 MB 减去导入文件字节数，最低 0 MB。版本 500011。开关保存更新偏好 | 返回关于原行 |
 | [settings.code](http://127.0.0.1:4820/?review=map&feature=settings.code) 设备绑定码 | 系统管理 → 设备绑定码 | 查看设备连接状态 | 无设备时提示先连接设备，不生成数字或二维码 | 回到设备绑定码 |
 | [settings.reset](http://127.0.0.1:4820/?review=map&feature=settings.reset) 重置设置和网络 | 系统管理 → 重置设置和网络 | 先返回，再进入确认，核对首次使用 | 默认取消。确认恢复设备偏好，保留内容，重新选择语言 | 取消回原行，确认进入首启 |
