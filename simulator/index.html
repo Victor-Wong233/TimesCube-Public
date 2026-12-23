@@ -221,6 +221,13 @@
             </section>
           </div>
           <div id="debugPanel" hidden>
+            <h2>Wi-Fi</h2>
+            <div id="wifiScenarios">
+              <label><span>模拟 App 已配网</span><input id="appNetwork" type="checkbox" /></label>
+              <label><span>附近 Wi-Fi 网络</span><select id="nearbyCount" data-wifi-scenario>
+                <option value="4">4</option><option value="0">0</option><option value="36">36</option>
+              </select></label>
+            </div>
             <h2><i data-icon="Activity"></i>设备状态</h2>
             <div id="telemetry">
               <div><span>当前页面</span><output id="currentPage" data-localized></output></div>

@@ -1,3 +1,4 @@
+import { provision } from './setup/flow.js'
 import '@fontsource-variable/inter'
 import './style.css'
 import './menu/font.css'
@@ -541,6 +542,9 @@ function sync() {
   schedule()
   studio?.reflect(s)
   dock?.reflect(s)
+  $('appNetwork').checked = Boolean(s.networkName)
+  $('nearbyCount').value = String(s.scanCount)
+  $('nearbyCount').disabled = s.setup?.step === 'scanning'
   if (sundialPreview || menuPreview || setupPreview || session) return
   persist()
 }
@@ -646,6 +650,13 @@ $('interval').onchange = (e) => {
 $('stamp').onchange = (e) => {
   s.stamp = e.target.checked
   sync()
+}
+$('appNetwork').onchange = (e) => {
+  provision(s, e.target.checked ? 'Divoom' : '')
+  sync()
+}
+$('nearbyCount').onchange = (e) => {
+  s.scanCount = Number(e.target.value)
 }
 $('light').onchange = () => send('side')
 $('screenBrightness').oninput = (e) => {
@@ -1014,12 +1025,17 @@ for (const family of ['OPPO Sans 4.0', 'TimesVibe Chick Digits']) {
     () => console.warn('Font unavailable', family),
   )
 }
+const reducedGlobe = matchMedia('(prefers-reduced-motion: reduce)')
+setInterval(() => {
+  if (document.hidden || !s.on || !s.screenAwake || reducedGlobe.matches) return
+  if (s.page === 'language' || (s.page === 'setup' && s.setup.step === 'language')) drawLCD()
+}, 50)
 setInterval(() => {
   if (document.hidden || !s.on) return
   const before = s.downloads
   const quick = s.quick
   if (tick(s)) {
-    if (quick || before !== s.downloads) sync()
+    if (quick || before !== s.downloads || s.page === 'setup') sync()
     else drawLCD()
   }
 }, 80)
@@ -1029,7 +1045,7 @@ setInterval(() => {
     s.until = Date.now() + 3500
     drawLCD()
   }
-  if (!document.hidden && s.on && (s.page === 'dateTime' || (s.page === 'group' && s.cursor === 0))) drawLCD()
+  if (!document.hidden && s.on && s.page === 'group' && s.cursor === 0) drawLCD()
   if (!document.hidden && s.on && s.page === 'show' && (s.mode === 'faces' || (space() ? s.clock : s.stamp)))
     paintNow(false)
 }, 1000)

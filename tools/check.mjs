@@ -57,7 +57,11 @@ for (const [i, file] of files.entries()) {
   assert.ok(!/(?:[a-z]:[\\/]+(?:users|documents and settings)[\\/]+|\/(?:Users|home)\/[^/\s]+\/|\\\\(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.)/i.test(value), '本机路径或共享地址 ' + file)
   assert.ok(!/(?:-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|github_pat_[A-Za-z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|https?:\/\/[^\s\/:@]+:[^\s\/@]+@)/.test(value), '疑似凭据 ' + file)
   if (!data.includes(0) && value.includes('@')) {
-    for (const [email] of value.matchAll(/[\w.+-]{1,64}@[\w.-]+\.[a-z]{2,}\b/gi)) {
+    // Only the licensed PC guide contact field may contain the product support address.
+    const checked = file === 'simulator/menu/pc-words.json'
+      ? value.replace(/"contactEmail": "developer@divoom\.com"/g, '')
+      : value
+    for (const [email] of checked.matchAll(/[\w.+-]{1,64}@[\w.-]+\.[a-z]{2,}\b/gi)) {
       assert.ok(/(?:\.invalid|@example\.(?:org|com|net)|@users\.noreply\.github\.com)$/i.test(email), '检查公开邮箱 ' + file)
     }
   }

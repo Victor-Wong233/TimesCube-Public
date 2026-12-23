@@ -138,14 +138,14 @@
         "name": "搜索 Wi-Fi",
         "entry": "选择语言 → Wi-Fi",
         "action": "按下搜索 Wi-Fi，再返回并选择跳过",
-        "expect": "未连接设备时给出提示，不列出虚构网络，不索取密码",
+        "expect": "核对搜索列表和信号，离线时可以跳过",
         "exit": "退至 Wi-Fi，跳过进主页"
       },
       "en": {
         "name": "Find Wi-Fi",
         "entry": "Language → Wi-Fi",
         "action": "Select search, go back, then skip",
-        "expect": "No device connected. No invented networks or password prompts",
+        "expect": "Check network list and signal. Offline setup can be skipped",
         "exit": "Return to Wi-Fi, skip to home"
       }
     },
@@ -230,23 +230,23 @@
       }
     },
     {
-      "id": "face.market",
+      "id": "face.tabs",
       "scope": "device",
-      "start": "market",
+      "start": "library",
       "view": "screen",
       "zh-Hans": {
-        "name": "表盘市场",
-        "entry": "我的表盘 → 表盘市场",
-        "action": "打开市场，查看服务状态，按下或返回",
-        "expect": "服务未连接，保留已安装的表盘和收藏",
-        "exit": "回到我的表盘的市场入口"
+        "name": "表盘分类",
+        "entry": "我的表盘 → 顶部分类",
+        "action": "从左至右点按最近使用、收藏、全部，再用主旋钮检查空收藏",
+        "expect": "顶部三等分，焦点与实际列表一致",
+        "exit": "取消分类回到原列表"
       },
       "en": {
-        "name": "Face store",
-        "entry": "My faces → Store",
-        "action": "Open store, check service status and press or go back",
-        "expect": "Service disconnected. Installed faces and favourites retained",
-        "exit": "Back to store entry"
+        "name": "Face filters",
+        "entry": "My faces → tabs",
+        "action": "Tap Recent, Favourites and All, then try the dial with no favourites",
+        "expect": "Three equal tabs match the list",
+        "exit": "Cancel to return to list"
       }
     },
     {
@@ -695,14 +695,14 @@
       "start": "slideshow",
       "view": "screen",
       "zh-Hans": {
-        "name": "照片播放",
-        "entry": "设备设置 → 照片播放",
+        "name": "幻灯片设置",
+        "entry": "设备设置 → 幻灯片设置",
         "action": "设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对",
         "expect": "两处共用同一组照片偏好，不切换当前主页",
-        "exit": "返回照片播放，再返回设备设置"
+        "exit": "返回幻灯片设置，再返回设备设置"
       },
       "en": {
-        "name": "Photo playback",
+        "name": "Slideshow settings",
         "entry": "Settings → Photos",
         "action": "Set fit, interval and overlay. Verify in Albums",
         "expect": "Shared photo settings, unchanged home",
@@ -718,14 +718,14 @@
         "name": "Wi-Fi",
         "entry": "设备设置 → Wi-Fi",
         "action": "查看状态与地址，选择搜索 Wi-Fi",
-        "expect": "未连接设备时地址为空，搜索提示连接设备",
+        "expect": "核对调试区 App 已配网与搜索列表两种场景",
         "exit": "返回 Wi-Fi，再退到设置原行"
       },
       "en": {
         "name": "Wi-Fi",
         "entry": "Settings → Wi-Fi",
         "action": "Inspect network, addresses and search",
-        "expect": "Disconnected device shows no addresses. Search explains the connection requirement",
+        "expect": "Check provisioned and network search scenarios",
         "exit": "Back to Wi-Fi, then Settings"
       }
     },
@@ -735,18 +735,18 @@
       "start": "dateTime",
       "view": "screen",
       "zh-Hans": {
-        "name": "时间与日期",
-        "entry": "设备设置 → 时间与日期",
-        "action": "切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间",
-        "expect": "仅手动时显示编辑入口，核对本地与 UTC 偏移跨日",
-        "exit": "返回取消时区，按下应用，再恢复自动"
+        "name": "日期格式",
+        "entry": "设备设置 → 日期格式",
+        "action": "切换 24 小时制，选择日期格式",
+        "expect": "仅两项，提供 9 种格式。上级行与选中项显示相同格式",
+        "exit": "返回取消，按下应用"
       },
       "en": {
-        "name": "Date and time",
-        "entry": "Settings → Date and time",
-        "action": "Toggle 24-hour time and date order. Try a UTC offset and manual time",
-        "expect": "Editors only in manual mode. Check dates across time zones",
-        "exit": "Back cancels time zone. Press to apply. Restore automatic time"
+        "name": "Date format",
+        "entry": "Settings → Date format",
+        "action": "Toggle 24-hour time and select a date format",
+        "expect": "Two rows only. Summary matches the selected format",
+        "exit": "Back cancels, press to apply"
       }
     },
     {
@@ -777,7 +777,7 @@
       "zh-Hans": {
         "name": "风速单位",
         "entry": "偏好 → 风速单位",
-        "action": "选择 m/s、km/h、mph 或 kt，按下确认",
+        "action": "在弹窗内选择 m/s、km/h、mph 或 kt，按下确认",
         "expect": "当前值有勾选标记，返回不提交预选",
         "exit": "回到风速单位"
       },
@@ -797,7 +797,7 @@
       "zh-Hans": {
         "name": "温度",
         "entry": "偏好 → 温度",
-        "action": "选择摄氏度或华氏度",
+        "action": "在弹窗内选择摄氏度或华氏度",
         "expect": "确认保存单位，不改变屏幕色彩",
         "exit": "回到温度"
       },
@@ -817,15 +817,15 @@
       "zh-Hans": {
         "name": "PC端表盘创作&MCP",
         "entry": "偏好 → PC端表盘创作&MCP",
-        "action": "查看连接条件",
-        "expect": "服务未接入时显示状态，不展示无效连接链接",
+        "action": "核对创作工具与 MCP 两个二维码",
+        "expect": "扫码链接与官方项目一致，显示联系信息",
         "exit": "返回偏好原行"
       },
       "en": {
         "name": "PC studio & MCP",
         "entry": "Preferences → PC studio",
-        "action": "Review connection requirements",
-        "expect": "Show service state without invalid links",
+        "action": "Inspect both QR codes",
+        "expect": "Check tool and MCP links and contact details",
         "exit": "Back to preference row"
       }
     },
@@ -837,14 +837,14 @@
       "zh-Hans": {
         "name": "像素网格",
         "entry": "偏好 → 像素网格",
-        "action": "按下切换后查看 16×16、32×32 及普通照片",
+        "action": "默认开启。按下切换后查看 16×16、32×32 及普通照片",
         "expect": "只为两种方形像素图叠加网格，不影响菜单与普通图片",
         "exit": "留在开关行，返回主菜单"
       },
       "en": {
         "name": "Pixel grid",
         "entry": "Preferences → Grid",
-        "action": "Toggle and view 16×16, 32×32 and standard photos",
+        "action": "On by default. Toggle and view 16×16, 32×32 and standard photos",
         "expect": "Only square 16 and 32 pixel images use the grid",
         "exit": "Stay on switch, Back to menu"
       }

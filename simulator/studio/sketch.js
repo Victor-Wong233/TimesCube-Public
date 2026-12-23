@@ -54,6 +54,11 @@ export function createSketch(root, t, state, record, getScene) {
   const update = () => {
     if (!root.open) return clearInterval(timer)
     const s = state(), now = Date.now()
+    if ((s.page === 'language' || (s.page === 'setup' && s.setup.step === 'language')) &&
+        s.on && s.screenAwake && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      render()
+      return
+    }
     if (!s.on) return
     if (toolAlert(s, now)) {
       s.feedback = '倒计时结束'
@@ -77,7 +82,7 @@ export function createSketch(root, t, state, record, getScene) {
     },
     watch(active) {
       clearInterval(timer)
-      if (active) timer = setInterval(update, 100)
+      if (active) timer = setInterval(update, 50)
     },
   }
 }

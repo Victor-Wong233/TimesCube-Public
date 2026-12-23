@@ -28,8 +28,8 @@ const rows = [
   [
     'setup.wifi',
     'setup',
-    '搜索 Wi-Fi|选择语言 → Wi-Fi|按下搜索 Wi-Fi，再返回并选择跳过|未连接设备时给出提示，不列出虚构网络，不索取密码|退至 Wi-Fi，跳过进主页',
-    'Find Wi-Fi|Language → Wi-Fi|Select search, go back, then skip|No device connected. No invented networks or password prompts|Return to Wi-Fi, skip to home',
+    '搜索 Wi-Fi|选择语言 → Wi-Fi|按下搜索 Wi-Fi，再返回并选择跳过|核对搜索列表和信号，离线时可以跳过|退至 Wi-Fi，跳过进主页',
+    'Find Wi-Fi|Language → Wi-Fi|Select search, go back, then skip|Check network list and signal. Offline setup can be skipped|Return to Wi-Fi, skip to home',
   ],
   [
     'face.browse',
@@ -56,10 +56,10 @@ const rows = [
     'Preview and save|My faces|Turn to preview, favourite, filter, apply. Remove the last favourite|Show saved state, recents and empty results. Preview does not apply|Apply to home or Back to discard',
   ],
   [
-    'face.market',
-    'market',
-    '表盘市场|我的表盘 → 表盘市场|打开市场，查看服务状态，按下或返回|服务未连接，保留已安装的表盘和收藏|回到我的表盘的市场入口',
-    'Face store|My faces → Store|Open store, check service status and press or go back|Service disconnected. Installed faces and favourites retained|Back to store entry',
+    'face.tabs',
+    'library',
+    '表盘分类|我的表盘 → 顶部分类|从左至右点按最近使用、收藏、全部，再用主旋钮检查空收藏|顶部三等分，焦点与实际列表一致|取消分类回到原列表',
+    'Face filters|My faces → tabs|Tap Recent, Favourites and All, then try the dial with no favourites|Three equal tabs match the list|Cancel to return to list',
   ],
   [
     'face.offline',
@@ -196,20 +196,20 @@ const rows = [
   [
     'settings.slideshow',
     'slideshow',
-    '照片播放|设备设置 → 照片播放|设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对|两处共用同一组照片偏好，不切换当前主页|返回照片播放，再返回设备设置',
-    'Photo playback|Settings → Photos|Set fit, interval and overlay. Verify in Albums|Shared photo settings, unchanged home|Back to playback then settings',
+    '幻灯片设置|设备设置 → 幻灯片设置|设置显示方式、轮播间隔和叠加时钟，再从相簿管理核对|两处共用同一组照片偏好，不切换当前主页|返回幻灯片设置，再返回设备设置',
+    'Slideshow settings|Settings → Photos|Set fit, interval and overlay. Verify in Albums|Shared photo settings, unchanged home|Back to playback then settings',
   ],
   [
     'settings.wifi',
     'wifi',
-    'Wi-Fi|设备设置 → Wi-Fi|查看状态与地址，选择搜索 Wi-Fi|未连接设备时地址为空，搜索提示连接设备|返回 Wi-Fi，再退到设置原行',
-    'Wi-Fi|Settings → Wi-Fi|Inspect network, addresses and search|Disconnected device shows no addresses. Search explains the connection requirement|Back to Wi-Fi, then Settings',
+    'Wi-Fi|设备设置 → Wi-Fi|查看状态与地址，选择搜索 Wi-Fi|核对调试区 App 已配网与搜索列表两种场景|返回 Wi-Fi，再退到设置原行',
+    'Wi-Fi|Settings → Wi-Fi|Inspect network, addresses and search|Check provisioned and network search scenarios|Back to Wi-Fi, then Settings',
   ],
   [
     'settings.date',
     'dateTime',
-    '时间与日期|设备设置 → 时间与日期|切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间|仅手动时显示编辑入口，核对本地与 UTC 偏移跨日|返回取消时区，按下应用，再恢复自动',
-    'Date and time|Settings → Date and time|Toggle 24-hour time and date order. Try a UTC offset and manual time|Editors only in manual mode. Check dates across time zones|Back cancels time zone. Press to apply. Restore automatic time',
+    '日期格式|设备设置 → 日期格式|切换 24 小时制，选择日期格式|仅两项，提供 9 种格式。上级行与选中项显示相同格式|返回取消，按下应用',
+    'Date format|Settings → Date format|Toggle 24-hour time and select a date format|Two rows only. Summary matches the selected format|Back cancels, press to apply',
   ],
   [
     'tool.lang',
@@ -220,26 +220,26 @@ const rows = [
   [
     'settings.wind',
     'windUnit',
-    '风速单位|偏好 → 风速单位|选择 m/s、km/h、mph 或 kt，按下确认|当前值有勾选标记，返回不提交预选|回到风速单位',
+    '风速单位|偏好 → 风速单位|在弹窗内选择 m/s、km/h、mph 或 kt，按下确认|当前值有勾选标记，返回不提交预选|回到风速单位',
     'Wind unit|Preferences → Wind unit|Choose m/s, km/h, mph or kt|Check saved choice. Back discards pending choice|Back to wind unit',
   ],
   [
     'settings.tempUnit',
     'tempUnit',
-    '温度|偏好 → 温度|选择摄氏度或华氏度|确认保存单位，不改变屏幕色彩|回到温度',
+    '温度|偏好 → 温度|在弹窗内选择摄氏度或华氏度|确认保存单位，不改变屏幕色彩|回到温度',
     'Temperature|Preferences → Temperature|Choose Celsius or Fahrenheit|Save unit without changing display colour|Back to temperature',
   ],
   [
     'settings.pc',
     'pcStudio',
-    'PC端表盘创作&MCP|偏好 → PC端表盘创作&MCP|查看连接条件|服务未接入时显示状态，不展示无效连接链接|返回偏好原行',
-    'PC studio & MCP|Preferences → PC studio|Review connection requirements|Show service state without invalid links|Back to preference row',
+    'PC端表盘创作&MCP|偏好 → PC端表盘创作&MCP|核对创作工具与 MCP 两个二维码|扫码链接与官方项目一致，显示联系信息|返回偏好原行',
+    'PC studio & MCP|Preferences → PC studio|Inspect both QR codes|Check tool and MCP links and contact details|Back to preference row',
   ],
   [
     'settings.grid',
     'pixelGrid',
-    '像素网格|偏好 → 像素网格|按下切换后查看 16×16、32×32 及普通照片|只为两种方形像素图叠加网格，不影响菜单与普通图片|留在开关行，返回主菜单',
-    'Pixel grid|Preferences → Grid|Toggle and view 16×16, 32×32 and standard photos|Only square 16 and 32 pixel images use the grid|Stay on switch, Back to menu',
+    '像素网格|偏好 → 像素网格|默认开启。按下切换后查看 16×16、32×32 及普通照片|只为两种方形像素图叠加网格，不影响菜单与普通图片|留在开关行，返回主菜单',
+    'Pixel grid|Preferences → Grid|On by default. Toggle and view 16×16, 32×32 and standard photos|Only square 16 and 32 pixel images use the grid|Stay on switch, Back to menu',
   ],
   [
     'settings.about',

@@ -29,8 +29,8 @@ const paths = [
     ['整机休眠', '仅唤醒，保留原内容', 'Asleep', 'Wake without opening menu'],
   ],
   [
-    ['首次使用', '连接提示退至 Wi-Fi，Wi-Fi 退至语言，首屏不跳过', 'Setup', 'Close notice. Back to Wi-Fi and language. Cannot bypass first page'],
-    ['表盘市场', '退出连接提示，回到原行', 'Store', 'Close connection message and return to the same row'],
+    ['首次使用', '网络列表退至 Wi-Fi，Wi-Fi 退至语言，首屏不跳过', 'Setup', 'Back from list to Wi-Fi and language. Cannot bypass first page'],
+    ['单位和日期格式', '退出弹窗，保留原值', 'Units and date format', 'Dismiss without applying changes'],
     ['实用工具', '退编辑或详情。番茄钟离页结束，秒表和倒计时继续运行', 'Tools', 'Leave details. Pomodoro stops, stopwatch and countdown continue'],
     ['灯光控制', '保留亮度，取消未确认的选色、类型和效果，回到原行', 'Lighting', 'Keep brightness. Cancel pending colours, types or effects and restore focus'],
     ['设置页', '取消未确认的单位或系统操作，返回原行', 'Settings', 'Discard pending units or system actions and return to the same row'],

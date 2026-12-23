@@ -1,3 +1,4 @@
+import { scanTick } from './setup/flow.js'
 import { quickPosition } from './menu/quick-paint.js'
 import { libraryPage, libraryTap, confirmationHit } from './menu/library.js'
 import { languageHit } from './setup/language.js'
@@ -11,12 +12,12 @@ import {
   languageCodes,
   wrap as cycle,
   entries,
-  zoneOffset,
-  zoneLabels,
   installed,
   faceList,
   faceNames,
   confirmations,
+  optionPages,
+  DATE_FORMAT_ORDER,
   units,
   albumCount,
   effectNames,
@@ -52,20 +53,18 @@ export function dialMotion(start, dx, dy) {
   return delta || 0
 }
 export const defaults = {
+  networkName: '',
   mode: 'faces',
   welcomed: false,
   windUnit: 0,
   tempUnit: 0,
-  pixelGrid: false,
+  pixelGrid: true,
   autoUpdate: true,
   nightOn: false,
   nightStart: 22,
   nightEnd: 7,
   nightLevel: 30,
-  autoTime: true,
-  timeZone: 0,
   hour24: true,
-  timeOffset: 0,
   dateFormat: 0,
   downloads: 0,
   favorites: 0,
@@ -100,6 +99,7 @@ export function createState(saved = {}) {
     ...defaults,
     page: 'show',
     filter: 0,
+    scanCount: 4,
     importBytes: 0,
     importCount: 0,
     photoFocus: 0,
@@ -141,13 +141,10 @@ export function createState(saved = {}) {
   for (const [key, options] of Object.entries(units))
     if (!Number.isInteger(state[key]) || !options[state[key]]) state[key] = 0
   for (const k of ['dateFormat', 'nightStart', 'nightEnd', 'nightLevel']) {
-    const max = k === 'nightLevel' ? 100 : k.startsWith('night') ? 23 : 2
+    const max = k === 'nightLevel' ? 100 : k.startsWith('night') ? 23 : DATE_FORMAT_ORDER.length - 1
     if (!Number.isInteger(state[k]) || state[k] < (k === 'nightLevel' ? 5 : 0) || state[k] > max)
       state[k] = defaults[k]
   }
-  if (!Number.isInteger(state.timeZone) || !zoneLabels[state.timeZone]) state.timeZone = 0
-  if (state.autoTime || !Number.isFinite(state.timeOffset) || Math.abs(state.timeOffset) > 3.2e12)
-    state.timeOffset = zoneOffset(state.timeZone)
   if (!Number.isInteger(state.color) || !presets[state.color]) state.color = 0
   for (const key of rgbZones) {
     if (!/^#[0-9a-f]{6}$/i.test(state[key])) state[key] = defaults[key]
@@ -278,14 +275,11 @@ function parent(s) {
     case 'grid':
       group(s, +(s.album === 'imported'))
       break
-    case 'market':
-      group(s, faceList(s).length)
-      break
     case 'faceFilter':
-      group(s, Math.min(s.beforeFilter, faceList(s).length + 1))
+      group(s, Math.min(s.beforeFilter, faceList(s).length))
       break
     case 'faceActions':
-      group(s, faceList(s).length ? Math.max(0, faceList(s).indexOf(s.pendingFace)) : 1)
+      group(s, Math.max(0, faceList(s).indexOf(s.pendingFace)))
       break
     case 'confirmFace':
       setPage(s, 'faceActions', 2)
@@ -295,7 +289,7 @@ function parent(s) {
       const to =
         route.startsWith('night') && route !== 'night'
           ? 'night'
-          : ['time', 'date', 'dateFormat', 'timeZone'].includes(route)
+          : route === 'dateFormat'
             ? 'dateTime'
             : s.cursor === 4 && ['crop', 'interval'].includes(route)
               ? 'slideshow'
@@ -314,7 +308,7 @@ function feedback(s, label) {
 }
 export function tick(s, now = Date.now()) {
   if (!s.on) return false
-  if (settleHome(s, now)) return true
+  if (scanTick(s, now) || settleHome(s, now)) return true
   if (s.feedback && now >= s.until) {
     s.feedback = ''
     return true
@@ -343,15 +337,9 @@ function openEntry(s) {
     setPage(s, 'grid')
     return
   }
-  if (['stamp', 'autoTime', 'hour24', 'nightOn', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route)) {
+  if (['stamp', 'hour24', 'nightOn', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route)) {
     s[route] = !s[route]
-    if (route === 'autoTime' && s.autoTime) s.timeOffset = zoneOffset(s.timeZone)
     return
-  }
-  if (route === 'date' || route === 'time') {
-    const d = clockDate(s)
-    s.fields =
-      route === 'date' ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : [d.getHours(), d.getMinutes()]
   }
   if (route === 'faceFilter') s.beforeFilter = s.choice
   setPage(
@@ -361,29 +349,21 @@ function openEntry(s) {
       screenColor: s.color,
       baseMode: s.baseMode,
       baseEffect: effectIndex(s),
-      timeZone: s.timeZone,
       faceFilter: s.filter,
       windUnit: s.windUnit,
       tempUnit: s.tempUnit,
-      dateFormat: s.dateFormat,
+      dateFormat: DATE_FORMAT_ORDER.indexOf(s.dateFormat),
       language: languageCodes.indexOf(s.deviceLanguage),
       crop: +(s.crop === 'contain'),
       interval: intervals.indexOf(s.interval),
     }[route] ?? 0,
   )
 }
-function editField(s, delta) {
-  const i = s.choice,
-    f = s.fields
-  if (s.page === 'time') f[i] = cycle(f[i] + delta, i === 0 ? 24 : 60)
-  else {
-    if (i === 0) f[0] = clamp(f[0] + delta, 2000, 2099)
-    if (i === 1) f[1] = 1 + cycle(f[1] - 1 + delta, 12)
-    const days = new Date(f[0], f[1], 0).getDate()
-    f[2] = i === 2 ? 1 + cycle(f[2] - 1 + delta, days) : Math.min(f[2], days)
-  }
-}
 function turn(s, delta, length) {
+  if (s.page === 'pcStudio') {
+    s.choice = clamp(s.choice + delta, 0, s.pcMax || 0)
+    return
+  }
   const page = s.page
   if (page === 'menu') s.cursor = cycle(s.cursor + delta, menu.length)
   else if (page === 'language') s.choice = clamp(s.choice + delta, 0, languageCodes.length - 1)
@@ -391,8 +371,7 @@ function turn(s, delta, length) {
   else if (adjusters.includes(page)) {
     const key = page
     s[key] = clamp(s[key] + rotary.lightStep * delta, key === 'nightLevel' ? 5 : 0, 100)
-  } else if (page === 'time' || page === 'date') editField(s, delta)
-  else if (page === 'grid' || page === 'photoPreview')
+  } else if (page === 'grid' || page === 'photoPreview')
     s.photoFocus = cycle(s.photoFocus + delta, albumCount(s) || 1)
   else if (choices(s).length) {
     const count = choices(s).length
@@ -449,7 +428,7 @@ function confirm(s) {
       break
     case 'faceFilter':
       s.filter = s.choice
-      group(s, faceList(s).length ? 0 : 1)
+      group(s, 0)
       break
     case 'faceActions': {
       const id = s.pendingFace
@@ -473,7 +452,7 @@ function confirm(s) {
         .filter((i) => +i !== s.pendingFace)
         .join(',')
       if (s.face === s.pendingFace) s.face = 0
-      group(s, faceList(s).length ? 0 : 1)
+      group(s, 0)
       feedback(s, '移除')
       break
     case 'grid':
@@ -520,22 +499,6 @@ function confirm(s) {
       s[s.baseMode ? 'dynamicIndex' : 'staticIndex'] = s.choice
       parent(s)
       break
-    case 'date':
-    case 'time': {
-      if (++s.choice < s.fields.length) break
-      const d = clockDate(s)
-      if (s.page === 'date') d.setFullYear(s.fields[0], s.fields[1] - 1, s.fields[2])
-      else d.setHours(...s.fields, 0, 0)
-      s.timeOffset = d.getTime() - Date.now()
-      parent(s)
-      feedback(s, '完成')
-      break
-    }
-    case 'timeZone':
-      s.timeOffset += zoneOffset(s.choice) - zoneOffset(s.timeZone)
-      s.timeZone = s.choice
-      parent(s)
-      break
     case 'language':
       s.deviceLanguage = languageCodes[s.choice]
       parent(s)
@@ -543,7 +506,8 @@ function confirm(s) {
     default:
       if (s.page === 'crop') s.crop = ['cover', 'contain'][s.choice]
       if (s.page === 'interval') s.interval = intervals[s.choice]
-      if (s.page === 'dateFormat' || Object.hasOwn(units, s.page)) s[s.page] = s.choice
+      if (s.page === 'dateFormat') s.dateFormat = DATE_FORMAT_ORDER[s.choice]
+      if (Object.hasOwn(units, s.page)) s[s.page] = s.choice
       parent(s)
   }
 }
@@ -601,8 +565,9 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
   if (!s.on) return input(s, 'enter')
   if (!s.screenAwake) return
   if (s.page === 'setup') return setupTap(s, x, y)
-  if (Object.hasOwn(confirmations, s.page)) {
+  if (Object.hasOwn(confirmations, s.page) || optionPages.includes(s.page)) {
     const i = confirmationHit(s, x, y)
+    if (i === -2) return input(s, 'back')
     if (i < 0) return
     s.choice = i
     return input(s, 'enter')
@@ -621,7 +586,6 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
   }
   const candidate = targetAt(s, x, y, cursor)
   if (candidate === 'press') {
-    if (s.page === 'date' || s.page === 'time') s.choice = s.fields.length - 1
     return input(s, 'enter')
   }
   if (candidate === 'brightness') {
@@ -634,10 +598,6 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
     return
   }
   if (candidate < 0) return
-  if (s.page === 'time' || s.page === 'date') {
-    s.choice = candidate
-    return
-  }
   if (s.page === 'menu') s.cursor = candidate
   if (choices(s).length) s.choice = candidate
   return input(s, 'enter')
@@ -658,7 +618,7 @@ export const shortcuts = {
 }
 export function verticalList(s) {
   return (
-    ['menu', 'setup', 'tool', 'grid', 'time', 'date'].includes(s.page) ||
+    ['menu', 'setup', 'tool', 'grid', 'pcStudio'].includes(s.page) ||
     choices(s).length > 0
   )
 }

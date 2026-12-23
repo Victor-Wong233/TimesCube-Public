@@ -4,6 +4,8 @@
 import { lcd, lcdLanguage } from '../locale/catalog.js'
 import {
   confirmations,
+  optionPages,
+  selectedOption,
   faceList,
   faceNames,
   profiles,
@@ -19,7 +21,8 @@ const sx = 600 / 800,
   sy = 1024 / 1280
 const root = '/timesvibe/global-glass/visible/'
 const icon = '/timesvibe/operation-icons/action/'
-const tabs = [1, 2, 0, -1] // recent, favourites, all, store
+const tabs = [1, 2, 0] // recent, favourites, all
+const tabWidth = 704 / tabs.length
 const dialog = (s) => ['confirmFace', 'photoActions', 'confirmRemove'].includes(s.page)
 const cn = () => lcdLanguage() === 'zh-Hans'
 const hint = (c, str, y = 1224) => label(c, str, 300, sy * y, 528, 15, '#242424', 400, 'center')
@@ -92,22 +95,15 @@ function preview(c, x, y, w, h, r, draw) {
 function category(c, s) {
   const n = faceList(s).length
   const selected = s.filter
-  const focused =
-    s.page === 'faceFilter'
-      ? s.choice
-      : s.page === 'group' && s.choice === n
-        ? -1
-        : s.page === 'group' && s.choice > n
-          ? s.filter
-          : null
+  const focused = s.page === 'faceFilter' ? s.choice : s.page === 'group' && s.choice === n ? s.filter : null
   material(c, 'manager-section-navigation-track', 40, 40, 720, 80, 24, 40)
   tabs.forEach((id, i) => {
-    const x = 48 + 176 * i
+    const x = 48 + tabWidth * i
     const active = id === focused
     if (active || id === selected)
-      material(c, 'manager-section-navigation-' + (active ? 'focus' : 'outline'), x, 48, 176, 64)
-    const name = id < 0 ? lcd('表盘市场') : id === 1 && cn() ? '最近使用' : lcd(filters[id])
-    type(c, name, x + 88, 80, 154, 20, active ? 'white' : '#000', 500, 'center')
+      material(c, 'manager-section-navigation-' + (active ? 'focus' : 'outline'), x, 48, tabWidth, 64)
+    const name = id === 1 && cn() ? '最近使用' : lcd(filters[id])
+    type(c, name, x + tabWidth / 2, 80, tabWidth - 20, 20, active ? 'white' : '#000', 500, 'center')
   })
 }
 
@@ -263,7 +259,7 @@ function grid(c, s, art, drawPhoto) {
 // Fixed 64-pixel corners from the shared protected dialog panel.
 function popup(s) {
   const options = choices(s)
-  const confirm = s.page !== 'photoActions'
+  const confirm = s.page !== 'photoActions' && !optionPages.includes(s.page)
   const height = confirm ? 320 : 48 + 80 * options.length + 8 * (options.length - 1)
   const top = 640 - height / 2
   const rows = options.map((name, i) => ({
@@ -302,6 +298,7 @@ function paintPopup(c, s, art) {
   }
   for (const { x, y, w, h, i, name } of rows) {
     const selected = s.choice === i
+    const option = optionPages.includes(s.page)
     const cap = asset(
       '/timesvibe/popup-capsules/capsule-' +
         (w === 316 ? 320 : w) +
@@ -311,6 +308,10 @@ function paintPopup(c, s, art) {
     )
     if (cap) c.drawImage(cap, x - 4, y - 4, w + 8, h + 8)
     else rectangle(c, x, y, w, h, h / 2, selected ? '#000' : '#ddd')
+    if (option && selectedOption(s) === i) {
+      const check = asset(icon + '32/check-' + (selected ? 'focus' : 'primary') + '.png')
+      if (check) c.drawImage(check, x + w - 56, y + 24, 32, 32)
+    }
     type(
       c,
       name,
@@ -318,7 +319,7 @@ function paintPopup(c, s, art) {
       y + h / 2,
       w - 48,
       28,
-      selected ? 'white' : i === 1 ? '#D93025' : 'black',
+      selected ? 'white' : !option && i === 1 ? '#D93025' : 'black',
       500,
       'center',
     )
@@ -335,7 +336,8 @@ export function confirmationHit(s, x, y) {
   const {rows, top, height} = popup(s)
   const item = rows.find(r => hit(x / sx, y / sy, r))
   if (item) return item.i
-  return y / sy < top || y / sy >= top + height || x / sx < 48 || x / sx > 752 ? 0 : -1
+  const outside = y / sy < top || y / sy >= top + height || x / sx < 48 || x / sx > 752
+  return outside ? (optionPages.includes(s.page) ? -2 : 0) : -1
 }
 
 function footer(s) {
@@ -371,7 +373,7 @@ function hit(x, y, b) {
 function chooseTab(s, id, input) {
   if (s.page !== 'group') input(s, 'back')
   if (s.page !== 'group') return
-  s.choice = faceList(s).length + (id === -1 ? 0 : 1)
+  s.choice = faceList(s).length
   input(s, 'enter')
   if (s.page === 'faceFilter') {
     s.choice = id
@@ -405,7 +407,7 @@ export function libraryTap(s, px, py, input) {
     return
   }
   if (s.cursor === 0 && x >= 40 && x < 760 && y >= 34 && y < 126) {
-    const index = Math.max(0, Math.min(3, Math.floor((x - 48) / 176)))
+    const index = Math.max(0, Math.min(tabs.length - 1, Math.floor((x - 48) / tabWidth)))
     return chooseTab(s, tabs[index], input)
   }
 

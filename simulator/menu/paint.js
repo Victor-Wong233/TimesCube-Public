@@ -1,7 +1,10 @@
+import { paintPc } from './vibe-pages.js'
 import { lcd, languages } from '../locale/catalog.js'
 import {
   adjusters,
   confirmations,
+  optionPages,
+  DATE_FORMAT_PATTERNS,
   deviceVersion,
   freeSpace,
   groups,
@@ -16,9 +19,8 @@ import {
   pageTitle,
   rows,
   stack,
-  zoneLabels,
 } from './geometry.js'
-import { clockDate, presets } from '../model.js'
+import { presets } from '../model.js'
 import { bottomHint, focus, header, icons, label, panel, picture, rectangle, surface } from './vibe.js'
 import { paintConfirmation } from './library.js'
 import { paintLanguage } from '../setup/index.js'
@@ -72,10 +74,6 @@ const glyphs = {
   stamp: 'clock',
   hour24: 'clock',
   dateFormat: 'calendar',
-  autoTime: 'sync',
-  date: 'calendar',
-  time: 'clock',
-  timeZone: 'language',
   pomodoro: 'timer',
   stopwatch: 'clock',
   countdown: 'hourglass',
@@ -127,7 +125,6 @@ function row(c, r, title, route, value, opts = {}) {
 }
 const two = (n) => String(n).padStart(2, '0')
 function status(s, route) {
-  const d = clockDate(s)
   switch (route) {
     case 'nightStart':
     case 'nightEnd':
@@ -136,21 +133,15 @@ function status(s, route) {
     case 'baseBrightness':
     case 'screenBrightness':
       return s[route] + '%'
-    case 'date':
-      return [d.getFullYear(), two(d.getMonth() + 1), two(d.getDate())].join('/')
-    case 'time':
-      return two(d.getHours()) + ':' + two(d.getMinutes())
     case 'dateFormat':
-      return choices({ page: 'dateFormat' })[s.dateFormat]
+      return DATE_FORMAT_PATTERNS[s.dateFormat]
     case 'wifi':
-      return lcd('未连接')
+      return s.networkName || lcd('未连接')
     case 'available':
       return freeSpace(s)
     case 'windUnit':
     case 'tempUnit':
       return lcd(units[route][s[route]])
-    case 'timeZone':
-      return zoneLabels[s.timeZone]
     case 'language':
       return languages[s.deviceLanguage]
     case 'interval':
@@ -181,7 +172,6 @@ function picker(c, s) {
     windUnit: s.windUnit,
     crop: +(s.crop === 'contain'),
     interval: intervals.indexOf(s.interval),
-    timeZone: s.timeZone,
     dateFormat: s.dateFormat,
     screenColor: s.color,
     baseMode: s.baseMode,
@@ -211,7 +201,7 @@ function picker(c, s) {
                 ? presets[i - 1]
                 : duo(c)
               : null,
-      on: ['nightOn', 'autoTime', 'hour24', 'stamp', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route) ? s[route] : undefined,
+      on: ['nightOn', 'hour24', 'stamp', 'baseLight', 'autoUpdate', 'pixelGrid'].includes(route) ? s[route] : undefined,
     })
   }
   if (device) c.restore()
@@ -234,43 +224,11 @@ function adjust(c, s) {
   bottomHint(c, lcd('确认'), lcd('返回'))
 }
 function connection(c, s) {
-  const device = s.page === 'bindingCode'
-  const icon = s.page === 'pcStudio' ? 'screen' : device ? 'shield' : 'wifi'
+  const icon = 'shield'
   picture(c, icons + 'action/40/' + icon + '-primary.png', 278, 287, 44, 44)
-  label(c, lcd(device ? '设备未连接' : '服务未连接'), 300, 385, 505, 25, '#111', 600, 'center')
+  label(c, lcd('设备未连接'), 300, 385, 505, 25, '#111', 600, 'center')
   label(c, lcd('请先连接设备'), 300, 433, 505, 19, '#444', 400, 'center')
   label(c, '↩ ' + lcd('返回'), 300, 979, 520, 15, '#343944', 400, 'center')
-}
-function editDate(c, s) {
-  const width = 540 / s.fields.length
-  panel(c, 30, 215, 540, 380)
-  for (const [i, v] of s.fields.entries()) {
-    const x = 30 + width * (i + 0.5)
-    if (i === s.choice) focus(c, x - width / 2, 368, width, 76)
-    const year = s.page === 'date' && i === 0
-    const min = s.page === 'time' ? 0 : year ? 2000 : 1
-    const max =
-      s.page === 'time' ? (i === 0 ? 23 : 59) : [2099, 12, new Date(s.fields[0], s.fields[1], 0).getDate()][i]
-    for (let d = -2; d <= 2; d++) {
-      const n = v + d
-      if (year && (n < min || n > max)) continue
-      const current = ((n - min + max - min + 1) % (max - min + 1)) + min
-      label(
-        c,
-        two(current),
-        x,
-        406 + 72 * d,
-        width - 22,
-        d ? 25 : 32,
-        d ? '#666' : i === s.choice ? 'white' : 'black',
-        500,
-        'center',
-      )
-    }
-  }
-  panel(c, 30, 628, 540, 85)
-  label(c, lcd('应用'), 300, 671, 460, 21, 'black', 600, 'center')
-  bottomHint(c, lcd('确认'), lcd('返回'))
 }
 export function paintMenu(c, s, motion) {
   c.save()
@@ -278,10 +236,21 @@ export function paintMenu(c, s, motion) {
   else if (s.page === 'menu') drawStack(c, motion?.cursor ?? s.cursor, motion?.showHint ?? true)
   else {
     surface(c)
+    if (optionPages.includes(s.page)) {
+      const page = s.page === 'dateFormat' ? 'dateTime'
+        : s.cursor === 4 && ['interval', 'crop'].includes(s.page) ? 'slideshow' : 'group'
+      const owner = { ...s, page }
+      owner.choice = entries(owner).findIndex(([, route]) => route === s.page)
+      header(c, lcd(pageTitle(owner)))
+      picker(c, owner)
+      paintConfirmation(c, s)
+      c.restore()
+      return
+    }
     header(c, lcd(Object.hasOwn(confirmations, s.page) ? '设备设置' : pageTitle(s)))
-    if (s.page === 'date' || s.page === 'time') editDate(c, s)
-    else if (adjusters.includes(s.page)) adjust(c, s)
-    else if (['market', 'bindingCode', 'pcStudio'].includes(s.page)) connection(c, s)
+    if (adjusters.includes(s.page)) adjust(c, s)
+    else if (s.page === 'pcStudio') paintPc(c, s)
+    else if (s.page === 'bindingCode') connection(c, s)
     else if (Object.hasOwn(confirmations, s.page)) {
       const choice = groups[4].findIndex(([, route]) => route === s.page)
       picker(c, { ...s, page: 'group', choice })

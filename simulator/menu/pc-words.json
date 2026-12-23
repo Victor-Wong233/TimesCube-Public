@@ -1,0 +1,477 @@
+{
+  "zh-Hans": {
+    "toolDownload": "工具下载",
+    "mcpService": "MCP 服务",
+    "scanHint": "扫码查看链接",
+    "contactHeading": "问题反馈",
+    "contactEmail": "developer@divoom.com",
+    "helpSections": [
+      {
+        "title": "PC 表盘编辑器如何使用？",
+        "body": "在 PC 浏览器打开上方工具下载链接，下载并启动编辑器。确保 PC 与设备在同一网络，在编辑器顶部「LAN 设备」查看设备与 IP。"
+      },
+      {
+        "title": "如何快速上手？",
+        "body": "左侧为表盘文件列表，中间为实时预览，右侧为元素与参数配置。编辑完成后点击「发送至设备」同步到设备。"
+      },
+      {
+        "title": "MCP 服务是什么？",
+        "body": "可连接 Cursor、Claude Code、Codex 等 AI 工具辅助生成表盘内容，生成后可在 PC 编辑器中调整再发送至设备。"
+      },
+      {
+        "title": "搜不到设备或连接失败？",
+        "body": "请检查 PC 与设备是否同网、IP 是否正确、设备固件是否为最新版本。"
+      }
+    ]
+  },
+  "en": {
+    "toolDownload": "Download Tool",
+    "mcpService": "MCP Service",
+    "scanHint": "Scan for link",
+    "contactHeading": "Feedback",
+    "contactEmail": "developer@divoom.com",
+    "helpSections": [
+      {
+        "title": "How to use the PC editor?",
+        "body": "Open the tool link above in a PC browser, download and launch the editor. Keep PC and device on the same network; check the device and IP under LAN Devices at the top."
+      },
+      {
+        "title": "Quick start",
+        "body": "Files on the left, live preview in the center, elements and parameters on the right. When done, tap Send to Device to sync."
+      },
+      {
+        "title": "What is MCP?",
+        "body": "Connects to AI tools such as Cursor, Claude Code, and Codex to help generate watch face content, then refine in the PC editor before sending to the device."
+      },
+      {
+        "title": "Device not found?",
+        "body": "Check same network, correct IP, and latest device firmware."
+      }
+    ]
+  },
+  "zh-Hant": {
+    "toolDownload": "工具下載",
+    "mcpService": "MCP 服務",
+    "scanHint": "掃碼查看鏈接",
+    "contactHeading": "問題反饋",
+    "contactEmail": "developer@divoom.com",
+    "helpSections": [
+      {
+        "title": "PC 錶盤編輯器如何使用？",
+        "body": "在 PC 瀏覽器打開上方工具下載鏈接，下載並啟動編輯器。確保 PC 與設備在同一網絡，在編輯器頂部「LAN 設備」查看設備與 IP。"
+      },
+      {
+        "title": "如何快速上手？",
+        "body": "左側為錶盤文件列表，中間為實時預覽，右側為元素與參數配置。編輯完成後點擊「發送至設備」同步到設備。"
+      },
+      {
+        "title": "MCP 服務是什麼？",
+        "body": "可連接 Cursor、Claude Code、Codex 等 AI 工具輔助生成錶盤內容，生成後可在 PC 編輯器中調整再發送至設備。"
+      },
+      {
+        "title": "搜不到設備或連接失敗？",
+        "body": "請檢查 PC 與設備是否同網、IP 是否正確、設備固件是否為最新版本。"
+      }
+    ]
+  },
+  "da": {
+    "toolDownload": "Hent værktøj",
+    "mcpService": "MCP-Tjeneste",
+    "scanHint": "Scan linket",
+    "contactHeading": "Feedback",
+    "helpSections": [
+      {
+        "title": "Sådan bruger du PC-editoren?",
+        "body": "Åbn linket på PC, hent editoren. PC og enhed på samme netværk; IP under LAN-enheder."
+      },
+      {
+        "title": "Hurtig start",
+        "body": "Filer til venstre, forhåndsvisning i midten, parametre til højre. Når færdig — «Send til enhed»."
+      },
+      {
+        "title": "Hvad er MCP?",
+        "body": "Forbind til Cursor, Claude Code, Codex for at generere urskiver til finpudsning i editoren."
+      },
+      {
+        "title": "Enhed ikke fundet?",
+        "body": "Tjek netværk, IP og firmwareversion."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "de": {
+    "toolDownload": "Tool Herunterladen",
+    "mcpService": "MCP-Dienst",
+    "scanHint": "Link scannen",
+    "contactHeading": "Feedback",
+    "helpSections": [
+      {
+        "title": "Wie nutze ich den PC-Editor?",
+        "body": "Tool-Link oben im PC-Browser öffnen, Editor herunterladen und starten. PC und Gerät im selben Netz; Gerät und IP unter LAN Devices prüfen."
+      },
+      {
+        "title": "Schnellstart",
+        "body": "Links Dateien, Mitte Live-Vorschau, rechts Elemente und Parameter. Fertig → An Gerät senden."
+      },
+      {
+        "title": "Was ist MCP?",
+        "body": "Verbindung zu KI-Tools wie Cursor, Claude Code und Codex zur Ziferblatt-Erstellung, dann im PC-Editor verfeinern und an das Gerät senden."
+      },
+      {
+        "title": "Gerät nicht gefunden?",
+        "body": "Netzwerk, IP und Firmware-Version prüfen."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "es": {
+    "toolDownload": "Descargar herramienta",
+    "mcpService": "Servicio MCP",
+    "scanHint": "Escanea el enlace",
+    "contactHeading": "Comentarios",
+    "helpSections": [
+      {
+        "title": "¿Cómo usar el editor de PC?",
+        "body": "Abre el enlace de la herramienta en un navegador de PC, descarga e inicia el editor. PC y dispositivo en la misma red; revisa dispositivo e IP en LAN Devices."
+      },
+      {
+        "title": "Inicio rápido",
+        "body": "Archivos a la izquierda, vista previa en vivo al centro, elementos y parámetros a la derecha. Al terminar, pulsa Enviar al dispositivo."
+      },
+      {
+        "title": "¿Qué es MCP?",
+        "body": "Conecta con herramientas de IA como Cursor, Claude Code y Codex para generar esferas, luego refina en el editor de PC antes de enviar al dispositivo."
+      },
+      {
+        "title": "¿No encuentras el dispositivo?",
+        "body": "Comprueba la red, la IP y la versión del firmware."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "fr": {
+    "toolDownload": "Télécharger outil",
+    "mcpService": "Service MCP",
+    "scanHint": "Scannez le lien",
+    "contactHeading": "Commentaires",
+    "helpSections": [
+      {
+        "title": "Comment utiliser l'éditeur PC ?",
+        "body": "Ouvrez le lien sur PC, téléchargez l'éditeur. PC et appareil sur le même réseau ; IP dans Appareils LAN."
+      },
+      {
+        "title": "Démarrage rapide",
+        "body": "Fichiers à gauche, aperçu au centre, paramètres à droite. Une fois prêt — « Envoyer sur l'appareil »."
+      },
+      {
+        "title": "Qu'est-ce que MCP ?",
+        "body": "Connexion à Cursor, Claude Code, Codex pour générer des cadrans à peaufiner dans l'éditeur."
+      },
+      {
+        "title": "Appareil introuvable ?",
+        "body": "Vérifiez le réseau, l'IP et la version firmware."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "id": {
+    "toolDownload": "Unduh alat",
+    "mcpService": "Layanan MCP",
+    "scanHint": "Pindai untuk tautan",
+    "contactHeading": "Masukan",
+    "helpSections": [
+      {
+        "title": "Cara pakai editor PC?",
+        "body": "Buka tautan alat di browser PC, unduh dan jalankan editor. PC dan perangkat di jaringan sama; periksa perangkat dan IP di LAN Devices."
+      },
+      {
+        "title": "Mulai cepat",
+        "body": "File kiri, pratinjau tengah, parameter kanan. Selesai lalu ketuk Kirim ke Perangkat untuk sinkron."
+      },
+      {
+        "title": "Apa itu MCP?",
+        "body": "Menyambung ke Cursor, Claude Code, Codex untuk buat konten watch face, lalu perbaiki di editor PC sebelum kirim ke perangkat."
+      },
+      {
+        "title": "Perangkat tidak ditemukan?",
+        "body": "Periksa jaringan sama, IP benar, dan firmware terbaru."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "it": {
+    "toolDownload": "Scarica strumento",
+    "mcpService": "Servizio MCP",
+    "scanHint": "Scansiona il link",
+    "contactHeading": "Feedback",
+    "helpSections": [
+      {
+        "title": "Come usare l'editor PC?",
+        "body": "Apri il link sul PC, scarica l'editor. PC e dispositivo sulla stessa rete; IP in Dispositivi LAN."
+      },
+      {
+        "title": "Avvio rapido",
+        "body": "File a sinistra, anteprima al centro, parametri a destra. Al termine — «Invia al dispositivo»."
+      },
+      {
+        "title": "Cos'è MCP?",
+        "body": "Connessione a Cursor, Claude Code, Codex per generare cadrans da rifinire nell'editor."
+      },
+      {
+        "title": "Dispositivo non trovato?",
+        "body": "Verifica rete, IP e versione firmware."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "ja": {
+    "toolDownload": "ツールをダウンロード",
+    "mcpService": "MCPサービス",
+    "scanHint": "QRでリンクを表示",
+    "contactHeading": "フィードバック",
+    "helpSections": [
+      {
+        "title": "PCエディタの使い方？",
+        "body": "PCブラウザで上のリンクを開きエディタを起動。PCとデバイスを同一ネットワークにし、LAN DevicesでIPを確認。"
+      },
+      {
+        "title": "クイックスタート",
+        "body": "左にファイル、中央にプレビュー、右に要素とパラメータ。完了後「デバイスへ送信」で同期。"
+      },
+      {
+        "title": "MCPとは？",
+        "body": "Cursor、Claude Code、CodexなどのAIツールと連携し文字盤を生成、PCで調整して送信。"
+      },
+      {
+        "title": "デバイスが見つからない？",
+        "body": "同一ネットワーク、IP、最新ファームウェアを確認してください。"
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "ko": {
+    "toolDownload": "도구 다운로드",
+    "mcpService": "MCP 서비스",
+    "scanHint": "QR로 링크 보기",
+    "contactHeading": "문의",
+    "helpSections": [
+      {
+        "title": "PC 편집기 사용법?",
+        "body": "PC 브라우저에서 위 링크를 열고 편집기를 실행하세요. PC와 기기가 같은 네트워크인지 확인하고 LAN Devices에서 IP를 확인하세요."
+      },
+      {
+        "title": "빠른 시작",
+        "body": "왼쪽 파일, 가운데 미리보기, 오른쪽 요소·매개변수. 완료 후 「기기로 전송」으로 동기화합니다."
+      },
+      {
+        "title": "MCP란?",
+        "body": "Cursor, Claude Code, Codex 등 AI 도구와 연결해 워치페이스를 생성하고 PC에서 다듬은 뒤 기기로 보냅니다."
+      },
+      {
+        "title": "기기를 찾을 수 없나요?",
+        "body": "같은 네트워크, IP, 최신 펌웨어를 확인하세요."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "pl": {
+    "toolDownload": "Pobierz narzędzie",
+    "mcpService": "Usługa MCP",
+    "scanHint": "Zeskanuj link",
+    "contactHeading": "Opinia",
+    "helpSections": [
+      {
+        "title": "Jak używać edytora PC?",
+        "body": "Otwórz link na PC, pobierz edytor. PC i urządzenie w tej samej sieci; IP w Urządzenia LAN."
+      },
+      {
+        "title": "Szybki start",
+        "body": "Pliki po lewej, podgląd na środku, parametry po prawej. Po zakończeniu — «Wyślij na urządzenie»."
+      },
+      {
+        "title": "Co to jest MCP?",
+        "body": "Połączenie z Cursor, Claude Code, Codex do generowania tarcz z edycją w edytorze."
+      },
+      {
+        "title": "Nie znaleziono urządzenia?",
+        "body": "Sprawdź sieć, IP i wersję firmware."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "pt": {
+    "toolDownload": "Descarregar ferramenta",
+    "mcpService": "Serviço MCP",
+    "scanHint": "Leia o link",
+    "contactHeading": "Feedback",
+    "helpSections": [
+      {
+        "title": "Como usar o editor de PC?",
+        "body": "Abra o link da ferramenta num browser de PC, descarregue e inicie o editor. PC e dispositivo na mesma rede; verifique dispositivo e IP em LAN Devices."
+      },
+      {
+        "title": "Início rápido",
+        "body": "Ficheiros à esquerda, pré-visualização ao centro, elementos e parâmetros à direita. Quando terminar, prima Enviar para o dispositivo."
+      },
+      {
+        "title": "O que é MCP?",
+        "body": "Liga a ferramentas de IA como Cursor, Claude Code e Codex para gerar esferas, depois refine no editor de PC antes de enviar ao dispositivo."
+      },
+      {
+        "title": "Dispositivo não encontrado?",
+        "body": "Verifique a rede, o IP e a versão do firmware."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "ru": {
+    "toolDownload": "Скачать инструмент",
+    "mcpService": "Служба MCP",
+    "scanHint": "Сканируйте ссылку",
+    "contactHeading": "Обратная связь",
+    "helpSections": [
+      {
+        "title": "Как пользоваться редактором?",
+        "body": "Откройте ссылку на ПК, скачайте редактор. ПК и устройство в одной сети; IP в разделе LAN Devices."
+      },
+      {
+        "title": "Быстрый старт",
+        "body": "Слева файлы, по центру превью, справа параметры. По готовности — «Отправить на устройство»."
+      },
+      {
+        "title": "Что такое MCP?",
+        "body": "Подключение к Cursor, Claude Code, Codex для генерации циферблатов с доработкой в редакторе."
+      },
+      {
+        "title": "Устройство не найдено?",
+        "body": "Проверьте сеть, IP и версию прошивки."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "sv": {
+    "toolDownload": "Ladda ner verktyg",
+    "mcpService": "MCP-Tjänst",
+    "scanHint": "Skanna länken",
+    "contactHeading": "Feedback",
+    "helpSections": [
+      {
+        "title": "Hur använder man PC-redigeraren?",
+        "body": "Öppna länken på PC, ladda ner redigeraren. PC och enhet på samma nät; IP under LAN-enheter."
+      },
+      {
+        "title": "Snabbstart",
+        "body": "Filer till vänster, förhandsvisning i mitten, parametrar till höger. När klart — «Skicka till enhet»."
+      },
+      {
+        "title": "Vad är MCP?",
+        "body": "Anslut till Cursor, Claude Code, Codex för att generera urtavlor att finjustera i redigeraren."
+      },
+      {
+        "title": "Enhet hittades inte?",
+        "body": "Kontrollera nät, IP och firmwareversion."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "th": {
+    "toolDownload": "ดาวน์โหลดเครื่องมือ",
+    "mcpService": "บริการ MCP",
+    "scanHint": "สแกนเพื่อรับลิงก์",
+    "contactHeading": "ข้อเสนอแนะ",
+    "helpSections": [
+      {
+        "title": "ใช้ตัวแก้ไขบน PC อย่างไร?",
+        "body": "เปิดลิงก์เครื่องมือบนเบราว์เซอร์ PC ดาวน์โหลดและเปิดตัวแก้ไข PC และอุปกรณ์ต้องอยู่ในเครือข่ายเดียวกัน ตรวจอุปกรณ์และ IP ที่ LAN Devices"
+      },
+      {
+        "title": "เริ่มต้นอย่างรวดเร็ว",
+        "body": "ไฟล์ซ้าย ตัวอย่างกลาง พารามิเตอร์ขวา เสร็จแล้วกด ส่งไปอุปกรณ์ เพื่อซิงค์"
+      },
+      {
+        "title": "MCP คืออะไร?",
+        "body": "เชื่อม Cursor, Claude Code, Codex เพื่อสร้างหน้าปัด แล้วปรับบน PC ก่อนส่งไปอุปกรณ์"
+      },
+      {
+        "title": "ไม่พบอุปกรณ์?",
+        "body": "ตรวจเครือข่ายเดียวกัน IP ถูกต้อง และเฟิร์มแวร์ล่าสุด"
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "tr": {
+    "toolDownload": "Araç indir",
+    "mcpService": "MCP Hizmeti",
+    "scanHint": "Bağlantı için tarayın",
+    "contactHeading": "Geri bildirim",
+    "helpSections": [
+      {
+        "title": "PC düzenleyici nasıl kullanılır?",
+        "body": "Yukarıdaki araç bağlantısını PC tarayıcısında açın, düzenleyiciyi indirip başlatın. PC ve cihaz aynı ağda; üstteki LAN Cihazları altında cihazı ve IP'yi kontrol edin."
+      },
+      {
+        "title": "Hızlı başlangıç",
+        "body": "Solda dosyalar, ortada canlı önizleme, sağda öğeler ve parametreler. Bitince Cihaza Gönder ile senkronize edin."
+      },
+      {
+        "title": "MCP nedir?",
+        "body": "Cursor, Claude Code ve Codex gibi yapay zeka araçlarına bağlanarak saat yüzü içeriği üretir; cihaza göndermeden önce PC düzenleyicide iyileştirin."
+      },
+      {
+        "title": "Cihaz bulunamıyor mu?",
+        "body": "Aynı ağ, doğru IP ve güncel firmware'i kontrol edin."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "uk": {
+    "toolDownload": "Завантажити інструмент",
+    "mcpService": "Служба MCP",
+    "scanHint": "Скануйте посилання",
+    "contactHeading": "Зворотний зв'язок",
+    "helpSections": [
+      {
+        "title": "Як користуватися редактором?",
+        "body": "Відкрийте посилання на ПК, завантажте редактор. ПК і пристрій в одній мережі; IP у розділі LAN Devices."
+      },
+      {
+        "title": "Швидкий старт",
+        "body": "Зліва файли, по центру прев'ю, справа параметри. Коли готово — «Надіслати на пристрій»."
+      },
+      {
+        "title": "Що таке MCP?",
+        "body": "Підключення до Cursor, Claude Code, Codex для генерації циферблатів з доопрацюванням у редакторі."
+      },
+      {
+        "title": "Пристрій не знайдено?",
+        "body": "Перевірте мережу, IP і версію прошивки."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  },
+  "vi": {
+    "toolDownload": "Tải công cụ",
+    "mcpService": "Dịch vụ MCP",
+    "scanHint": "Quét liên kết",
+    "contactHeading": "Phản hồi",
+    "helpSections": [
+      {
+        "title": "Cách dùng trình soạn trên PC?",
+        "body": "Mở liên kết công cụ trên trình duyệt PC, tải và khởi chạy trình soạn. PC và thiết bị cùng mạng; kiểm tra IP trong LAN Devices."
+      },
+      {
+        "title": "Bắt đầu nhanh",
+        "body": "Trái: tệp, giữa: xem trước trực tiếp, phải: tham số. Xong thì Gửi tới thiết bị."
+      },
+      {
+        "title": "MCP là gì?",
+        "body": "Kết nối Cursor, Claude Code, Codex để tạo mặt đồng hồ, rồi chỉnh trong trình soạn PC trước khi gửi."
+      },
+      {
+        "title": "Không tìm thấy thiết bị?",
+        "body": "Kiểm tra mạng, IP và phiên bản firmware."
+      }
+    ],
+    "contactEmail": "developer@divoom.com"
+  }
+}
