@@ -91,7 +91,7 @@ const stars = Array.from({ length: 130 }, (_, i) => [
   ((Math.cos(i * 11) + 1) * 826) % 1024,
   0.6 + (i % 5) / 5,
 ])
-export function drawPhoto(c, asset, crop) {
+export function drawPhoto(c, asset, crop, pixelGrid = false) {
   background(c, '#08090a')
   const { img, slice } = asset
   const width = img.naturalWidth ?? img.width
@@ -99,7 +99,20 @@ export function drawPhoto(c, asset, crop) {
   const w = slice === undefined ? width : Math.floor(width / 3) - 4
   const h = img.naturalHeight ?? img.height
   const start = slice === undefined ? 0 : Math.round((slice * img.naturalWidth) / 3) + 2
-  c.drawImage(img, start, 0, w, h, ...fitPhoto(w, h, crop))
+  const [x, y, dw, dh] = fitPhoto(w, h, crop)
+  const grid = pixelGrid && w === h && (w === 16 || w === 32)
+  c.save()
+  if (grid) c.imageSmoothingEnabled = false
+  c.drawImage(img, start, 0, w, h, x, y, dw, dh)
+  if (grid) {
+    const gap = Math.max(1, Math.round(dw / w * 0.06))
+    c.fillStyle = 'rgba(0,0,0,.48)'
+    for (let i = 1; i < w; i++) {
+      c.fillRect(Math.round(x + i * dw / w - gap / 2), y, gap, dh)
+      c.fillRect(x, Math.round(y + i * dh / h - gap / 2), dw, gap)
+    }
+  }
+  c.restore()
 }
 
 export function drawFace(c, index, d, art, s = {}) {
@@ -271,7 +284,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
       s,
       art,
       (id) => drawFace(c, id, now, art, s),
-      (asset, crop) => drawPhoto(c, asset, crop),
+      (asset, crop) => drawPhoto(c, asset, crop, s.pixelGrid),
     )
   if (s.page !== 'show') return paintMenu(c, s, motion)
   if (s.mode === 'chamber') {
@@ -281,7 +294,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
     displayClock(c, s, now)
   } else if (s.mode === 'faces') drawFace(c, s.face, now, art, s)
   else {
-    drawPhoto(c, art.photos[s.photo], s.crop)
+    drawPhoto(c, art.photos[s.photo], s.crop, s.pixelGrid)
     if (s.stamp) {
       mist(c, 300, 935, 365, '#000a')
       label(c, dialTime(now, s), 891, 84, 380, -3)
@@ -300,12 +313,6 @@ export function paint(canvas, s, art, now, motion) {
     box(c, 36, 884, 528, 102, 51, '#10151b')
     text(c, lcd(s.feedback), 300, 938, 460, 29, 'white')
   }
-  const warmth = s.page === 'temperature' ? s.choice : s.temperature
-  if (warmth !== 50)
-    background(
-      c,
-      'rgba(' + (warmth > 50 ? '255,159,37' : '92,192,250') + ',' + Math.abs(warmth - 50) * 0.0024 + ')',
-    )
   if (nightActive(s, now))
     background(c, 'rgba(0,0,0,' + (1 - s.nightLevel / 100) * (s.page === 'show' ? 1 : 0.55) + ')')
   c.restore()

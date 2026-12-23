@@ -6,7 +6,6 @@ export const profiles = ['星环', '深潜', '分秒', '暮峰', '弦波', '日�
 export const scenes = ['透明陈列', '赛博鱼缸', '浮空生态']
 export const market = ['极光', '蓝调', '晨光', '墨色', '流沙', '霓虹']
 export const faceNames = [...profiles, ...market]
-export const markets = ['数字', '指针', '艺术']
 export const filters = ['全部', '最近', '收藏']
 export const colors = ['琥珀', '暖白', '冷白', '薄荷', '冰蓝', '薰衣草', '樱粉']
 export const lightModes = ['静态灯光', '动态灯效']
@@ -39,6 +38,39 @@ export const slideshow = [
   ['自动轮播', 'interval'],
   ['叠加时钟', 'stamp'],
 ]
+export const storageBytes = 500_000_000
+export const deviceVersion = '500011'
+export function freeSpace(s) {
+  const bytes = Math.max(0, storageBytes - (s.importBytes || 0))
+  return Number((bytes / 1_000_000).toFixed(2)) + ' MB'
+}
+export const settings = [
+  ['显示', [
+    ['屏幕亮度', 'screenBrightness'],
+    ['照片播放', 'slideshow'],
+    ['夜间模式', 'night'],
+  ]],
+  ['连接', [['Wi-Fi', 'wifi']]],
+  ['偏好', [
+    ['时间与日期', 'dateTime'],
+    ['风速单位', 'windUnit'],
+    ['温度', 'tempUnit'],
+    ['设备语言', 'language'],
+    ['PC端表盘创作&MCP', 'pcStudio'],
+    ['像素网格 · 16 / 32', 'pixelGrid'],
+  ]],
+  ['系统管理', [
+    ['关于', 'about'],
+    ['设备绑定码', 'bindingCode'],
+    ['重置设置和网络', 'resetSettings'],
+    ['清除内置存储数据', 'clearStorage'],
+  ]],
+]
+export const confirmations = {
+  resetSettings: '保留照片和表盘，重新设置设备。',
+  clearStorage: '移除导入的照片和下载的表盘，保留设置。',
+}
+export const units = { windUnit: ['m/s', 'km/h', 'mph', 'kt'], tempUnit: ['摄氏度', '华氏度'] }
 export const groups = [
   [...profiles.map((name) => [name, 'face']), ['表盘市场', 'market'], ['分类', 'faceFilter']],
   [['示例', 'samples'], ['本机照片', 'imported'], ...slideshow],
@@ -57,15 +89,7 @@ export const groups = [
     ['计分板', 'scoreboard'],
     ['日历', 'calendar'],
   ],
-  [
-    ['夜间模式', 'night'],
-    ['色温', 'temperature'],
-    ['照片播放', 'slideshow'],
-    ['Wi-Fi', 'wifi'],
-    ['日期与时间', 'dateTime'],
-    ['显示语言', 'language'],
-    ['设备规格', 'specs'],
-  ],
+  settings.flatMap(([, items]) => items),
 ]
 export const installed = (s) =>
   faceNames.map((_, i) => i).filter((i) => i < profiles.length || s.downloads & (1 << i))
@@ -86,13 +110,14 @@ export function groupRows(s) {
   if (s.cursor !== 0) return groups[s.cursor]
   return [...faceList(s).map((i) => [faceNames[i], 'face']), ...groups[0].slice(-2)]
 }
-export const marketFace = (s) => profiles.length + s.category * 2 + s.choice
 export function entries(s) {
   switch (s.page) {
     case 'group':
       return groupRows(s)
     case 'slideshow':
       return slideshow
+    case 'about':
+      return [['可用空间', 'available'], ['自动更新', 'autoUpdate']]
     case 'night':
       return [
         ['夜间模式', 'nightOn'],
@@ -143,10 +168,12 @@ export function choices(s) {
       return ['取消', '移除']
     case 'faceFilter':
       return filters
-    case 'market':
-      return markets
-    case 'marketList':
-      return market.slice(s.category * 2, s.category * 2 + 2)
+    case 'resetSettings':
+    case 'clearStorage':
+      return ['取消', '确认']
+    case 'windUnit':
+    case 'tempUnit':
+      return units[s.page]
     case 'baseEffect':
       return effectNames(s)
     case 'baseMode':
@@ -166,9 +193,9 @@ export function pageTitle(s) {
   if (s.page === 'setup') return s.setup?.step === 'language' ? '首次使用' : 'Wi-Fi'
   if (s.page === 'tool') return groups[3][s.choice]?.[0] || menu[3]
   if (s.page === 'baseEffect') return lightModes[s.baseMode]
-  if (s.page === 'marketList') return markets[s.category]
   if (s.page === 'faceActions' || s.page === 'confirmFace') return faceNames[s.pendingFace]
   if (s.page === 'grid') return names[s.album]
+  if (s.page === 'screenBrightness' && s.cursor === 4) return '屏幕亮度'
   return (
     names[s.page] ??
     {

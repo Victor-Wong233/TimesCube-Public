@@ -1,7 +1,7 @@
 import { asset, font, header, surface } from '../menu/vibe.js'
 import { controls, visibleRecords } from './layout.js'
 import { duration, elapsed, settle, timeText } from './timers.js'
-import { monthDays, sampleEvents, source } from './calendar.js'
+import { monthDays } from './calendar.js'
 import { translator } from './words.js'
 
 // TimesVibe 7584b152. The 800 × 1280 page maps to 600 × 1024 with
@@ -214,14 +214,6 @@ function month(c, s, lang, now, tr) {
     if (selected) box(c, x - 34, y - 65, 68, 130, 0, null, ink, 2.5)
     if (today) box(c, x - 16.5, y - 58, 33, 33, 17, ink)
     text(c, date.getDate(), x, y - 41.5, 19.5, 61, today ? '#fff' : ink)
-    if (today && source(s) !== 'local') {
-      const event = sampleEvents({ ...s, tool: { ...s.tool, date } }, now)[0]
-      if (event) {
-        text(c, tr(event[1]), x, y - 8, 15, 59)
-        text(c, event[0].slice(0, 5), x, y + 14, 15, 59)
-        text(c, '+1', x, y + 37, 15, 59)
-      }
-    }
   }
 }
 
@@ -249,35 +241,27 @@ function subpage(c, s, now, tr, lang, buttons) {
     text(c, t.scores.join('  :  '), 300, 478, 32)
   }
   if (t.route === 'calendar') {
-    if (t.view === 'agenda' || t.view === 'detail') {
-      const src = source(s)
-      const label = tr(src) + (src === 'local' ? '' : ' · ' + tr(s.wifi ? 'demo' : 'cached'))
-      text(c, label, 300, 162, 17, 506, muted)
-      if (t.view === 'detail') {
-        text(c, tr(t.event[1]), 300, 362, 28)
-        text(c, t.event[0], 300, 425, 24)
-      } else if (!sampleEvents(s, now).length) text(c, tr('empty'), 300, 316, 23)
-    } else if (t.view === 'sources') text(c, tr('demo'), 300, 146, 16, 508, muted)
-    else {
-      text(c, tr(t.provider) + ' · ' + tr('demo'), 300, 213, 19.5)
-      const key = t.view === 'account' ? 'linked' : t.view === 'revoke' ? 'unlink' : t.view
-      text(c, tr(key) + (key === 'unlink' ? ' ?' : ''), 300, t.view === 'account' ? 265 : 406, 24)
+    if (t.view === 'agenda') {
+      text(c, tr('local'), 300, 162, 17, 506, muted)
+      text(c, tr('empty'), 300, 316, 23)
+    } else if (t.view === 'unavailable') {
+      text(c, tr(t.provider), 300, 280, 26)
+      text(c, tr('unavailable'), 300, 368, 22)
+      text(c, tr('needDevice'), 300, 420, 18, 506, muted)
     }
   }
-  const list = t.view === 'settings' || t.view === 'sources' || t.view === 'account'
+  const list = t.view === 'settings' || t.view === 'sources'
   if (list) panel(c, 'list', buttons[0].y - 54, 108 + (buttons.length - 1) * 91)
   buttons.forEach((r, i) => {
     const { x, y, key } = r
-    const label = key === 'back' && t.view === 'linked' ? tr('done') : tr(key)
-    if (list || key.startsWith('event')) {
+    const label = tr(key)
+    if (list) {
       if (i === t.focus) box(c, 42, y - 41, 516, 82, 28, null, gray, 3)
-      const event = key.startsWith('event') ? sampleEvents(s, now)[i] : null
-      text(c, event ? tr(event[1]) : label, 65, y, 19.5, 260, ink, 500, 'left')
+      text(c, label, 65, y, 19.5, 260, ink, 500, 'left')
       let detail = ''
-      if (event) detail = event[0]
-      else if (t.view === 'settings' && key !== 'back') detail = minutes(t.plan[key], key, tr, lang)
+      if (t.view === 'settings' && key !== 'back') detail = minutes(t.plan[key], key, tr, lang)
       else if (t.view === 'sources' && key !== 'back')
-        detail = (s[key] ? tr('linked') : '') + (source(s) === key ? '  ✓' : '')
+        detail = key === 'local' ? '✓' : tr('unavailable')
       if (detail) text(c, detail, 532, y, 19.5, 196, muted, 400, 'right')
     } else quiet(c, r, label, t.focus === i)
   })
@@ -294,7 +278,7 @@ export function paintTool(c, s, now = Date.now()) {
   let title = tr(['records', 'settings', 'sources'].includes(t.view) ? t.view : t.route)
   if (zh && t.route === 'pomodoro' && t.view !== 'settings') title = '番茄时钟'
   if (t.route === 'stopwatch') title = zh ? '计时器' : tr('stopwatch')
-  if (calendarGrid || t.view === 'agenda' || t.view === 'detail') {
+  if (calendarGrid || t.view === 'agenda') {
     const options = calendarGrid ? { year: 'numeric', month: 'long' } : { dateStyle: 'full' }
     title = new Intl.DateTimeFormat(lang, { ...options, calendar: 'gregory' }).format(t.date)
   }

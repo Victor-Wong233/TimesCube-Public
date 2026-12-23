@@ -6,6 +6,8 @@ const labels = {
   countdown: '倒计时',
   scoreboard: '计分板',
   calendar: '日历',
+  unavailable: '服务未连接',
+  needDevice: '请先连接设备',
   back: '返回',
   confirm: '确认',
   done: '完成',
@@ -60,28 +62,6 @@ export const words = {
     'Device|本地日历|本機行事曆|端末のカレンダー|Gerät|บนอุปกรณ์|На устройстве|기기 캘린더|Cục bộ|Appareil|Cihaz|Dispositivo|Dispositivo|Perangkat|Dispositivo|На пристрої|Enhet|Enhed|Urządzenie',
   empty:
     'No events|暂无日程|暫無行程|予定なし|Keine Termine|ไม่มีกิจกรรม|Нет событий|일정 없음|Không có sự kiện|Aucun événement|Etkinlik yok|Sin eventos|Sem eventos|Tidak ada acara|Nessun evento|Немає подій|Inga händelser|Ingen aftaler|Brak wydarzeń',
-  meeting:
-    'Team meeting|团队例会|團隊例會|定例会議|Teamtreffen|ประชุมทีม|Встреча команды|팀 회의|Họp nhóm|Réunion d’équipe|Ekip toplantısı|Reunión de equipo|Reunião|Rapat tim|Riunione|Нарада|Teammöte|Teammøde|Spotkanie zespołu',
-  sport:
-    'Workout|健身|健身|運動|Training|ออกกำลังกาย|Тренировка|운동|Tập luyện|Sport|Antrenman|Entrenamiento|Treino|Olahraga|Allenamento|Тренування|Träning|Træning|Trening',
-  demo: 'Simulation|模拟演示|模擬演示|デモ|Simulation|จำลอง|Демонстрация|시뮬레이션|Mô phỏng|Simulation|Simülasyon|Simulación|Simulação|Simulasi|Simulazione|Демонстрація|Simulering|Simulering|Symulacja',
-  cached:
-    'Offline|离线缓存|離線快取|オフライン|Offline|ออฟไลน์|Офлайн|오프라인|Ngoại tuyến|Hors ligne|Çevrimdışı|Sin conexión|Offline|Luring|Offline|Офлайн|Offline|Offline|Offline',
-  offline:
-    'Connect to Wi-Fi first|请先连接 Wi-Fi|請先連接 Wi-Fi|先に Wi-Fi に接続|Zuerst WLAN verbinden|โปรดเชื่อมต่อ Wi-Fi|Подключите Wi-Fi|먼저 Wi-Fi 연결|Hãy kết nối Wi-Fi|Connectez le Wi-Fi|Önce Wi-Fi bağlantısı kurun|Conecta primero el Wi-Fi|Ligue o Wi-Fi|Hubungkan Wi-Fi dahulu|Connetti prima il Wi-Fi|Підключіть Wi-Fi|Anslut Wi-Fi först|Tilslut Wi-Fi først|Połącz najpierw z Wi-Fi',
-  unbound:
-    'Link the app first|请先绑定 App|請先綁定 App|先にアプリを連携|Zuerst App verbinden|โปรดเชื่อมโยงแอป|Привяжите приложение|먼저 앱 연동|Liên kết ứng dụng trước|Associez d’abord l’appli|Önce uygulamayı bağlayın|Vincula primero la app|Vincule a aplicação|Tautkan aplikasi dahulu|Collega prima l’app|Прив’яжіть застосунок|Länka appen först|Tilknyt appen først|Najpierw połącz aplikację',
-  grant:
-    'Allow calendar access?|允许访问日历？|允許存取行事曆？|カレンダーへのアクセスを許可？|Kalenderzugriff erlauben?|อนุญาตให้เข้าถึงปฏิทินไหม|Открыть доступ к календарю?|캘린더 접근 허용?|Cho phép xem lịch?|Autoriser l’accès au calendrier ?|Takvime erişim izni verilsin mi?|¿Permitir acceso al calendario?|Permitir acesso ao calendário?|Izinkan akses kalender?|Consentire l’accesso al calendario?|Дозволити доступ до календаря?|Tillåta kalenderåtkomst?|Tillad adgang til kalender?|Zezwolić na dostęp do kalendarza?',
-  allow:
-    'Allow|授权|授權|許可|Erlauben|อนุญาต|Разрешить|허용|Cho phép|Autoriser|İzin ver|Permitir|Permitir|Izinkan|Consenti|Дозволити|Tillåt|Tillad|Zezwól',
-  linked:
-    'Connected|已授权|已授權|許可済み|Verbunden|อนุญาตแล้ว|Подключено|승인됨|Đã kết nối|Connecté|Bağlı|Conectado|Ligado|Terhubung|Collegato|Підключено|Ansluten|Tilsluttet|Połączono',
-  unlink:
-    'Revoke|解除授权|解除授權|連携を解除|Trennen|ยกเลิกสิทธิ์|Отключить|승인 취소|Hủy quyền|Révoquer|İzni kaldır|Revocar|Revogar|Cabut akses|Revoca|Відкликати|Återkalla|Tilbagekald|Cofnij dostęp',
-  unlinked:
-    'Access revoked|已解除授权|已解除授權|連携解除済み|Getrennt|ยกเลิกสิทธิ์แล้ว|Доступ отозван|승인 취소됨|Đã hủy quyền|Accès révoqué|İzin kaldırıldı|Acceso revocado|Acesso revogado|Akses dicabut|Accesso revocato|Доступ відкликано|Åtkomst återkallad|Adgang tilbagekaldt|Dostęp cofnięty',
-  use: 'Select|使用此日历|使用此行事曆|選択|Auswählen|เลือก|Выбрать|선택|Chọn|Sélectionner|Seç|Seleccionar|Selecionar|Pilih|Scegli|Вибрати|Välj|Vælg|Wybierz',
 }
 
 const codes = Object.keys(languages)

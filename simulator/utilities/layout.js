@@ -51,14 +51,11 @@ export function controls(s, now) {
         return [box('sources', 300, 64, 408, 73)]
       case 'agenda':
         return [
-          ...list(keys.slice(0, -5), 283, 90),
           ...row(['previous', 'today', 'next'], 538),
           ...row(['sources', 'back'], 634),
         ]
       case 'sources':
         return list(keys, 228)
-      case 'account':
-        return list(keys, 405)
       default:
         return row(keys, 614)
     }

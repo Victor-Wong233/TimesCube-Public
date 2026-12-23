@@ -3,10 +3,10 @@
 // The artwork is still rendered by TimesCube on its 600 × 1024 LCD.
 import { lcd, lcdLanguage } from '../locale/catalog.js'
 import {
+  confirmations,
   faceList,
   faceNames,
   profiles,
-  markets,
   filters,
   choices,
   albumCount,
@@ -20,7 +20,6 @@ const sx = 600 / 800,
 const root = '/timesvibe/global-glass/visible/'
 const icon = '/timesvibe/operation-icons/action/'
 const tabs = [1, 2, 0, -1] // recent, favourites, all, store
-const store = (s) => s.page === 'market' || s.page === 'marketList'
 const dialog = (s) => ['confirmFace', 'photoActions', 'confirmRemove'].includes(s.page)
 const cn = () => lcdLanguage() === 'zh-Hans'
 const hint = (c, str, y = 1224) => label(c, str, 300, sy * y, 528, 15, '#242424', 400, 'center')
@@ -32,7 +31,6 @@ const pickHint = () =>
 export function libraryPage(s) {
   return (
     (s.page === 'group' && s.cursor <= 1) ||
-    store(s) ||
     dialog(s) ||
     ['grid', 'photoPreview', 'faceActions', 'faceFilter'].includes(s.page)
   )
@@ -93,7 +91,7 @@ function preview(c, x, y, w, h, r, draw) {
 }
 function category(c, s) {
   const n = faceList(s).length
-  const selected = store(s) ? -1 : s.filter
+  const selected = s.filter
   const focused =
     s.page === 'faceFilter'
       ? s.choice
@@ -214,52 +212,6 @@ function cards(c, s, art, drawFace, drawPhoto) {
   }
 }
 
-const sideStep = 1032 / 9,
-  itemStep = 1032 / 7
-function market(c, s, drawFace) {
-  category(c, s)
-  const atLeft = s.page === 'market',
-    section = atLeft ? s.choice : s.category
-  material(c, 'market-section-sidebar-panel', 40, 144, 280, 1032)
-  material(c, 'market-section-list-panel', 336, 144, 424, 1032)
-  markets.forEach((name, i) => {
-    const y = 144 + sideStep * i
-    const focus = atLeft && i === section
-    if (i === section)
-      material(c, 'market-section-sidebar-' + (focus ? 'focus' : 'outline'), 40, y, 280, sideStep)
-    type(c, lcd(name), 72, y + sideStep / 2, 216, 22, focus ? 'white' : '#000')
-    if (i < markets.length - 1 && !focus && !(atLeft && i + 1 === section)) {
-      const line = asset(root + 'market-section-sidebar-separator.png')
-      if (line) c.drawImage(line, 70, y + sideStep - 3, 220, 5)
-    }
-  })
-  const names = choices({ page: 'marketList', category: section })
-  names.forEach((name, i) => {
-    const id = faceNames.indexOf(name)
-    const focus = !atLeft && s.choice === i
-    const installed = !!(s.downloads & (1 << id))
-    const pending = s.downloading?.id === id
-    const y = 144 + i * itemStep,
-      mid = y + itemStep / 2
-    if (focus) material(c, 'market-section-list-focus', 336, y, 424, itemStep)
-    preview(c, 352, mid - 48, 60, 96, 8, () => drawFace(id))
-    type(c, lcd(name), 436, mid - (pending ? 28 : 15), 244, 26, focus ? 'white' : 'black')
-    const status = installed ? lcd('已下载') : cn() ? (pending ? '下载中' : '待下载') : lcd('模拟下载')
-    type(c, status, 436, mid + (pending ? 5 : 20), 244, 20, focus ? 'white' : '#333', 400)
-    glyph(c, installed ? 'check' : 'download', focus ? 'inverse' : 'secondary', 24, 716, mid)
-    if (pending) {
-      const p = Math.max(0, Math.min(1, 1 - (s.downloading.end - Date.now()) / 1800))
-      rectangle(c, 436, mid + 37, 148, 4, 2, '#ffffff40')
-      rectangle(c, 436, mid + 37, 148 * p, 4, 2, 'white')
-      type(c, Math.floor(100 * p) + '%', 652, mid + 38, 58, 20, 'white', 400, 'right')
-    }
-    if (i < names.length - 1 && (atLeft || (!focus && s.choice !== i + 1))) {
-      const line = asset(root + 'market-section-list-separator.png')
-      if (line) c.drawImage(line, 434, y + itemStep - 3, 304, 5)
-    }
-  })
-}
-
 function cells(s) {
   const first = Math.floor(s.photoFocus / 25) * 25
   return Array.from({ length: Math.min(25, albumCount(s) - first) }, (_, i) => ({
@@ -325,6 +277,7 @@ function popup(s) {
   return { top, height, rows, confirm }
 }
 function paintPopup(c, s, art) {
+  const warning = confirmations[s.page]
   const { top, height, rows, confirm } = popup(s)
   rectangle(c, 0, 0, 800, 1280, 0, 'rgba(0,0,0,.75)')
   const sheet = asset('/timesvibe/dialog-surface/panel.png')
@@ -335,11 +288,17 @@ function paintPopup(c, s, art) {
   } else rectangle(c, 48, top, 704, height, 64, '#eee')
   if (confirm) {
     const name =
-      s.page === 'confirmFace'
+      warning ? lcd(warning) : s.page === 'confirmFace'
         ? lcd(faceNames[s.pendingFace])
         : art[s.album]?.[s.photoFocus]?.name || lcd('照片')
-    type(c, rows[1].name, 400, top + 72, 600, 32, '#000', 600, 'center')
-    type(c, name, 400, top + 145, 620, 28, '#333', 400, 'center')
+    type(c, warning ? lcd(pageTitle(s)) : rows[1].name, 400, top + 72, 600, 32, '#000', 600, 'center')
+    if (warning && name.length > 36) {
+      const center = Math.floor(name.length / 2)
+      const space = name.lastIndexOf(' ', center + 7)
+      const cut = space > center - 9 ? space : center
+      type(c, name.slice(0, cut), 400, top + 126, 636, 23, '#333', 400, 'center')
+      type(c, name.slice(cut).trim(), 400, top + 161, 636, 23, '#333', 400, 'center')
+    } else type(c, name, 400, top + 145, 620, 28, '#333', 400, 'center')
   }
   for (const { x, y, w, h, i, name } of rows) {
     const selected = s.choice === i
@@ -365,12 +324,21 @@ function paintPopup(c, s, art) {
     )
   }
 }
+export function paintConfirmation(c, s) {
+  c.save()
+  c.scale(sx, sy)
+  paintPopup(c, s)
+  c.restore()
+}
+
+export function confirmationHit(s, x, y) {
+  const {rows, top, height} = popup(s)
+  const item = rows.find(r => hit(x / sx, y / sy, r))
+  if (item) return item.i
+  return y / sy < top || y / sy >= top + height || x / sx < 48 || x / sx > 752 ? 0 : -1
+}
+
 function footer(s) {
-  if (s.page === 'marketList') {
-    if (s.downloading) return '↩ ' + lcd('取消')
-    return cn() ? '↕ 浏览 · 确认下载 · ↩ 返回' : '↕ · ' + lcd('模拟下载') + ' · ' + back()
-  }
-  if (s.page === 'market') return cn() ? '↕ 分类 · 确认浏览' : '↕ ' + lcd('分类') + ' · ' + lcd('确认')
   if (s.cursor === 1) return pickHint()
   if (s.page === 'faceActions') return '↕ · ' + lcd(choices(s)[s.choice]) + ' · ' + back()
   if (s.page === 'faceFilter') return '↕ ' + lcd('分类') + ' · ' + lcd('确认') + ' · ' + back()
@@ -389,7 +357,6 @@ export function paintLibrary(c, s, art, drawFace, drawPhoto) {
   c.scale(sx, sy)
   if (!photo) {
     if (s.page === 'grid') grid(c, s, art, drawPhoto)
-    else if (store(s)) market(c, s, drawFace)
     else cards(c, s, art, drawFace, drawPhoto)
   }
   if (dialog(s)) paintPopup(c, s, art)
@@ -402,7 +369,6 @@ function hit(x, y, b) {
   return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h
 }
 function chooseTab(s, id, input) {
-  if (s.page === 'marketList') input(s, 'back')
   if (s.page !== 'group') input(s, 'back')
   if (s.page !== 'group') return
   s.choice = faceList(s).length + (id === -1 ? 0 : 1)
@@ -416,10 +382,7 @@ export function libraryTap(s, px, py, input) {
   if (!Number.isFinite(px + py) || px < 0 || py < 0 || px >= 600 || py >= 1024) return
   const x = px / sx,
     y = py / sy
-  if (s.downloading) {
-    if (y >= 1176) return input(s, 'back')
-    return
-  }
+
   if (dialog(s)) {
     const { rows, top, height } = popup(s)
     const item = rows.find((row) => hit(x, y, row))
@@ -445,26 +408,7 @@ export function libraryTap(s, px, py, input) {
     const index = Math.max(0, Math.min(3, Math.floor((x - 48) / 176)))
     return chooseTab(s, tabs[index], input)
   }
-  if (store(s)) {
-    if (y < 144 || y >= 1176) return
-    if (x >= 40 && x < 320) {
-      const i = Math.floor((y - 144) / sideStep)
-      if (i >= markets.length) return
-      if (s.page === 'marketList') input(s, 'back')
-      s.choice = i
-      return input(s, 'enter')
-    }
-    if (x >= 336 && x < 760) {
-      const i = Math.floor((y - 144) / itemStep)
-      const cat = s.page === 'market' ? s.choice : s.category
-      if (i >= choices({ page: 'marketList', category: cat }).length) return
-      if (s.page === 'market') input(s, 'enter')
-      s.choice = i
-      s.positions[cat] = i
-      return input(s, 'enter')
-    }
-    return
-  }
+
   const albums = s.cursor === 1
   const rows = deck(s, albums)
   if (!rows.length && Math.abs(y - 660) < 90) return chooseTab(s, 0, input)

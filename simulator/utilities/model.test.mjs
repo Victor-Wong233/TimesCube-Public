@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { languages } from '../locale/catalog.js'
 import { startTool, leaveTool, toolInput, toolTap, toolAlert, paintTool } from './index.js'
-import { monthDays, sampleEvents, source } from './calendar.js'
+import { monthDays } from './calendar.js'
 import { controls } from './layout.js'
 import { duration, elapsed, timeText, settle } from './timers.js'
 import { words } from './words.js'
@@ -157,7 +157,6 @@ test('Calendar follows preview time, leap days and month boundaries, allows touc
   play(s, 1, 'enter')
   assert.equal(s.tool.date.getDate(), 1)
   assert.equal(s.tool.date.getMonth(), 2)
-  assert.deepEqual(sampleEvents(s, at), [])
   tap(s, 'previous')
   assert.equal(s.tool.date.getMonth(), 1)
   play(s, 'enter')
@@ -169,35 +168,20 @@ test('Calendar follows preview time, leap days and month boundaries, allows touc
   assert.equal(s.page, 'group')
 })
 
-test('Calendar enforces network and binding, handles cancelled grants, source changes, details and revocation', () => {
+test('Third-party calendars report disconnected and preserve the offline calendar and selected date', () => {
   const s = open('calendar')
+  const date = +s.tool.date
   play(s, 'enter', 3, 'enter', 1, 'enter')
-  assert.equal(s.tool.view, 'offline')
-  s.wifi = 'Lab'
-  play(s, 'back', 'enter')
-  assert.equal(s.tool.view, 'unbound')
-  s.bound = true
-  play(s, 'back', 'enter', 'enter')
-  assert.equal(source(s), 'local')
-  play(s, 'enter', 1, 'enter', 'enter')
-  assert.equal(source(s), 'google')
-  assert.equal(sampleEvents(s, at).length, 2)
-  play(s, 'enter', 'enter')
-  assert.equal(s.tool.view, 'detail')
-  play(s, 'back', 'back')
-  for (const key of ['sources', 'microsoft', 'allow', 'back']) tap(s, key)
-  assert.equal(source(s), 'microsoft')
-  assert.equal(s.google, true)
-  s.wifi = ''
-  assert.equal(sampleEvents(s, at)[1][1], 'work')
-  for (const key of ['sources', 'microsoft', 'unlink', 'cancel']) tap(s, key)
-  assert.equal(s.microsoft, true)
-  tap(s, 'unlink')
-  tap(s, 'confirm')
-  assert.equal(source(s), 'local')
-  assert.equal(s.microsoft, false)
-  assert.equal(s.google, true)
-  assert.deepEqual(sampleEvents(s, at), [])
+  assert.equal(s.tool.view, 'unavailable')
+  play(s, 'enter')
+  assert.deepEqual([s.tool.view, s.tool.focus], ['sources', 1])
+  tap(s, 'microsoft')
+  assert.equal(s.tool.view, 'unavailable')
+  play(s, 'back')
+  assert.equal(s.tool.focus, 2)
+  tap(s, 'local')
+  assert.deepEqual([s.tool.view, s.tool.focus, +s.tool.date], ['agenda', 3, date])
+  assert.equal('google' in s || 'microsoft' in s, false)
 })
 
 test('All utility messages have 19 language columns and all views draw without undefined labels', () => {

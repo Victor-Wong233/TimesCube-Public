@@ -18,6 +18,8 @@ for (const engine of engines) {
     page.on('pageerror', (e) => errors.push(e.message))
     page.setDefaultTimeout(25000)
     await page.goto(host+'?preview=home')
+    assert.deepEqual(await page.locator('.switch-view button').evaluateAll(buttons => buttons.map(b => b.id)),
+      ['screen', 'orbit', 'whole', 'layers'])
     const q = (selector) => page.locator(selector)
     const tap = (selector) => q(selector).tap()
     const frame = () => q('#stage').boundingBox()

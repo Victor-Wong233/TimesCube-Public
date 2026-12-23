@@ -130,43 +130,23 @@
       }
     },
     {
-      "id": "setup.app",
-      "scope": "device",
-      "start": "setup",
-      "view": "screen",
-      "zh-Hans": {
-        "name": "App 配网与绑定",
-        "entry": "选择语言 → 模拟 App 配网",
-        "action": "观察配对、连接和激活，选择授权绑定，再用暂不绑定重试",
-        "expect": "成功后进入主页。仅联网不代表已绑定，无真实账号授权",
-        "exit": "过程中返回取消，重新选择配网方式"
-      },
-      "en": {
-        "name": "App setup",
-        "entry": "Language → simulated app",
-        "action": "Watch pairing, connection and activation. Approve binding, then repeat and defer",
-        "expect": "Enter home. Connectivity is independent from simulated binding",
-        "exit": "Back cancels pending work"
-      }
-    },
-    {
       "id": "setup.wifi",
       "scope": "device",
       "start": "setup",
       "view": "screen",
       "zh-Hans": {
-        "name": "网络异常与重试",
-        "entry": "选择语言 → 搜索 Wi-Fi",
-        "action": "试密码错误、超时、重试与取消，再选开放网络连接",
-        "expect": "失败说明原因，取消后结果失效，连接成功后按下进主页",
-        "exit": "逐级退至配网，可跳过"
+        "name": "搜索 Wi-Fi",
+        "entry": "选择语言 → Wi-Fi",
+        "action": "按下搜索 Wi-Fi，再返回并选择跳过",
+        "expect": "未连接设备时给出提示，不列出虚构网络，不索取密码",
+        "exit": "退至 Wi-Fi，跳过进主页"
       },
       "en": {
-        "name": "Wi-Fi retries",
-        "entry": "Language → scan",
-        "action": "Test invalid password, timeout, retry and cancel. Connect to an open network",
-        "expect": "Show cause. Ignore cancelled work. Press on success for home",
-        "exit": "Back to setup or skip"
+        "name": "Find Wi-Fi",
+        "entry": "Language → Wi-Fi",
+        "action": "Select search, go back, then skip",
+        "expect": "No device connected. No invented networks or password prompts",
+        "exit": "Return to Wi-Fi, skip to home"
       }
     },
     {
@@ -257,16 +237,16 @@
       "zh-Hans": {
         "name": "表盘市场",
         "entry": "我的表盘 → 表盘市场",
-        "action": "按分类预览，先取消下载，再完成。回列表应用，检查主页快切后试移除",
-        "expect": "下载款排在摆件前。确认移除后退出快切序列，内置款保留",
-        "exit": "返回分类，再回我的表盘"
+        "action": "打开市场，查看服务状态，按下或返回",
+        "expect": "服务未连接，保留已安装的表盘和收藏",
+        "exit": "回到我的表盘的市场入口"
       },
       "en": {
         "name": "Face store",
         "entry": "My faces → Store",
-        "action": "Pick a category, preview, cancel a download and retry. Apply and check quick preview, then remove",
-        "expect": "Downloads appear before objects. Removal requires confirmation and updates the sequence",
-        "exit": "Back to categories, then library"
+        "action": "Open store, check service status and press or go back",
+        "expect": "Service disconnected. Installed faces and favourites retained",
+        "exit": "Back to store entry"
       }
     },
     {
@@ -275,18 +255,18 @@
       "start": "library",
       "view": "screen",
       "zh-Hans": {
-        "name": "市场离线反馈",
+        "name": "离线表盘",
         "entry": "离线 → 我的表盘",
-        "action": "进入表盘市场，选择一款尝试下载",
-        "expect": "显示联网提示，本地列表不新增，原表盘仍可用",
-        "exit": "返回主菜单，可到设备设置配网"
+        "action": "收藏一款内置表盘，切到收藏后应用",
+        "expect": "离线可使用本地资源，不依赖账号",
+        "exit": "回到主页"
       },
       "en": {
-        "name": "Offline store",
+        "name": "Local faces",
         "entry": "Offline → My faces",
-        "action": "Choose a store face to download",
-        "expect": "Prompt to connect. Installed faces remain available and unchanged",
-        "exit": "Back to menu, Wi-Fi in Settings"
+        "action": "Favourite a built-in face and apply from favourites",
+        "expect": "Local resources work without an account",
+        "exit": "Back home"
       }
     },
     {
@@ -650,23 +630,23 @@
       }
     },
     {
-      "id": "utility.authorization",
+      "id": "utility.sources",
       "scope": "device",
-      "start": "calendarBound",
+      "start": "calendar",
       "view": "screen",
       "zh-Hans": {
-        "name": "授权与解除",
-        "entry": "联网并绑定 App → 日历设置",
-        "action": "选 Google 或 Microsoft，先取消再授权，查看示例日程，再解除",
-        "expect": "仅演示授权，不访问真实账号。取消不改变来源，离线时检查缓存",
-        "exit": "退回月历，再回实用工具"
+        "name": "日历来源",
+        "entry": "实用工具 → 日历 → 日历设置",
+        "action": "选择 Google 或 Microsoft，按返回后再选本地日历",
+        "expect": "外部服务未接入时说明连接条件，日期和本地日历保留",
+        "exit": "退至原来源行，再回日程或月历"
       },
       "en": {
-        "name": "Calendar access",
-        "entry": "Connected and bound → Calendar settings",
-        "action": "Pick Google or Microsoft, cancel then authorise. Inspect a demo event and unlink",
-        "expect": "Simulation only. No real accounts. Cancel keeps source. Check cache offline",
-        "exit": "Back to month, then tools"
+        "name": "Calendar sources",
+        "entry": "Calendar → Calendars",
+        "action": "Select Google or Microsoft, then return to the local calendar",
+        "expect": "Show disconnected state. Preserve the selected day and local calendar",
+        "exit": "Return to source, agenda or month"
       }
     },
     {
@@ -690,23 +670,23 @@
       }
     },
     {
-      "id": "settings.temperature",
+      "id": "settings.brightness",
       "scope": "device",
-      "start": "temperature",
+      "start": "screenBrightness",
       "view": "screen",
       "zh-Hans": {
-        "name": "色温滑条",
-        "entry": "设备设置 → 色温",
-        "action": "旋转从较冷逐级调至较暖，返回后重进，再调节并按下",
-        "expect": "滑条与浅色区域同步预览。返回恢复旧值，确认后保留新值",
-        "exit": "回到设备设置的色温行"
+        "name": "屏幕亮度",
+        "entry": "设备设置 → 屏幕亮度",
+        "action": "调整亮度，核对侧旋钮与灯光控制",
+        "expect": "上下光源统一调节，每格 5%，底座 RGB 独立",
+        "exit": "按下或返回保留，回到原行"
       },
       "en": {
-        "name": "Temperature slider",
-        "entry": "Settings → Temperature",
-        "action": "Turn from cooler to warmer, go back, reopen, adjust and press",
-        "expect": "Slider and pale areas preview together. Back restores the old value, press to keep the new one",
-        "exit": "Return to Temperature in Settings"
+        "name": "Screen brightness",
+        "entry": "Settings → Screen brightness",
+        "action": "Change level and compare side dial and Lighting",
+        "expect": "Both emitters change in 5-point steps. RGB is independent",
+        "exit": "Press or go back to keep"
       }
     },
     {
@@ -735,18 +715,18 @@
       "start": "wifi",
       "view": "screen",
       "zh-Hans": {
-        "name": "Wi-Fi 与绑定",
+        "name": "Wi-Fi",
         "entry": "设备设置 → Wi-Fi",
-        "action": "取消连接再重试，检查未联网提示、授权绑定、解绑确认及断开",
-        "expect": "仅模拟。取消保留原连接或绑定，断网不等于解绑",
-        "exit": "退出配网，回到 Wi-Fi 行"
+        "action": "查看状态与地址，选择搜索 Wi-Fi",
+        "expect": "未连接设备时地址为空，搜索提示连接设备",
+        "exit": "返回 Wi-Fi，再退到设置原行"
       },
       "en": {
-        "name": "Wi-Fi and binding",
+        "name": "Wi-Fi",
         "entry": "Settings → Wi-Fi",
-        "action": "Cancel then reconnect. Test offline prompt, bind, confirm unbind and disconnect",
-        "expect": "Simulation only. Cancel keeps connection or binding. Disconnect does not unbind",
-        "exit": "Back to Wi-Fi row"
+        "action": "Inspect network, addresses and search",
+        "expect": "Disconnected device shows no addresses. Search explains the connection requirement",
+        "exit": "Back to Wi-Fi, then Settings"
       }
     },
     {
@@ -755,8 +735,8 @@
       "start": "dateTime",
       "view": "screen",
       "zh-Hans": {
-        "name": "日期与时间",
-        "entry": "设备设置 → 日期与时间",
+        "name": "时间与日期",
+        "entry": "设备设置 → 时间与日期",
         "action": "切换 24 小时制、日期格式和时区，关闭自动后编辑日期时间",
         "expect": "仅手动时显示编辑入口，核对本地与 UTC 偏移跨日",
         "exit": "返回取消时区，按下应用，再恢复自动"
@@ -777,7 +757,7 @@
       "zh-Hans": {
         "name": "双语言与重访",
         "entry": "语言 → 模拟器 / 显示屏",
-        "action": "首访检查双简中。设界面英文，在设备设置切显示语言，先取消再确认并刷新",
+        "action": "首访检查双简中。设界面英文，在设备设置切设备语言，先取消再确认并刷新",
         "expect": "两套选择分开保存，列表同序。取消保留原语言",
         "exit": "语言面板可独立切回"
       },
@@ -790,23 +770,163 @@
       }
     },
     {
-      "id": "settings.specs",
+      "id": "settings.wind",
       "scope": "device",
-      "start": "specs",
+      "start": "windUnit",
       "view": "screen",
       "zh-Hans": {
-        "name": "设备规格",
-        "entry": "设备设置 → 设备规格",
-        "action": "核对产品名称、面板参数、分辨率和存储容量",
-        "expect": "7 英寸 IPS，600 × 1024，存储空间 4 Gb，未将容量当作运行内存",
-        "exit": "返回设备设置"
+        "name": "风速单位",
+        "entry": "偏好 → 风速单位",
+        "action": "选择 m/s、km/h、mph 或 kt，按下确认",
+        "expect": "当前值有勾选标记，返回不提交预选",
+        "exit": "回到风速单位"
       },
       "en": {
-        "name": "Device info",
-        "entry": "Settings → Device info",
-        "action": "Verify model, panel, resolution and storage",
-        "expect": "7-inch IPS, 600 × 1024 and 4 Gb of storage. RAM unspecified",
-        "exit": "Back to Settings"
+        "name": "Wind unit",
+        "entry": "Preferences → Wind unit",
+        "action": "Choose m/s, km/h, mph or kt",
+        "expect": "Check saved choice. Back discards pending choice",
+        "exit": "Back to wind unit"
+      }
+    },
+    {
+      "id": "settings.tempUnit",
+      "scope": "device",
+      "start": "tempUnit",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "温度",
+        "entry": "偏好 → 温度",
+        "action": "选择摄氏度或华氏度",
+        "expect": "确认保存单位，不改变屏幕色彩",
+        "exit": "回到温度"
+      },
+      "en": {
+        "name": "Temperature",
+        "entry": "Preferences → Temperature",
+        "action": "Choose Celsius or Fahrenheit",
+        "expect": "Save unit without changing display colour",
+        "exit": "Back to temperature"
+      }
+    },
+    {
+      "id": "settings.pc",
+      "scope": "device",
+      "start": "pcStudio",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "PC端表盘创作&MCP",
+        "entry": "偏好 → PC端表盘创作&MCP",
+        "action": "查看连接条件",
+        "expect": "服务未接入时显示状态，不展示无效连接链接",
+        "exit": "返回偏好原行"
+      },
+      "en": {
+        "name": "PC studio & MCP",
+        "entry": "Preferences → PC studio",
+        "action": "Review connection requirements",
+        "expect": "Show service state without invalid links",
+        "exit": "Back to preference row"
+      }
+    },
+    {
+      "id": "settings.grid",
+      "scope": "device",
+      "start": "pixelGrid",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "像素网格",
+        "entry": "偏好 → 像素网格",
+        "action": "按下切换后查看 16×16、32×32 及普通照片",
+        "expect": "只为两种方形像素图叠加网格，不影响菜单与普通图片",
+        "exit": "留在开关行，返回主菜单"
+      },
+      "en": {
+        "name": "Pixel grid",
+        "entry": "Preferences → Grid",
+        "action": "Toggle and view 16×16, 32×32 and standard photos",
+        "expect": "Only square 16 and 32 pixel images use the grid",
+        "exit": "Stay on switch, Back to menu"
+      }
+    },
+    {
+      "id": "settings.about",
+      "scope": "device",
+      "start": "about",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "关于",
+        "entry": "设备设置 → 系统管理 → 关于",
+        "action": "检查可用空间和单个版本号，按下切换自动更新",
+        "expect": "500 MB 减去导入文件字节数，最低 0 MB。版本 500011。开关保存更新偏好",
+        "exit": "返回关于原行"
+      },
+      "en": {
+        "name": "About",
+        "entry": "Settings → System → About",
+        "action": "Check free space and version. Toggle auto update",
+        "expect": "500 MB less imported bytes, clamped to zero. Version 500011. Save update preference",
+        "exit": "Back to About row"
+      }
+    },
+    {
+      "id": "settings.code",
+      "scope": "device",
+      "start": "bindingCode",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "设备绑定码",
+        "entry": "系统管理 → 设备绑定码",
+        "action": "查看设备连接状态",
+        "expect": "无设备时提示先连接设备，不生成数字或二维码",
+        "exit": "回到设备绑定码"
+      },
+      "en": {
+        "name": "Binding code",
+        "entry": "System → Binding code",
+        "action": "Check connection",
+        "expect": "No device, no generated numbers or QR code",
+        "exit": "Back to code row"
+      }
+    },
+    {
+      "id": "settings.reset",
+      "scope": "device",
+      "start": "resetSettings",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "重置设置和网络",
+        "entry": "系统管理 → 重置设置和网络",
+        "action": "先返回，再进入确认，核对首次使用",
+        "expect": "默认取消。确认恢复设备偏好，保留内容，重新选择语言",
+        "exit": "取消回原行，确认进入首启"
+      },
+      "en": {
+        "name": "Reset settings and network",
+        "entry": "System → Reset",
+        "action": "Cancel first, then confirm and check first use",
+        "expect": "Cancel by default. Reset preferences and keep content",
+        "exit": "Cancel to row, confirm to first use"
+      }
+    },
+    {
+      "id": "settings.clear",
+      "scope": "device",
+      "start": "clearStorage",
+      "view": "screen",
+      "zh-Hans": {
+        "name": "清除内置存储数据",
+        "entry": "系统管理 → 清除内置存储数据",
+        "action": "先取消，后确认清除，检查可用空间",
+        "expect": "仅移除导入副本与下载表盘，保留内置内容、偏好和电脑原文件",
+        "exit": "回到清除原行"
+      },
+      "en": {
+        "name": "Clear storage",
+        "entry": "System → Clear storage",
+        "action": "Cancel, then confirm and check free space",
+        "expect": "Remove imported copies and downloaded faces only. Keep preferences and original files",
+        "exit": "Back to clear row"
       }
     },
     {
@@ -1038,14 +1158,14 @@
         "name": "偏好与重置",
         "entry": "正常模式 → 空间舱",
         "action": "修改摆件、两组灯和语言，刷新后恢复默认设置",
-        "expect": "导入仅在当前页，重置保留语言、配网、标尺和走查记录",
+        "expect": "导入仅在当前页，重置保留语言、标尺和走查记录",
         "exit": "回星环与默认灯值"
       },
       "en": {
         "name": "Preferences and reset",
         "entry": "Normal mode → Chamber",
         "action": "Change prop, lights and language. Reload and reset",
-        "expect": "Imports are temporary. Reset keeps language, network, calibration and reviews",
+        "expect": "Imports are temporary. Reset keeps language, calibration and reviews",
         "exit": "Return to Orbit and default lighting"
       }
     }
@@ -1062,15 +1182,15 @@
       "主旋钮 · 按压",
       "Press dial",
       "Enter",
-      "确认语言和配网。主页按下打开菜单，丢弃尚未应用的快切目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。",
+      "确认语言和 Wi-Fi 选择。主页按下打开菜单，丢弃尚未应用的快切目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。",
       "Confirm setup. Press on home to open the menu and drop pending previews. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row."
     ],
     [
       "返回键",
       "Back",
       "Esc / ⌫",
-      "逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和色温。配网中返回取消。照片回表盘，番茄钟离页结束。Esc 优先关弹窗。",
-      "Go up one level. Back does not undo a quick switch. Keep brightness and discard pending colour, type, effect or temperature. Cancel setup. Photos return to clock. Exit ends Pomodoro. Esc closes dialogs first."
+      "逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和单位。确认框默认取消。照片回表盘，番茄钟离页结束。Esc 优先关弹窗。",
+      "Go up one level. Back does not undo a quick switch. Keep brightness and discard pending colour, type, effect or unit. Dialogs default to Cancel. Photos return to clock. Exit ends Pomodoro. Esc closes dialogs first."
     ],
     [
       "电源键",
@@ -1154,8 +1274,8 @@
         ],
         [
           "LCD / RGB",
-          "灯光控制分为屏幕光和底座 RGB 氛围灯两组。亮度实时生效，底座四区联动。色温滑条从较冷到较暖，旋转预览，按下应用，返回取消。",
-          "Lighting has Screen and Base RGB groups. Brightness updates live. All base zones work together. Turn the temperature slider from cooler to warmer to preview, press to apply or go back to cancel."
+          "灯光控制分为屏幕光和底座 RGB 氛围灯两组。亮度实时生效，底座四区联动。设备设置与侧旋钮共用屏幕光亮度。",
+          "Lighting has Screen and Base RGB groups. Brightness updates live. All base zones work together. Settings and the side dial share the same screen brightness."
         ],
         [
           "8 + 8",
@@ -1190,8 +1310,8 @@
         ],
         [
           "4 Gb",
-          "已确认存储空间 4 Gb，运行内存待定。联网、App 绑定、表盘下载和日历授权使用模拟数据，不读取真实密码或账号。",
-          "4 Gb storage. RAM unspecified. Network, binding, downloads and calendar links use demo data only."
+          "存储空间 4 Gb。关于页显示 500 MB 减去本次导入的文件大小。服务未接入时不生成网络、绑定码、授权结果或下载记录。",
+          "4 Gb storage. About shows 500 MB minus imported files. Disconnected services never generate networks, codes, grants or downloads."
         ],
         [
           "03B",
