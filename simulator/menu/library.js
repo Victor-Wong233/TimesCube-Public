@@ -1,4 +1,6 @@
-// TimesVibe 1.17.192 · watchFace, watchFace:add, gallery and gallery:album.
+// TimesVibe 41220003 · FaceManagerChrome, ManagerResourceStack and PathTitle.
+import { faceTabs as tabs } from './face-navigation.js'
+import managerWords from './face-words.json' with { type: 'json' }
 // The layout and touch targets use the same 800 × 1280 design coordinates.
 // The artwork is still rendered by TimesCube on its 600 × 1024 LCD.
 import { lcd, lcdLanguage } from '../locale/catalog.js'
@@ -9,6 +11,7 @@ import {
   faceList,
   faceNames,
   profiles,
+  isPhotoFace,
   filters,
   choices,
   albumCount,
@@ -21,7 +24,8 @@ const sx = 600 / 800,
   sy = 1024 / 1280
 const root = '/timesvibe/global-glass/visible/'
 const icon = '/timesvibe/operation-icons/action/'
-const tabs = [1, 2, 0] // recent, favourites, all
+const words = () => managerWords[lcdLanguage()] ?? managerWords.en
+const tabName = id => id === 1 && cn() ? '最近使用' : lcd(filters[id])
 const tabWidth = 704 / tabs.length
 const dialog = (s) => ['confirmFace', 'photoActions', 'confirmRemove'].includes(s.page)
 const cn = () => lcdLanguage() === 'zh-Hans'
@@ -55,22 +59,6 @@ function material(c, name, x, y, w, h, pad = 24, radius = 32) {
   }
   rectangle(c, x, y, w, h, radius, outline ? null : fill, outline ? '#222' : '#ffffff5a')
 }
-function glyph(c, name, tone, size, x, y) {
-  const image = asset(icon + size + '/' + name + '-' + tone + '.png')
-  if (image) c.drawImage(image, x - size / 2, y - size / 2, size, size)
-  else
-    type(
-      c,
-      { screen: '▣', check: '✓', star: '☆', starFilled: '★', trash: '×', download: '↓' }[name],
-      x,
-      y,
-      size,
-      size,
-      tone === 'inverse' ? 'white' : tone === 'disabled' ? '#888' : '#555',
-      500,
-      'center',
-    )
-}
 function type(c, value, x, y, width, size, color = '#000', weight = 500, align = 'left') {
   c.save()
   c.translate(x, y)
@@ -93,17 +81,32 @@ function preview(c, x, y, w, h, r, draw) {
   c.restore()
 }
 function category(c, s) {
-  const n = faceList(s).length
-  const selected = s.filter
-  const focused = s.page === 'faceFilter' ? s.choice : s.page === 'group' && s.choice === n ? s.filter : null
-  material(c, 'manager-section-navigation-track', 40, 40, 720, 80, 24, 40)
+  const top = s.page === 'faceFilter'
+  const w = words()
+  const action = cn() ? '选择操作' : lcdLanguage() === 'zh-Hant' ? '選擇操作' : w.actions
+  const title = top ? lcd('我的表盘') : s.page === 'group' ? w.browse : action
+  if (top) type(c, title, 400, 56, 720, 28, '#000', 500, 'center')
+  else {
+    const parent = tabName(s.filter)
+    c.save()
+    c.font = '500 28px ' + font
+    const a = c.measureText(parent).width, b = c.measureText(title).width
+    const scale = Math.min(1, 680 / (a + b))
+    const x = 400 + (a - b) * scale / 2
+    type(c, parent, x - 20, 56, a * scale + 1, 28 * scale, '#505050', 500, 'right')
+    const mark = asset('/timesvibe/dec24/path.png')
+    if (mark) c.drawImage(mark, x - 6, 47, 12, 18)
+    else type(c, '›', x, 56, 12, 28, '#858585', 500, 'center')
+    type(c, title, x + 20, 56, b * scale + 1, 28 * scale)
+    c.restore()
+  }
+  material(c, 'manager-section-navigation-track', 40, 110, 720, 80, 24, 40)
   tabs.forEach((id, i) => {
     const x = 48 + tabWidth * i
-    const active = id === focused
-    if (active || id === selected)
-      material(c, 'manager-section-navigation-' + (active ? 'focus' : 'outline'), x, 48, tabWidth, 64)
-    const name = id === 1 && cn() ? '最近使用' : lcd(filters[id])
-    type(c, name, x + tabWidth / 2, 80, tabWidth - 20, 20, active ? 'white' : '#000', 500, 'center')
+    const active = top && id === s.filter
+    if (id === s.filter)
+      material(c, 'manager-section-navigation-' + (active ? 'focus' : 'outline'), x, 118, tabWidth, 64)
+    type(c, tabName(id), x + tabWidth / 2, 150, tabWidth - 16, 26, active ? 'white' : '#000', 500, 'center')
   })
 }
 
@@ -117,38 +120,36 @@ function deck(s, albums) {
     if (s.page === 'faceActions' || s.page === 'confirmFace') current = ids.indexOf(s.pendingFace)
     if (!(current >= 0 && current < ids.length)) current = Math.max(0, ids.indexOf(s.face))
   }
-  const step = albums ? 201.6 : 208
+  const width = albums ? 720 : 680
   const slots = [0, -1, 1, -2, 2].slice(0, Math.min(5, ids.length))
   return slots.map((slot) => {
     const i = wrap(current + slot, ids.length)
     const q = 0.9 ** Math.abs(slot)
-    const cy = 660 + slot * step * (Math.abs(slot) === 2 ? 0.95 : 1)
+    const cy = albums ? 660 + slot * 201.6 * (Math.abs(slot) === 2 ? 0.95 : 1) : 700 + Math.sign(slot) * (Math.abs(slot) === 2 ? 373 : slot ? 195 : 0)
     const height = albums ? 232 : 248
     const y = cy - (height * q) / 2
-    return { i, id: ids[i], q, x: 400 - 360 * q, y, w: 720 * q, h: height * q, height, front: slot === 0 }
+    return { i, id: ids[i], q, x: 400 - width * q / 2, y, w: width * q, h: height * q, height, front: slot === 0 }
   })
 }
 function faceCard(c, s, row, drawFace) {
   const { id, front } = row
-  c.save()
-  const k = 672 / 704
-  c.translate(24, 124 * (1 - k))
-  c.scale(k, k)
-  preview(c, 96, 44, 100, 160, 16, () => drawFace(id))
-  type(c, lcd(faceNames[id]), 244, 124, 328, 32)
+  preview(c, 110, 52, 90, 144, 14, () => drawFace(id))
+  type(c, lcd(faceNames[id]), 243, 124, 311, 30)
+  if (!front || s.page === 'faceFilter' || dialog(s)) return
   const actions = [
-    s.face === id && s.mode === 'faces' ? 'check' : 'screen',
+    s.face === id && s.mode === 'faces' ? 'check' : 'play',
     s.favorites & (1 << id) ? 'starFilled' : 'star',
     'trash',
   ]
-  if (!front || s.page === 'faceFilter') c.globalAlpha *= 0.45
   actions.forEach((name, i) => {
-    const focus = front && s.page === 'faceActions' && i === s.choice
-    const y = 64 + 60 * i
-    if (focus) material(c, 'manager-resource-action-focus', 600, y - 24, 48, 48, 12, 24)
-    glyph(c, name, focus ? 'inverse' : i === 2 && id < profiles.length ? 'disabled' : 'secondary', 32, 624, y)
+    const focus = s.page === 'faceActions' && i === s.choice
+    const y = 68 + 56 * i
+    const disabled = i === 2 && (id < profiles.length || isPhotoFace(id))
+    const tone = focus ? 'inverse' : disabled ? 'disabled' : 'secondary'
+    if (focus) material(c, 'manager-resource-action-focus', 564, y - 23, 46, 46, 12, 23)
+    const image = asset(name === 'play' ? '/timesvibe/dec24/play-' + tone + '.png' : icon + '32/' + name + '-' + tone + '.png')
+    if (image) c.drawImage(image, 572, y - 15, 30, 30)
   })
-  c.restore()
 }
 function albumCard(c, s, row, art, drawPhoto) {
   const i = row.i
@@ -179,8 +180,11 @@ function cards(c, s, art, drawFace, drawPhoto) {
   if (!albums) category(c, s)
   const rows = deck(s, albums)
   if (!rows.length) {
-    type(c, lcd('暂无表盘'), 400, 636, 670, 28, '#000', 500, 'center')
-    type(c, lcd('全部'), 400, 689, 670, 26, '#333', 400, 'center')
+    const favorite = s.filter === 2
+    const image = asset(icon + (favorite ? '32/star-secondary.png' : '40/clock-primary.png'))
+    if (image) c.drawImage(image, 368, 590, 64, 64)
+    type(c, favorite ? words().favoriteEmpty : words().recentEmpty, 400, 701, 680, 30, '#000', 500, 'center')
+    type(c, favorite ? words().favorite : words().recent, 400, 756, 680, 24, '#333', 400, 'center')
   }
   for (const row of rows.reverse()) {
     const focused =
@@ -197,7 +201,7 @@ function cards(c, s, art, drawFace, drawPhoto) {
       (albums ? 'proportional-resource-card-232' : 'manager-resource-card-248') + (focused ? '-focus' : ''),
       0,
       0,
-      720,
+      albums ? 720 : 680,
       row.height,
       24,
       64,
@@ -294,10 +298,10 @@ function paintPopup(c, s, art) {
   if (confirm) {
     const name =
       warning ? lcd(warning) : s.page === 'confirmFace'
-        ? lcd(faceNames[s.pendingFace])
+        ? words().removeQuestion.replace('{name}', lcd(faceNames[s.pendingFace]))
         : art[s.album]?.[s.photoFocus]?.name || lcd('照片')
     type(c, warning ? lcd(pageTitle(s)) : rows[1].name, 400, top + 72, 600, 32, '#000', 600, 'center')
-    if (warning && name.length > 36) {
+    if ((warning || s.page === 'confirmFace') && name.length > 36) {
       const center = Math.floor(name.length / 2)
       const space = name.lastIndexOf(' ', center + 7)
       const cut = space > center - 9 ? space : center
@@ -352,10 +356,20 @@ export function confirmationHit(s, x, y) {
 
 function footer(s) {
   if (s.cursor === 1) return pickHint()
-  if (s.page === 'faceActions') return '↕ · ' + lcd(choices(s)[s.choice]) + ' · ' + back()
-  if (s.page === 'faceFilter') return '↕ ' + lcd('分类') + ' · ' + lcd('确认') + ' · ' + back()
-  if (s.choice >= faceList(s).length) return '↕ · ' + lcd(choices(s)[s.choice]) + ' · ' + back()
-  return cn() ? '↕ 浏览 · 确认操作 · 返回分类' : lcd('旋转选择   ·   按下确认')
+  const w = words(), hant = lcdLanguage() === 'zh-Hant', zh = cn() || hant
+  const count = faceList(s).length
+  const rotate = str => (zh ? hant ? '旋轉' : '旋转' : '↻ ') + str
+  const press = str => w.press + (zh ? '' : ' → ') + str
+  const exit = str => (zh ? '返回' : '↩ ') + str
+  const join = (...parts) => parts.filter(Boolean).join(' · ')
+  if (s.page === 'faceFilter')
+    return join(rotate(zh ? hant ? '切換欄目' : '切换栏目' : w.sections), count > 0 && press(w.browse), exit(w.menu))
+  if (s.page === 'group')
+    return join(count > 1 && rotate(zh ? hant ? '瀏覽' : '浏览' : w.browse), press(w.actions), exit(zh ? hant ? '頂部欄目' : '顶部栏目' : w.sections))
+  const switching = rotate(zh ? hant ? '切換操作' : '切换操作' : w.actions)
+  if (s.choice === 0 && s.face === s.pendingFace && s.mode === 'faces')
+    return join(w.inUse, switching, exit(w.list))
+  return join(switching, press([w.useLabel, lcd(choices(s)[1]), w.reviewDelete][s.choice]), exit(w.list))
 }
 export function paintLibrary(c, s, art, drawFace, drawPhoto) {
   surface(c)
@@ -381,14 +395,11 @@ function hit(x, y, b) {
   return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h
 }
 function chooseTab(s, id, input) {
-  if (s.page !== 'group') input(s, 'back')
-  if (s.page !== 'group') return
-  s.choice = faceList(s).length
+  if (s.page === 'faceActions') input(s, 'back')
+  if (s.page === 'group') input(s, 'back')
+  if (s.page !== 'faceFilter') return
+  input(s, 'turn', tabs.indexOf(id) - tabs.indexOf(s.filter))
   input(s, 'enter')
-  if (s.page === 'faceFilter') {
-    s.choice = id
-    input(s, 'enter')
-  }
 }
 export function libraryTap(s, px, py, input) {
   if (!Number.isFinite(px + py) || px < 0 || py < 0 || px >= 600 || py >= 1024) return
@@ -416,16 +427,20 @@ export function libraryTap(s, px, py, input) {
     }
     return
   }
-  if (s.cursor === 0 && x >= 40 && x < 760 && y >= 34 && y < 126) {
+  if (s.cursor === 0 && x >= 40 && x < 760 && y >= 110 && y < 190) {
     const index = Math.max(0, Math.min(tabs.length - 1, Math.floor((x - 48) / tabWidth)))
     return chooseTab(s, tabs[index], input)
   }
 
   const albums = s.cursor === 1
   const rows = deck(s, albums)
-  if (!rows.length && Math.abs(y - 660) < 90) return chooseTab(s, 0, input)
   const row = rows.find((r) => hit(x, y, r))
   if (!row) return
+  if (!albums && s.page === 'faceFilter') {
+    input(s, 'enter')
+    s.choice = row.i
+    return
+  }
   if (albums) {
     s.choice = row.i
     return input(s, 'enter')
@@ -436,10 +451,9 @@ export function libraryTap(s, px, py, input) {
     return
   }
   // The three icons share the same scale and centre as the visible rail.
-  const action = Math.round((y - 660) / ((60 * 672) / 704)) + 1
-  const onRail = Math.abs(x - (40 + 24 + (624 * 672) / 704)) <= 48
-  if (onRail && (action < 0 || action > 2 || (action === 2 && row.id < profiles.length))) return
-  if (s.page === 'faceFilter') input(s, 'back')
+  const action = Math.round((y - 700) / 56) + 1
+  const onRail = Math.abs(x - 647) <= 40
+  if (onRail && (action < 0 || action > 2 || (action === 2 && (row.id < profiles.length || isPhotoFace(row.id))))) return
   if (s.page === 'group') {
     s.choice = row.i
     input(s, 'enter')

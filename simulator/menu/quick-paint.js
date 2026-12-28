@@ -29,7 +29,7 @@ function geometry(index, position) {
   const w = (200 * scale + 2 * edge) * X
   const h = (320 * scale + 2 * edge) * Y
   const cy = 512 + Math.sign(index - position) * offset * Y
-  const artH = h - inset * 2 * Y
+  const artH = d < 1 ? 409.6 * (1 - d) + d * (320 * slots[1][1] + 2 * slots[1][2] - 2 * slots[1][5]) * Y : h - inset * 2 * Y
   const artW = (artH * 600) / 1024
   return {
     index,

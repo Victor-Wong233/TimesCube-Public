@@ -5,7 +5,8 @@ export const menu = ['我的表盘', '相簿管理', '灯光控制', '实用工�
 export const profiles = ['星环', '深潜', '分秒', '暮峰', '弦波', '日晷']
 export const scenes = ['透明陈列', '赛博鱼缸', '浮空生态']
 const legacyFaces = ['极光', '蓝调', '晨光', '墨色', '流沙', '霓虹']
-export const faceNames = [...profiles, ...legacyFaces]
+export const faceNames = [...profiles, ...legacyFaces, '光影时钟', '方寸时光', '日光手记', '宽景时钟']
+export const isPhotoFace = id => Number.isInteger(id) && id >= 12 && id <= 15
 export const filters = ['全部', '最近', '收藏']
 export const colors = ['琥珀', '暖白', '冷白', '薄荷', '冰蓝', '薰衣草', '樱粉']
 export const lightModes = ['静态灯光', '动态灯效']
@@ -100,7 +101,7 @@ export const groups = [
   settings.flatMap(([, items]) => items),
 ]
 export const installed = (s) =>
-  faceNames.map((_, i) => i).filter((i) => i < profiles.length || s.downloads & (1 << i))
+  faceNames.map((_, i) => i).filter((i) => isPhotoFace(i) || i < profiles.length || s.downloads & (1 << i))
 export function faceList(s) {
   const all = installed(s)
   if (s.filter === 1)
@@ -166,7 +167,7 @@ export function choices(s) {
       return [
         '应用',
         s.favorites & (1 << s.pendingFace) ? '取消收藏' : '收藏',
-        ...(s.pendingFace >= profiles.length ? ['移除'] : []),
+        ...(s.pendingFace >= profiles.length && !isPhotoFace(s.pendingFace) ? ['移除'] : []),
       ]
     case 'confirmFace':
       return ['取消', '移除']

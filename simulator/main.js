@@ -130,7 +130,8 @@ let s = createState(
 )
 const previews = ['faces', 'albums', 'lights', 'tools', 'settings']
 const previewIndex = previews.indexOf(preview)
-const menuPreview = preview === 'menu' || previewIndex >= 0
+const photoPreview = preview === 'photo-face'
+const menuPreview = photoPreview || preview === 'menu' || previewIndex >= 0
 if (setupPreview) s.deviceLanguage = 'zh-Hans'
 if (
   setupPreview ||
@@ -139,9 +140,13 @@ if (
   startSetup(s)
 if (menuPreview) {
   s.shell = false
-  input(s, 'enter')
+  s.page = 'menu'
   s.cursor = Math.max(0, previewIndex)
   if (previewIndex >= 0) input(s, 'enter')
+  if (photoPreview) {
+    Object.assign(s,{mode:'faces',face:12,page:'show',on:true,screenAwake:true})
+    input(s,'enter')
+  }
 }
 const motion = createMenuMotion(drawLCD)
 const load = (src) => Object.assign(new Image(), { src })
@@ -149,7 +154,8 @@ const album = load('/art/album.png')
 const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ img: album, name, slice, received: slice, captured: [2, 0, 1][slice], shuffle: [1, 2, 0][slice] }))
 let photoSequence = 0, sortedBy = ''
 let imported = []
-const art = { samples, imported, photos: samples, orbit: load('/art/orbit.png'), frame }
+const widgetLists = () => Object.fromEntries([13,14,15].map(id=>[id,[...samples]]))
+const art = { privatePhotos: widgetLists(), samples, imported, photos: samples, orbit: load('/art/orbit.png'), frame }
 let paused = false
 const space = () => s.mode === 'chamber'
 function optionGroup(id, key) {
@@ -323,6 +329,7 @@ function library() {
   const faces = s.mode === 'faces'
   $('faces').setAttribute('aria-pressed', faces)
   $('photos').setAttribute('aria-pressed', s.mode === 'photos')
+  $('uploadWidget').hidden = !faces || s.face < 13
   if (space()) {
     cards = []
     return
@@ -456,6 +463,15 @@ function zoom(value) {
 }
 function schedule() {
   clearTimeout(slide)
+  const book = s.photoBooks?.[12]
+  if (s.mode==='faces' && s.face===12 && book?.photo===null && s.interval && !s.quick &&
+      s.on && s.screenAwake && s.page==='show' && !hasDialog() && art[book.album]?.length>1) {
+    slide=setTimeout(()=>{
+      s.slideIndex=((s.slideIndex || 0)+1)%art[book.album].length
+      drawLCD()
+      schedule()
+    },s.interval*1000)
+  }
   if (s.interval && s.mode === 'photos' && s.on && s.screenAwake && s.page === 'show' && !hasDialog())
     slide = setTimeout(() => send('turn', 1, true), s.interval * 1000)
 }
@@ -494,7 +510,14 @@ function sync() {
   // Dropping the old array also isolates any decode still in flight.
   if (s.discardImports) {
     imported = []
+    art.privatePhotos = widgetLists()
     delete s.discardImports
+    cards = []
+  }
+  if (s.removeAlbum) {
+    imported = []
+    if(s.photoBooks[12]?.album==='imported') delete s.photoBooks[12]
+    delete s.removeAlbum
     cards = []
   }
   if (s.removeIndex !== undefined) {
@@ -502,17 +525,28 @@ function sync() {
     delete s.removeIndex
     cards = []
   }
+  if (s.photoBooks?.[12] !== s.lastBook) {
+    s.lastBook=s.photoBooks?.[12]
+    s.slideIndex=0
+  }
   const sort = [s.photoOrder, s.reverseOrder, imported.length, photoSequence].join('/')
   if (sortedBy !== sort) {
     const active = s.source === 'imported' ? imported : samples
     const current = active[s.photo]
+    const shared = s.photoBooks?.[12]
+    const selected = shared && shared.photo != null && (shared.album==='samples'?samples:imported)[shared.photo]
     for (const list of [samples, imported]) orderPhotos(list, s)
+    if(selected) shared.photo = (shared.album==='samples'?samples:imported).indexOf(selected)
     if (current) s.photo = active.indexOf(current)
     cards = []
     sortedBy = sort
   }
   s.importCount = imported.length
   s.importBytes = imported.reduce((sum, file) => sum + file.bytes, 0)
+  for (const [id,list] of Object.entries(art.privatePhotos)) {
+    s.privateCounts[id] = list.length
+    for(const file of list) s.importBytes += file.bytes || 0
+  }
   art.imported = imported
   const list = s.source === 'imported' && imported.length ? imported : samples
   if (art.photos !== list) cards = []
@@ -616,17 +650,27 @@ function showAlbum(list, index = 0) {
 $('mine').onclick = () => showAlbum(imported)
 $('samples').onclick = () => showAlbum(samples)
 $('remove').onclick = () => {
-  imported.splice(s.photo, 1)
+  removeImported(s.photo)
   if (imported.length) showAlbum(imported, Math.min(s.photo, imported.length - 1))
   else showAlbum(samples)
 }
-$('import').onclick = () => $('files').click()
+function removeImported(index) {
+  imported.splice(index,1)
+  const book=s.photoBooks[12]
+  if (book?.album!=='imported') return
+  if (!imported.length) delete s.photoBooks[12]
+  else if (book.photo!=null) book.photo=Math.min(imported.length-1,book.photo-Number(book.photo>index))
+}
+let uploadId
+$('import').onclick = () => { uploadId=null; $('files').click() }
+$('uploadWidget').onclick = () => { uploadId=s.face; $('files').click() }
 $('files').onchange = async (e) => {
   const files = Array.from(e.target.files)
   e.target.value = ''
   $('import').disabled = true
   $('remove').disabled = true
-  const target = imported
+  const id=uploadId
+  const target = id ? art.privatePhotos[id] : imported
   const first = target.length
   let failed = 0
   for (const file of files) {
@@ -650,6 +694,10 @@ $('files').onchange = async (e) => {
     } finally {
       URL.revokeObjectURL(url)
     }
+  }
+  if (id && target === art.privatePhotos[id] && target.length>first) {
+    cards=[]
+    sync()
   }
   if (target === imported && target.length > first) showAlbum(target, first)
   $('import').disabled = false
@@ -921,6 +969,7 @@ function tryCase(example) {
     s,
     paused,
     imported,
+    privatePhotos: art.privatePhotos,
     camera: product?.capture(),
     ruler: ruler.suspend(),
     photos: art.photos,
@@ -936,6 +985,7 @@ function tryCase(example) {
   if (focusing) focus()
   paused = false
   s = example.state
+  art.privatePhotos=widgetLists()
   imported = []
   art.photos = samples
   cards = []
@@ -951,6 +1001,7 @@ function restore() {
   session = null
   ;({ s, imported, paused, layers, orbit, customZoom, panX, panY } = prev)
   $('angle').value = prev.angle
+  art.privatePhotos=prev.privatePhotos
   art.photos = prev.photos
   cards = []
   if (focusing !== prev.focusing) focus()
@@ -1045,15 +1096,15 @@ for (const family of ['OPPO Sans 4.0', 'TimesVibe Chick Digits']) {
 const reducedGlobe = matchMedia('(prefers-reduced-motion: reduce)')
 setInterval(() => {
   if (document.hidden || !s.on || !s.screenAwake || reducedGlobe.matches) return
-  if (s.page === 'language' || (s.page === 'setup' && s.setup.step === 'language')) drawLCD()
+  if (s.page === 'language' || (s.page === 'setup' && ['language','success'].includes(s.setup.step))) drawLCD()
 }, 50)
 setInterval(() => {
   if (document.hidden || !s.on) return
   const before = s.downloads
   const quick = s.quick
-  const connecting = s.page === 'setup' && s.setup.step === 'detail'
+  const connecting = s.page === 'setup' && ['success','detail'].includes(s.setup.step)
   if (tick(s)) {
-    if ((connecting && s.page !== 'setup') || quick || before !== s.downloads || (s.page === 'setup' && !s.setup.scanning && s.setup.step !== 'detail')) sync()
+    if ((connecting && s.page !== 'setup') || quick || before !== s.downloads || (s.page === 'setup' && !s.setup.scanning && !['success','detail'].includes(s.setup.step))) sync()
     else drawLCD()
   }
 }, 80)

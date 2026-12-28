@@ -29,9 +29,8 @@ export function provision(s, name) {
   s.networkName = name
   if (s.page !== 'setup' || s.setup.step === 'language') return
   if (name && !s.setup.fromSettings) {
-    s.welcomed = true
-    s.page = 'show'
-    delete s.setup
+    s.feedback = ''
+    s.setup = {step:'success', started:Date.now(), focus:0}
   } else network(s)
 }
 function scan(s) {
@@ -51,12 +50,22 @@ function finish(s, result) {
 export function scanTick(s, now) {
   const q = s.setup
   if (s.page !== 'setup') return false
+  if (q.step === 'success') {
+    if (!s.screenAwake) { q.started = now; return false }
+    if (now - q.started >= 3000) {
+      s.welcomed = true
+      s.page = 'show'
+      delete s.setup
+    }
+    return true
+  }
   if (q.step === 'detail') return finish(s, detailTick(s, now))
   if (!q.scanning) return false
   if (now >= q.ready) Object.assign(q, {scanning:false, scanned:true, results:nearby(q.count)})
   return true
 }
 export function setupView(s) {
+  if (s.setup.step === 'success') return {actions: []}
   if (s.setup.step === 'language') return languageView(s)
   if (s.networkName && s.networkItem?.[0] !== s.networkName)
     s.networkItem = nearby(36).find(item => item[0] === s.networkName)
@@ -64,6 +73,7 @@ export function setupView(s) {
 }
 export function setupInput(s, action, delta = 1) {
   const q = s.setup
+  if (q.step === 'success') return
   if (q.step === 'language') {
     const code = languageInput(s, action, delta)
     if (code) {
@@ -123,6 +133,7 @@ export function setupInput(s, action, delta = 1) {
   }
 }
 export function setupTap(s, x, y) {
+  if (s.setup.step === 'success') return
   const hit = r => !r.hidden && Math.abs(x - r.x) < r.width / 2 && Math.abs(y - r.y) < r.height / 2
   if (s.setup.step === 'language') {
     const code = languageTap(s, hit)

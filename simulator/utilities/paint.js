@@ -1,3 +1,4 @@
+import { paintHint } from '../menu/dynamic-hints.js'
 import { asset, font, header, surface } from '../menu/vibe.js'
 import { controls, visibleRecords } from './layout.js'
 import { duration, elapsed, settle, timeText } from './timers.js'
@@ -293,16 +294,9 @@ export function paintTool(c, s, now = Date.now()) {
   else if (['pomodoro', 'countdown'].includes(t.route) && !t.edit && t.view !== 'settings')
     timer(c, t, now, tr, zh, buttons)
   else subpage(c, s, now, tr, lang, buttons)
-  if (!calendarGrid && t.route !== 'scoreboard' && !buttons.some((r) => r.y > 900))
-    text(
-      c,
-      zh ? '旋转选择 · 按压进入 · ↩ 返回' : tr('hint') + ' · ↩ ' + tr('back'),
-      300,
-      979,
-      15,
-      528,
-      muted,
-      400,
-    )
+  if (!calendarGrid && !buttons.some((r) => r.y > 900)) {
+    const key = buttons[t.focus]?.key
+    paintHint(c, s, key ? {key, text:tr(key)} : null)
+  }
   c.restore()
 }

@@ -18,8 +18,8 @@ const paths = [
   ],
   [
     ['首次使用', '确认语言 → Wi-Fi → 跳过 → 星环主页', 'First use', 'Confirm language → setup or skip → Orbit'],
-    ['主页 / 快切', '打开主菜单，放弃尚未应用的目标。表盘和摆件定位我的表盘，照片定位相簿管理', 'Home / preview', 'Open menu and drop pending changes. Faces and objects focus My faces. Photos focus Albums'],
-    ['网格 / 表盘', '预览 → 操作 → 应用，移除需再次确认', 'Library', 'Preview → actions → apply. Confirm removals'],
+    ['主页 / 快切', '普通表盘和摆件打开主菜单。快切选中照片表盘时应用并进入对应相簿', 'Home / preview', 'Open menu. On photo face preview, apply and open its album'],
+    ['网格 / 表盘', '操作 → 查看或应用，移除需再次确认', 'Library', 'Actions → preview or apply. Confirm removals'],
     ['计时工具', '执行所选操作，如开始、暂停或继续', 'Timers', 'Run selected action such as start, pause or resume'],
     ['菜单 / 选项', '进入功能或应用选择', 'Menus', 'Open item or apply selection'],
     ['亮度 / 开关', '按下保留亮度。底座开关行直接切换 RGB', 'Levels / switch', 'Press to keep brightness. Toggle RGB on its switch row'],
@@ -37,6 +37,7 @@ const paths = [
     ['设置页', '取消未确认的单位或系统操作，返回原行', 'Settings', 'Discard pending units or system actions and return to the same row'],
     ['菜单', '返回原展示页', 'Menu', 'Restore previous display'],
     ['照片', '返回上次表盘', 'Photos', 'Return to last face'],
+    ['照片表盘','预览返回不改图，逐层回到表盘，再返回进入主菜单','Photo faces','Back leaves preview unchanged. Back from face opens menu'],
     ['表盘 / 摆件', '停留在当前页，返回不撤销快切', 'Face / object', 'Stay on the home screen. Back does not undo a quick switch'],
   ],
   [

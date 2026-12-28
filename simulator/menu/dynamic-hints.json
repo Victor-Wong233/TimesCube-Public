@@ -1,0 +1,211 @@
+{
+  "zh-Hans": {
+    "menu": "旋转选择 · 按下进入 · 返回表盘",
+    "on": "按下开启",
+    "off": "按下关闭",
+    "adjust": "按下调节",
+    "editing": "旋转调节 · 按下或返回完成",
+    "duration": "按下调整时间",
+    "score": "按下修改分数",
+    "press": "按下旋钮{action}",
+    "save": "旋转调整 · 按压保存 · 返回取消"
+  },
+  "zh-Hant": {
+    "menu": "旋轉選擇 · 按下進入 · 返回錶盤",
+    "on": "按下開啟",
+    "off": "按下關閉",
+    "adjust": "按下調整",
+    "editing": "旋轉調整 · 按下或返回完成",
+    "duration": "按下調整時間",
+    "score": "按下修改分數",
+    "press": "按下旋鈕{action}",
+    "save": "旋轉調整 · 按壓儲存 · 返回取消"
+  },
+  "en": {
+    "menu": "Turn to select · Press to open · Back to clock",
+    "on": "Press to enable",
+    "off": "Press to disable",
+    "adjust": "Press to adjust",
+    "editing": "Turn to adjust · Press or go back to finish",
+    "duration": "Press to set time",
+    "score": "Press to edit score",
+    "press": "Press the dial: {action}",
+    "save": "Rotate to adjust · Press to save · Back to cancel"
+  },
+  "ja": {
+    "menu": "回して選択・押して開く・戻ると時計へ",
+    "on": "押してオン",
+    "off": "押してオフ",
+    "adjust": "押して調整",
+    "editing": "回して調整・押すか戻ると完了",
+    "duration": "押して時間を調整",
+    "score": "押して得点を編集",
+    "press": "ダイヤルを押す：{action}",
+    "save": "回して調整 · 押して保存 · 戻るで取消"
+  },
+  "de": {
+    "menu": "Drehen: wählen · Drücken: öffnen · Zurück zur Uhr",
+    "on": "Drücken: aktivieren",
+    "off": "Drücken: deaktivieren",
+    "adjust": "Drücken: einstellen",
+    "editing": "Drehen: ändern · Drücken oder zurück: fertig",
+    "duration": "Drücken: Zeit einstellen",
+    "score": "Drücken: Punkte ändern",
+    "press": "Drehknopf drücken: {action}",
+    "save": "Drehen zum Ändern · Drücken zum Speichern · Zurück zum Abbrechen"
+  },
+  "fr": {
+    "menu": "Tourner pour choisir · Appuyer pour ouvrir · Retour au cadran",
+    "on": "Appuyer pour activer",
+    "off": "Appuyer pour désactiver",
+    "adjust": "Appuyer pour régler",
+    "editing": "Tourner pour régler · Appuyer ou revenir pour valider",
+    "duration": "Appuyer pour régler le temps",
+    "score": "Appuyer pour modifier le score",
+    "press": "Appuyez sur la molette : {action}",
+    "save": "Tourner pour régler · Appuyer pour enregistrer · Retour pour annuler"
+  },
+  "es": {
+    "menu": "Gira para elegir · Pulsa para abrir · Atrás al reloj",
+    "on": "Pulsa para activar",
+    "off": "Pulsa para desactivar",
+    "adjust": "Pulsa para ajustar",
+    "editing": "Gira para ajustar · Pulsa o vuelve para terminar",
+    "duration": "Pulsa para ajustar el tiempo",
+    "score": "Pulsa para editar el marcador",
+    "press": "Pulse el mando: {action}",
+    "save": "Girar para ajustar · Pulsar para guardar · Atrás para cancelar"
+  },
+  "it": {
+    "menu": "Ruota per scegliere · Premi per aprire · Torna al quadrante",
+    "on": "Premi per attivare",
+    "off": "Premi per disattivare",
+    "adjust": "Premi per regolare",
+    "editing": "Ruota per regolare · Premi o torna indietro per finire",
+    "duration": "Premi per regolare il tempo",
+    "score": "Premi per modificare il punteggio",
+    "press": "Premi la manopola: {action}",
+    "save": "Ruota per regolare · Premi per salvare · Indietro per annullare"
+  },
+  "pt": {
+    "menu": "Rode para escolher · Prima para abrir · Voltar ao relógio",
+    "on": "Prima para ativar",
+    "off": "Prima para desativar",
+    "adjust": "Prima para ajustar",
+    "editing": "Rode para ajustar · Prima ou volte para concluir",
+    "duration": "Prima para ajustar o tempo",
+    "score": "Prima para editar o resultado",
+    "press": "Prima o seletor: {action}",
+    "save": "Rodar para ajustar · Premir para guardar · Voltar para cancelar"
+  },
+  "ru": {
+    "menu": "Вращение — выбор · Нажатие — вход · Назад к часам",
+    "on": "Нажмите для включения",
+    "off": "Нажмите для выключения",
+    "adjust": "Нажмите для настройки",
+    "editing": "Вращайте для настройки · Нажатие или назад — готово",
+    "duration": "Нажмите для настройки времени",
+    "score": "Нажмите для изменения счёта",
+    "press": "Нажмите регулятор: {action}",
+    "save": "Поверните для настройки · Нажмите для сохранения · Назад для отмены"
+  },
+  "uk": {
+    "menu": "Обертання — вибір · Натискання — вхід · Назад до годинника",
+    "on": "Натисніть для ввімкнення",
+    "off": "Натисніть для вимкнення",
+    "adjust": "Натисніть для зміни",
+    "editing": "Обертайте для зміни · Натискання або назад — готово",
+    "duration": "Натисніть для зміни часу",
+    "score": "Натисніть для зміни рахунку",
+    "press": "Натисніть регулятор: {action}",
+    "save": "Оберніть для зміни · Натисніть для збереження · Назад для скасування"
+  },
+  "ko": {
+    "menu": "돌려서 선택 · 눌러서 열기 · 뒤로 가면 시계",
+    "on": "눌러서 켜기",
+    "off": "눌러서 끄기",
+    "adjust": "눌러서 조절",
+    "editing": "돌려서 조절 · 누르거나 뒤로 가면 완료",
+    "duration": "눌러서 시간 조절",
+    "score": "눌러서 점수 편집",
+    "press": "다이얼 누르기: {action}",
+    "save": "돌려 조정 · 눌러 저장 · 뒤로 취소"
+  },
+  "th": {
+    "menu": "หมุนเพื่อเลือก · กดเพื่อเปิด · ย้อนกลับไปหน้าปัด",
+    "on": "กดเพื่อเปิด",
+    "off": "กดเพื่อปิด",
+    "adjust": "กดเพื่อปรับ",
+    "editing": "หมุนเพื่อปรับ · กดหรือย้อนกลับเพื่อจบ",
+    "duration": "กดเพื่อปรับเวลา",
+    "score": "กดเพื่อแก้คะแนน",
+    "press": "กดปุ่มหมุน: {action}",
+    "save": "หมุนเพื่อปรับ · กดเพื่อบันทึก · ย้อนกลับเพื่อยกเลิก"
+  },
+  "vi": {
+    "menu": "Xoay để chọn · Nhấn để mở · Quay lại mặt đồng hồ",
+    "on": "Nhấn để bật",
+    "off": "Nhấn để tắt",
+    "adjust": "Nhấn để chỉnh",
+    "editing": "Xoay để chỉnh · Nhấn hoặc quay lại để xong",
+    "duration": "Nhấn để chỉnh giờ",
+    "score": "Nhấn để sửa điểm",
+    "press": "Nhấn núm xoay: {action}",
+    "save": "Xoay để chỉnh · Nhấn để lưu · Quay lại để hủy"
+  },
+  "tr": {
+    "menu": "Çevir: seç · Bas: aç · Geri: saat",
+    "on": "Bas: aç",
+    "off": "Bas: kapat",
+    "adjust": "Bas: ayarla",
+    "editing": "Çevir: ayarla · Bas veya geri dön: bitir",
+    "duration": "Bas: zamanı ayarla",
+    "score": "Bas: puanı düzenle",
+    "press": "Düğmeye basın: {action}",
+    "save": "Ayarlamak için çevir · Kaydetmek için bas · İptal için geri"
+  },
+  "pl": {
+    "menu": "Obróć, aby wybrać · Naciśnij, aby otworzyć · Wróć do zegara",
+    "on": "Naciśnij, by włączyć",
+    "off": "Naciśnij, by wyłączyć",
+    "adjust": "Naciśnij, by ustawić",
+    "editing": "Obróć, by zmienić · Naciśnij lub wróć, by zakończyć",
+    "duration": "Naciśnij, by ustawić czas",
+    "score": "Naciśnij, by zmienić wynik",
+    "press": "Naciśnij pokrętło: {action}",
+    "save": "Obróć, aby ustawić · Naciśnij, aby zapisać · Wstecz, aby anulować"
+  },
+  "id": {
+    "menu": "Putar untuk memilih · Tekan untuk membuka · Kembali ke jam",
+    "on": "Tekan untuk mengaktifkan",
+    "off": "Tekan untuk menonaktifkan",
+    "adjust": "Tekan untuk mengatur",
+    "editing": "Putar untuk mengatur · Tekan atau kembali untuk selesai",
+    "duration": "Tekan untuk mengatur waktu",
+    "score": "Tekan untuk mengedit skor",
+    "press": "Tekan kenop: {action}",
+    "save": "Putar untuk menyesuaikan · Tekan untuk menyimpan · Kembali untuk batal"
+  },
+  "sv": {
+    "menu": "Vrid för att välja · Tryck för att öppna · Tillbaka till klockan",
+    "on": "Tryck för att slå på",
+    "off": "Tryck för att stänga av",
+    "adjust": "Tryck för att justera",
+    "editing": "Vrid för att justera · Tryck eller gå tillbaka för att avsluta",
+    "duration": "Tryck för att ställa in tid",
+    "score": "Tryck för att ändra poäng",
+    "press": "Tryck på ratten: {action}",
+    "save": "Vrid för att ändra · Tryck för att spara · Tillbaka för att avbryta"
+  },
+  "da": {
+    "menu": "Drej for at vælge · Tryk for at åbne · Tilbage til uret",
+    "on": "Tryk for at aktivere",
+    "off": "Tryk for at deaktivere",
+    "adjust": "Tryk for at justere",
+    "editing": "Drej for at justere · Tryk eller gå tilbage for at afslutte",
+    "duration": "Tryk for at indstille tid",
+    "score": "Tryk for at ændre point",
+    "press": "Tryk på drejeknappen: {action}",
+    "save": "Drej for at justere · Tryk for at gemme · Tilbage for at annullere"
+  }
+}

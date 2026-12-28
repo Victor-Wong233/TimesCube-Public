@@ -10,14 +10,14 @@ export const controlRules = [
     '主旋钮 · 按压',
     'Press dial',
     'Enter',
-    '确认语言和 Wi-Fi 选择。主页按下打开菜单，丢弃尚未应用的快切目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。',
-    'Confirm setup. Press on home to open the menu and drop pending previews. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row.',
+    '确认语言和 Wi-Fi 选择。普通主页按下打开菜单。照片表盘按下进入相簿，快切中先应用目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。',
+    'Confirm setup. Press for menu. Photo faces open their album, applying a pending photo preview first. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row.',
   ],
   [
     '返回键',
     'Back',
     'Esc / ⌫',
-    '逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和单位。确认框默认取消。照片回表盘，番茄钟离页结束。Esc 优先关弹窗。',
+    '逐层返回，主页快切不撤销。保留亮度，取消未确认的颜色、灯光类型、效果和单位。确认框默认取消。照片回表盘，照片表盘返回主菜单，番茄钟离页结束。Esc 优先关弹窗。',
     'Go up one level. Back does not undo a quick switch. Keep brightness and discard pending colour, type, effect or unit. Dialogs default to Cancel. Photos return to clock. Exit ends Pomodoro. Esc closes dialogs first.',
   ],
   [
