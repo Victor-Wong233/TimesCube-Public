@@ -1,0 +1,259 @@
+// TimesVibe 41220003 · PhotoAlbum, galleryPhotoActions and components.photoAlbum.
+// One navigation frame owns the preview. Only an explicit use action edits the binding.
+import { lcd, lcdLanguage } from '../locale/catalog.js'
+import { surface, label, font, header, rectangle, asset, panel } from './vibe.js'
+import words, { galleryWords } from './photo-words.js'
+
+export const photoWords = (locale = lcdLanguage()) => words[locale] || words.en
+const albums = ['samples', 'imported']
+const albumName = key => lcd(key === 'samples' ? '示例' : '本机照片')
+const count = (s, q) => q.album === 'private' ? s.privateCounts?.[q.id] ?? 0
+  : q.album === 'samples' ? 3 : s.importCount || 0
+const clamp = (n, total) => Math.max(0, Math.min(total - 1, n || 0))
+
+export function openPhoto(s, id = s.face) {
+  const book = s.photoBooks?.[id]
+  const album = id === -1 ? s.album : id === 12 ? book?.album ?? 'samples' : 'private'
+  const q = { id, album, covers: id === 12, index: 0, option: 0 }
+  q.index = clamp(id === -1 ? s.photoFocus : book?.photo ?? (id - 12) % 3, count(s, q))
+  s.page = 'photoFlow'
+  s.photoFlow = q
+  delete s.quick
+}
+function close(s, page) {
+  delete s.photoFlow
+  s.page = page
+}
+function back(s, q) {
+  if (q.confirm) delete q.confirm
+  else if (q.menu) q.menu = false
+  else if (q.view) q.view = false
+  else if (q.id === 12 && !q.covers) q.covers = true
+  else if (q.id === -1) {
+    s.choice = Number(q.album === 'imported')
+    s.photoFocus = q.index
+    s.cursor = 1
+    close(s, 'group')
+  } else close(s, 'show')
+}
+function apply(s, q) {
+  s.photoBooks = { ...s.photoBooks, [q.id]: { album: q.album, photo: q.covers ? null : q.index } }
+  s.face = q.id
+  s.mode = 'faces'
+  s.photo = q.covers ? 0 : q.index
+  if (q.album !== 'private') s.source = q.album
+  close(s, 'show')
+}
+function remove(s, q) {
+  if (q.album !== 'imported') return
+  const all = q.option === 3
+  const remaining = all ? 0 : Math.max(0, s.importCount - 1)
+  if (all) s.removeAlbum = true
+  else s.removeIndex = q.index
+  const adjust = i => clamp(i > q.index ? i - 1 : i, remaining)
+  if (s.source === 'imported') {
+    s.photo = adjust(s.photo)
+    if (!remaining) s.source = 'samples'
+  }
+  const book = s.photoBooks?.[12]
+  if (book?.album === 'imported') {
+    if (!remaining) delete s.photoBooks[12]
+    else if (book.photo != null) book.photo = adjust(book.photo)
+  }
+  s.importCount = remaining
+  q.index = adjust(q.index)
+  q.menu = false
+  delete q.confirm
+}
+function options(q) {
+  const w = photoWords()
+  const gallery = galleryWords[lcdLanguage()] || galleryWords.en
+  if (q.confirm) return gallery.slice(8)
+  if (q.id !== -1) return q.covers ? [w[8],w[9]] : [w[10],w[11]]
+  return gallery.slice(0,q.album === 'imported' ? 4 : 2)
+}
+export function photoInput(s, action, delta = 1) {
+  const q = s.photoFlow
+  if (!q) return
+  const total = count(s, q)
+  q.index = clamp(q.index, total)
+  if (action === 'back') return back(s,q)
+  if (q.view) {
+    if (action === 'enter') q.view = false
+    return
+  }
+  if (action === 'turn') {
+    if (q.confirm) q.confirm.focus = clamp(q.confirm.focus + delta, 2)
+    else if (q.menu) q.option = clamp(q.option + delta, total ? options(q).length : 1)
+    else if (q.covers) q.album = albums[clamp(albums.indexOf(q.album) + delta, albums.length)]
+    else q.index = clamp(q.index + delta, total)
+    return
+  }
+  if (action !== 'enter') return
+  if (!q.menu) {
+    if (q.covers || total) { q.menu = true; q.option = 0 }
+    return
+  }
+  if (q.confirm) {
+    if (q.confirm.focus) remove(s,q)
+    else delete q.confirm
+    return
+  }
+  if (!total && (!q.covers || q.option)) return
+  if (q.id === -1 && q.option > 1) {
+    q.confirm = { focus: 0 }
+    return
+  }
+  q.menu = false
+  if (q.id === -1) {
+    if (q.option) q.view = true
+    else {
+      s.source = q.album
+      s.photo = q.index
+      s.mode = 'photos'
+      close(s,'show')
+    }
+  } else if (q.option) apply(s,q)
+  else if (q.covers) {
+    q.covers = false
+    const book = s.photoBooks?.[q.id]
+    q.index = clamp(book?.album === q.album ? book.photo : 0, total)
+  } else q.view = true
+}
+
+function cells(s,q) {
+  if (q.covers) return albums.map((key,i) => ({key,x:58 + i*180,y:118,w:124,h:198}))
+  const start = Math.floor(q.index / 25) * 25
+  return Array.from({length:Math.min(25,count(s,q)-start)}, (_,i) =>
+    ({key:start+i,x:39 + i%5*108,y:142 + Math.floor(i/5)*162,w:90,h:144}))
+}
+function dialog(q) {
+  const choices = options(q)
+  const h = q.confirm ? 240 : 30 + choices.length*66
+  const top = 512 - h/2
+  return { top,h,rows:choices.map((text,i) => ({text,i,
+    x:q.confirm ? 54+i*255 : 54,y:q.confirm ? top+h-78 : top+18+i*66,
+    w:q.confirm ? 237 : 492,h:60})) }
+}
+export function photoTap(s,x,y) {
+  const q = s.photoFlow
+  const contains = r => x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h
+  if (q.menu) {
+    const row = dialog(q).rows.find(contains)
+    if (!row) return back(s,q)
+    if (q.confirm) q.confirm.focus = row.i
+    else if (row.i && !count(s,q)) return
+    else q.option = row.i
+  } else if (q.view || (x<96 && y<106)) return back(s,q)
+  else {
+    const cell = cells(s,q).find(r => contains({...r,h:r.h+(q.covers?56:0)}))
+    if (!cell) return
+    if (q.covers) q.album = cell.key
+    else q.index = cell.key
+  }
+  photoInput(s,'enter')
+}
+
+// Keep source pixels square, even when original photo and widget have different ratios.
+function picture(c,item,x,y,w,h,r) {
+  rectangle(c,x,y,w,h,r,'#ededed')
+  const img = item?.img
+  const iw = img?.naturalWidth ?? img?.width
+  const ih = img?.naturalHeight ?? img?.height
+  if (!iw || !ih) return
+  const sw = item.slice === undefined ? iw : Math.floor(iw/3)-4
+  const left = item.slice === undefined ? 0 : Math.round(item.slice*iw/3)+2
+  const scale = Math.max(w/sw,h/ih)
+  c.save()
+  c.clip()
+  c.drawImage(img,left,0,sw,ih,x+(w-sw*scale)/2,y+(h-ih*scale)/2,sw*scale,ih*scale)
+  c.restore()
+}
+function title(c,q,w,pages) {
+  header(c,'')
+  const parts = q.id===-1 ? [w[6],albumName(q.album),w[7]]
+    : q.covers ? [w[1],w[2]]
+    : [w[1], q.id===12 ? w[2] : q.id===13 ? w[3] : (q.id===14?'3:4 ':'16:9 ')+w[4], w[5]]
+  c.save()
+  c.font = '500 21px '+font
+  const widths = parts.map(t=>c.measureText(t).width)
+  const mark=asset('/timesvibe/dec24/path.png')
+  c.translate(99,62)
+  const scale = Math.min(1,(pages>1?395:471)/widths.reduce((a,b)=>a+b+30,-30))
+  c.scale(scale,scale)
+  let x = 0
+  parts.forEach((text,i)=>{
+    if (i && mark) c.drawImage(mark,x-19.5,-6.75,9,13.5)
+    else if (i) label(c,'›',x-15,0,16,21,'#858585',500,'center')
+    label(c,text,x,0,widths[i]+1,21,i===parts.length-1?'#111':'#505050')
+    x+=widths[i]+30
+  })
+  c.restore()
+  if(pages>1) label(c,(Math.floor(q.index/25)+1)+' / '+pages,570,62,66,15,'#444',400,'right')
+}
+function paintDialog(c,s,q) {
+  const {top,h,rows}=dialog(q)
+  rectangle(c,0,0,600,1024,0,'#000b')
+  const sheet=asset('/timesvibe/dialog-surface/panel.png')
+  if(sheet) {
+    c.drawImage(sheet,0,0,720,72,30,top-6,540,54)
+    c.drawImage(sheet,0,72,720,936,30,top+48,540,h-96)
+    c.drawImage(sheet,0,1008,720,72,30,top+h-48,540,54)
+  } else rectangle(c,36,top,528,h,48,'#eee')
+  if(q.confirm) {
+    const gallery=galleryWords[lcdLanguage()] || galleryWords.en
+    const slot=q.option===3?4:6
+    label(c,gallery[slot],300,top+54,440,24,'black',600,'center')
+    label(c,gallery[slot+1],300,top+109,460,20,'#333',400,'center')
+  }
+  for(const {i,x,y,w,h,text} of rows){
+    const active = i === (q.confirm?.focus ?? q.option)
+    const cap=asset('/timesvibe/popup-capsules/capsule-'+(q.confirm?'320':'656')+'-80'+(active?'-focus':'')+'.png')
+    if(cap)c.drawImage(cap,x-3,y-3,w+6,h+6)
+    else rectangle(c,x,y,w,h,h/2,active?'black':'#ddd')
+    const color=active?'white':!count(s,q)?'#888':q.confirm&&i||!q.confirm&&i===3?'#d93025':'black'
+    label(c,text,x+w/2,y+h/2,w-36,21,color,500,'center')
+  }
+}
+export function paintPhoto(c,s,art,drawPhoto) {
+  const q=s.photoFlow, w=photoWords(), total=count(s,q)
+  const list = q.album==='private' ? (art.privatePhotos?.[q.id] ?? art.samples) : art[q.album]
+  const ratio = ({13:1,14:3/4,15:16/9})[q.id]
+  if(q.view && list?.[q.index]){
+    if(!ratio) return drawPhoto(c,list[q.index],'contain',s.pixelGrid)
+    rectangle(c,0,0,600,1024,0,'#101010')
+    return picture(c,list[q.index],0,512-300/ratio,600,600/ratio,0)
+  }
+  surface(c)
+  title(c,q,w,q.covers?1:Math.ceil(total/25))
+  if(!total && !q.covers) {
+    if (q.album==='private') {
+      panel(c,50,136,500,796)
+      const icon=asset('/timesvibe/gallery/placeholder-80.png') ?? asset('/timesvibe/operation-icons/action/40/photo-primary.png')
+      if(icon)c.drawImage(icon,264,415,72,72)
+      label(c,w[15],300,514,440,20,'#111',600,'center')
+      label(c,w[16],300,555,440,18,'#444',400,'center')
+      label(c,[lcd('我的表盘'),w[1],w[17]].join('  ›  '),300,598,440,18,'#444',400,'center')
+    } else label(c,w[15],300,512,500,20,'#444',400,'center')
+  }
+  for(const {key,x,y,w:width,h} of cells(s,q)){
+    const item=q.covers?art[key]?.[0]:list?.[key]
+    const r=q.covers?7:4.5
+    if(ratio)rectangle(c,x,y,width,h,r,'#ffffff40')
+    const height=ratio?width/ratio:h
+    picture(c,item,x,y+(h-height)/2,width,height,r)
+    if(q.covers)label(c,albumName(key),x+width/2,y+h+26,162,18,'#111',500,'center')
+    if(key===(q.covers?q.album:q.index)) {
+      const gap=q.covers?6:8.25
+      c.save()
+      c.beginPath()
+      c.roundRect(x-gap,y-gap,width+2*gap,h+2*gap,r+gap)
+      c.strokeStyle='#000'
+      c.lineWidth=3
+      c.stroke()
+      c.restore()
+    }
+  }
+  if(q.menu)paintDialog(c,s,q)
+  else if (!s.feedback && !s.alert) label(c,q.id===-1?(total?w[18]:lcd('返回')):q.id===12?w[12]:w[13],300,1001,540,15,'#555',400,'center')
+}

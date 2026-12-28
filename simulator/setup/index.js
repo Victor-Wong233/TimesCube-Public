@@ -1,10 +1,40 @@
-import { lcd } from '../locale/catalog.js'
+import successWords from './success-words.json' with {type:'json'}
+import { lcd, lcdLanguage } from '../locale/catalog.js'
 import { asset, surface, header, panel, focus, label, picture, bottomHint } from '../menu/vibe.js'
 import { paintNetwork } from './network-view.js'
 import { paintDetail } from './wifi-detail.js'
 import { languageView } from './language.js'
 
 export { startSetup, setupInput, setupTap } from './flow.js'
+
+// TimesVibe 41220003 · wifiOnboarding.success. Header has no actionable Back
+// control. Fit the animated artwork uniformly inside the 600×1024 panel.
+const confirmation = typeof window === 'undefined' ? {} :
+  import.meta.glob('./confirmation/*.png', {eager:true, query:'?url&no-inline', import:'default'})
+const frames = new Map()
+function paintSuccess(c, q) {
+  const [title, first, second, mac] = successWords[lcdLanguage()]
+  surface(c)
+  center(c, title, 64, 530, 24)
+  panel(c, 30, 141, 540, 813)
+  const frame = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 28 :
+    Math.min(28,Math.max(0,Math.floor((Date.now()-q.started)/50)))
+  for (let i=frame; i<=Math.min(frame+3,28); i++) {
+    const url=confirmation['./confirmation/'+i+'.png']
+    if (url && !frames.has(i)) {
+      const image=new Image()
+      image.src=url
+      frames.set(i,image)
+    }
+  }
+  for (const key of frames.keys()) if (key<frame-1 || key>frame+3) frames.delete(key)
+  const image=frames.get(frame)?.naturalWidth ? frames.get(frame) : frames.get(frame-1)
+  if (image?.naturalWidth) c.drawImage(image,127.5,237.7,345,315)
+  center(c,title,605,492,24)
+  center(c,first,699,492,18,'#454545',400)
+  center(c,second,735,492,18,'#454545',400)
+  center(c,mac+': 02:54:43:00:00:01',902,492,18,'#777',400)
+}
 
 const action = '/timesvibe/operation-icons/action/'
 const center = (c, str, y, w, size, color = '#000', weight = 500) =>
@@ -48,6 +78,7 @@ export function paintLanguage(c, s) {
 export function paintSetup(c, s) {
   if (s.setup.step === 'language') return paintLanguage(c, s)
   const q = s.setup
+  if (q.step === 'success') return paintSuccess(c,q)
   if (q.step === 'binding') {
     surface(c)
     header(c, lcd('设备绑定码'))

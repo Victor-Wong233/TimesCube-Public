@@ -92,24 +92,23 @@ TimesCube 是一座可以陈列手办、盲盒或小盆栽的桌面空间舱。�
 | 核对屏幕、结构和输入 | [硬件依据](hardware/README.md) | 有出处的参数、缺项和限制 |
 | 从以往项目选做法 | [GitHub 与 GitCode 参考索引](docs/references.md) | 借鉴点、适配条件和回归用例 |
 | 接 Blender 或其他本地工具 | [模型交接](integrations/blender/README.md) | 可复现的导出步骤、模型版本和验证记录 |
-| 领取、交接、合并任务 | [多终端协作](docs/collaboration.md) | 独立分支、验证结果、PR |
+| 本地迭代、交接、确认发布 | [多终端协作](docs/collaboration.md) | 分工、增量验证、确认后统一发布 |
 
 ## 新电脑接入
 
-从本页 Code 菜单复制 HTTPS 或 SSH 地址进行克隆。外部协作者可先 Fork，在自己的仓库中改动，再向本项目的 main 提交 Pull Request。以下命令供克隆后在项目根目录执行。
+从本页 Code 菜单复制 HTTPS 或 SSH 地址进行克隆。外部协作者可先 Fork，在本地改动，用户确认发布后再推送并向本项目的 main 提交 Pull Request。以下命令供克隆后在项目根目录执行。
 
 ```sh
 git config --local pull.ff only
 git config --local core.hooksPath .githooks
 node tools/check.mjs
-node tools/task.mjs list
 ```
 
 提交前请确认 Git 的提交人信息可公开，建议使用 GitHub 提供的 noreply 邮箱。请勿上传原始图纸、本机文件清单、密钥、带账户信息的截图或日志。
 
 ## 给任意 Agent 的开场指令
 
-> 先读根目录 AGENTS.md 和任务相关文档，执行 node tools/task.mjs list。先说明哪些是已确定的要求，哪些是你的建议。需要修改时先领取独立任务，在工具返回的目录里工作，完成后给出分支、验证证据和待确认项。
+> 先读 AGENTS.md 和 docs/collaboration.md。所有 UI 与功能逻辑优先复用本地 TimesVibe，缺少依据先问。固定目录内分工修改并增量验证，先给我本地模拟器验收。只有我确认本批可推送 GitHub 后才统一发布，之前不要运行会推送分支的任务领取命令。
 
 [协作流程](docs/collaboration.md) · [提交模板](.github/pull_request_template.md) · [需求模板](.github/ISSUE_TEMPLATE/task.md)
 

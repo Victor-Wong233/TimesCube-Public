@@ -11,11 +11,13 @@ const paths = {
   ],
   face: [
     ['表盘预览','旋转浏览内置和已下载款，按下 → 应用 / 收藏 / 移除下载款','Preview','Turn through installed faces → apply, save or remove a download'],
-    ['分类','点顶部分组或旋转至分类 → 全部 / 最近 / 收藏','Filter','Tap category or turn to Filter → all, recent or favourites'],
+    ['分类','返回顶部 → 最近使用 / 收藏 / 全部，记忆各栏位置','Filter','Back to Recent / Favourites / All. Restore each position'],
+    ['光影时钟','按下主旋钮 → 相簿 → 整本轮播 / 浏览照片 → 查看或仅使用单张','Light & Shadow','Dial → album → slideshow or browse → preview or apply one'],
+    ['方寸时光 / 日光手记 / 宽景时钟','按下 → 专属照片 → 查看或仅使用单张。照片表盘主页按返回进入菜单','Photo widgets','Press → private photos → preview or apply one. Back on photo face opens menu'],
     ['应用','管理列表按下应用回主页，返回放弃列表预览','Apply','In the library, apply to return home. Back discards the library preview'],
   ],
   photo: [
-    ['示例 / 本机','网格 → 大图 → 操作 → 应用到主页。照片主页返回表盘','Albums','Grid → preview → actions → apply. Back from photo home restores clock'],
+    ['示例 / 本机','网格 → 操作 → 查看或从当前照片播放。照片主页返回表盘','Albums','Grid → actions → preview or play. Back from photo home restores clock'],
     ['移除照片','仅本机照片，二次确认默认取消。导入在模拟器内容面板','Remove','Local only. Confirm or cancel. Import via simulator Content'],
     ['显示方式','填满屏幕 / 完整显示 → 按下应用','Fit','Fill / contain → press to apply'],
     ['自动轮播','关闭 / 5 / 15 / 60 秒，进入菜单暂停','Slideshow','Off / 5 / 15 / 60 s. Menus pause playback'],

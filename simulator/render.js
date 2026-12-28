@@ -1,3 +1,5 @@
+import { paintPhoto, photoWords } from './menu/photo-flow.js'
+import { isPhotoFace } from './menu/items.js'
 import { picture } from './menu/vibe.js'
 import { paintQuick } from './menu/quick-paint.js'
 import { wrap, DATE_FORMAT_PATTERNS } from './menu/items.js'
@@ -123,8 +125,59 @@ export function drawPhoto(c, asset, crop, pixelGrid = false, frame = 0) {
   c.restore()
 }
 
+// TimesVibe 41220003 photoAlbum.css. Scale artwork uniformly and distribute
+// remaining height between the clock, the image and the date.
+const photoLayouts = [
+  ['#efece5',480,768,704,192,1151],
+  ['#e8f1ed',656,656,493,948,1095],
+  ['#f6efdf',558,744,576,1075,140],
+  ['#151d29',736,414,865,330,554],
+]
+function drawPhotoFace(c,id,d,art,s) {
+  const [bg,w,h,cy,ty,dy] = photoLayouts[id-12]
+  const book = s.photoBooks?.[id]
+  const list = id === 12 ? art[book?.album || 'samples'] : art.privatePhotos?.[id] ?? art.samples
+  const pos = book?.photo === null ? s.slideIndex || 0 : book?.photo ?? (id-12)%3
+  const photo = list?.[pos] || list?.[0]
+  const ink = id === 15 ? '#f1f2f4' : '#232b2c'
+  background(c,bg)
+  const width = w*.75, height = id === 12 ? width*1024/600 : h*.75
+  const x = 300-width/2, y = cy*.8-height/2
+  c.save()
+  c.beginPath()
+  c.roundRect(x,y,width,height,id===14?9:27)
+  c.clip()
+  c.fillStyle='#0001'
+  c.fill()
+  const img = photo?.img
+  if (img?.width) {
+    const sw = photo.slice == null ? img.width : Math.floor(img.width/3)-4
+    const sx = photo.slice == null ? 0 : Math.round(photo.slice*img.width/3)+2
+    const scale = Math.max(width/sw,height/img.height)
+    c.drawImage(img,sx,0,sw,img.height,300-sw*scale/2,cy*.8-img.height*scale/2,sw*scale,img.height*scale)
+  } else if (!photo) text(c,photoWords(lcdLanguage())[14],300,cy*.8,width-30,24,ink)
+  c.restore()
+  const size = id===15 ? (s.hour24===false?132:165) : 114
+  c.font='500 '+size+'px '+(id===14?'Georgia,serif':type)
+  c.fillStyle=ink
+  c.textAlign='center'
+  c.textBaseline='middle'
+  c.letterSpacing='-5px'
+  const time=dialTime(d,s)
+  const half=s.hour24===false
+  c.fillText(time,half?266:300,ty*.8,half?450:560)
+  if(half) label(c,d.getHours()<12?'AM':'PM',ty*.8,27,500,0,ink,Math.min(535,266+c.measureText(time).width/2+35))
+  const date = d.toLocaleDateString(lcdLanguage(),{month:'short',day:'numeric',weekday:'long'})
+  label(c,date,dy*.8,23,400,1.5,ink)
+}
+
 export function drawFace(c, index, d, art, s = {}) {
   c.save()
+  if (isPhotoFace(index)) {
+    drawPhotoFace(c,index,d,art,s)
+    c.restore()
+    return
+  }
   const hr = dialTime(d, s).slice(0, 2),
     min = pad(d.getMinutes())
   const { day, date } = dialDate(d, s)
@@ -280,6 +333,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
       wallTime,
     )
   }
+  if (s.page === 'photoFlow') return paintPhoto(c,s,art,drawPhoto)
   if (s.page === 'setup') return paintSetup(c, s)
   if (s.page === 'tool') return paintTool(c, s)
   if (libraryPage(s))

@@ -1,3 +1,4 @@
+import { paintHint } from './dynamic-hints.js'
 import { paintPc } from './vibe-pages.js'
 import { lcd, languages } from '../locale/catalog.js'
 import {
@@ -22,13 +23,13 @@ import {
   stack,
 } from './geometry.js'
 import { presets } from '../model.js'
-import { bottomHint, focus, header, icons, label, panel, picture, rectangle, surface } from './vibe.js'
+import { focus, header, icons, label, panel, picture, rectangle, surface } from './vibe.js'
 import { paintConfirmation } from './library.js'
 import { paintLanguage } from '../setup/index.js'
 
 const names = ['watchface.png', 'album.png', 'lighting.svg', 'tools.png', 'settings.png']
 const menuArt = '/timesvibe/menu-frosted-stack/'
-function drawStack(c, cursor, showHint) {
+function drawStack(c, cursor, showHint, s) {
   picture(c, menuArt + 'background.png', 0, 0, 600, 1024)
   for (const row of stack(cursor)) {
     c.save()
@@ -48,7 +49,7 @@ function drawStack(c, cursor, showHint) {
     label(c, lcd(row.name), -75, 0, 255, 27, 'rgb(' + gray + ',' + gray + ',' + gray + ')', 500)
     c.restore()
   }
-  if (showHint) bottomHint(c, lcd('确认'), lcd('返回'))
+  if (showHint) paintHint(c, s)
 }
 
 const glyphs = {
@@ -202,7 +203,7 @@ function duo(c) {
   ramp.addColorStop(1, '#ee68ff')
   return ramp
 }
-function picker(c, s) {
+function picker(c, s, showHint=true) {
   const labels = choices(s),
     items = entries(s)
   const saved = {
@@ -252,9 +253,7 @@ function picker(c, s) {
   if (device) c.restore()
   if (s.page === 'about')
     label(c, lcd('版本') + '：' + deviceVersion, 300, 814, 510, 16, '#343944', 400, 'center')
-  else if (s.page === 'slideshow' && s.choice === 0 && s.slideDraft == null)
-    bottomHint(c, lcd('确认') + ' ' + lcd('设置'), lcd('返回'))
-  else if (s.cursor !== 3) bottomHint(c, lcd('确认'), lcd('返回'))
+  if (showHint) paintHint(c, s)
 }
 function adjust(c, s) {
   const hour = ['nightStart', 'nightEnd'].includes(s.page)
@@ -268,7 +267,7 @@ function adjust(c, s) {
   rectangle(c, 66, 193, x - 66, 4.5, 2, '#aaa')
   rectangle(c, x - 9, 186, 18, 18, 9, '#ccc')
   rectangle(c, x - 6, 189, 12, 12, 6, '#000')
-  bottomHint(c, lcd('确认'), lcd('返回'))
+  paintHint(c, s)
 }
 function connection(c, s) {
   const icon = 'shield'
@@ -280,7 +279,7 @@ function connection(c, s) {
 export function paintMenu(c, s, motion) {
   c.save()
   if (s.page === 'language') paintLanguage(c, s)
-  else if (s.page === 'menu') drawStack(c, motion?.cursor ?? s.cursor, motion?.showHint ?? true)
+  else if (s.page === 'menu') drawStack(c, motion?.cursor ?? s.cursor, motion?.showHint ?? true, s)
   else {
     surface(c)
     if (Object.hasOwn(units, s.page)) {
@@ -298,7 +297,7 @@ export function paintMenu(c, s, motion) {
       const owner = { ...s, page }
       owner.choice = entries(owner).findIndex(([, route]) => route === s.page)
       header(c, lcd(pageTitle(owner)))
-      picker(c, owner)
+      picker(c, owner, false)
       paintConfirmation(c, s)
       c.restore()
       return
@@ -309,7 +308,7 @@ export function paintMenu(c, s, motion) {
     else if (s.page === 'bindingCode') connection(c, s)
     else if (Object.hasOwn(confirmations, s.page)) {
       const choice = groups[4].findIndex(([, route]) => route === s.page)
-      picker(c, { ...s, page: 'group', choice })
+      picker(c, { ...s, page: 'group', choice }, false)
       paintConfirmation(c, s)
     } else if (choices(s).length) picker(c, s)
   }

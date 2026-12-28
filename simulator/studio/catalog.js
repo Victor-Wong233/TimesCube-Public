@@ -34,8 +34,8 @@ const rows = [
   [
     'face.browse',
     'faces',
-    '主页快捷预览|星环主页，未下载表盘|单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款|中心放大，上下各露两张。六款后接手办、盆栽，均叠加时间日期，再回星环|停止转动自动应用，按下进入菜单',
-    'Quick preview|Orbit, no downloads|Tap either arrow or turn the dial to slide five cards. Continue through the figure and plant, then wrap|Large centre card with two visible above and two below. Six faces, then figure and plant with time and date, wrap to Orbit|Pause to apply. Press to open menu',
+    '主页快捷预览|星环主页，未下载表盘|单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款|中心放大，上下各露两张。六款与四款照片表盘后接手办、盆栽，均叠加时间日期，再回星环|停转自动应用，照片表盘按下进入相簿，其他进入菜单',
+    'Quick preview|Orbit, no downloads|Tap either arrow or turn the dial to slide five cards. Continue through the figure and plant, then wrap|Large centre card with two visible above and two below. Ten faces, then figure and plant with time and date, wrap to Orbit|Pause to apply. Press for the photo album or menu',
   ],
   [
     'face.contrast',
@@ -46,8 +46,8 @@ const rows = [
   [
     'face.locale',
     'faces',
-    '日期与语言|语言 → 显示屏|切换日语、泰语、德语，查看六款表盘和菜单|日期与设备菜单随显示屏改变。控制界面保持原语言，无裁切|关窗后保留选择',
-    'Date and locale|Languages → LCD|Pick Japanese, Thai and German. Check six faces and the menu|Date and menu follow LCD language. Controls stay unchanged. No clipping|Close to retain selection',
+    '日期与语言|语言 → 显示屏|切换日语、泰语、德语，查看十款表盘和菜单|日期与设备菜单随显示屏改变。控制界面保持原语言，无裁切|关窗后保留选择',
+    'Date and locale|Languages → LCD|Pick Japanese, Thai and German. Check ten faces and the menu|Date and menu follow LCD language. Controls stay unchanged. No clipping|Close to retain selection',
   ],
   [
     'face.actions',
@@ -58,8 +58,14 @@ const rows = [
   [
     'face.tabs',
     'library',
-    '表盘分类|我的表盘 → 顶部分类|从左至右点按最近使用、收藏、全部，再用主旋钮检查空收藏|顶部三等分，焦点与实际列表一致|取消分类回到原列表',
-    'Face filters|My faces → tabs|Tap Recent, Favourites and All, then try the dial with no favourites|Three equal tabs match the list|Cancel to return to list',
+    '表盘分类|我的表盘 → 顶部分类|从左至右点按最近使用、收藏、全部，再用主旋钮检查空收藏|顶部三等分，焦点与实际列表一致|按下恢复原位置，返回主菜单',
+    'Face filters|My faces → tabs|Tap Recent, Favourites and All, then try the dial with no favourites|Three equal tabs match the list|Press to restore position. Back to menu',
+  ],
+  [
+    'face.photo',
+    'library',
+    '照片表盘|我的表盘 → 光影时钟|应用后按旋钮，试用整本和单张；快切至三种专属组件并按下|预览不改图，各自保留选择，显示比例正确|返回表盘，再返回主菜单',
+    'Photo faces|My faces → Light & Shadow|Apply and press for album or single photo. Quick switch and press for each widget|Preview preserves selection. Verify independent photos and proportions|Back to face then menu',
   ],
   [
     'face.offline',
@@ -88,13 +94,13 @@ const rows = [
   [
     'photo.gallery',
     'albums',
-    '选图与展示|相簿管理 → 示例|旋转浏览网格，按下看大图，再按下进入操作，应用到主页|主页显示所选照片，旋转只在该相簿切换|操作 → 大图 → 网格 → 相簿管理。照片主页返回表盘',
-    'Choose a photo|Albums → Samples|Turn in the grid, press to preview, press for actions, apply to home|Display chosen photo and cycle inside that album|Back through preview and grid. Photo home returns to clock',
+    '选图与展示|相簿管理 → 示例|旋转浏览网格，按下选操作，查看后返回，选择从当前照片播放|主页显示所选照片，旋转只在该相簿切换|大图 → 网格 → 相簿管理。照片主页返回表盘',
+    'Choose a photo|Albums → Samples|Turn in the grid, press for actions, preview then play|Display chosen photo and cycle inside that album|Back through preview and grid. Photo home returns to clock',
   ],
   [
     'photo.remove',
     'albums',
-    '本机照片与移除|相簿管理 → 本机照片|检查空态。试用中在内容面板导入，进大图操作，先取消再确认移除|移除默认取消，只影响本次导入，示例和磁盘原件不受影响|确认后检查网格与空态',
+    '本机照片与移除|相簿管理 → 本机照片|检查空态。试用中在内容面板导入，进入照片操作，先取消再确认移除|移除默认取消，只影响本次导入，示例和磁盘原件不受影响|确认后检查网格与空态',
     'Local removal|Albums → Local|Check empty state. Use Content to import, open photo actions. Cancel then remove|Cancel by default. Only session photos change, never original files or samples|Check grid and empty state',
   ],
   [

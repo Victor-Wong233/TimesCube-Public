@@ -1,0 +1,116 @@
+{
+  "zh-Hans": [
+    "配网成功",
+    "设备正在更新数据，显示可能稍有延迟。",
+    "建议手机和设备连接同一 Wi-Fi。",
+    "Mac 地址"
+  ],
+  "zh-Hant": [
+    "配網成功",
+    "裝置正在更新資料，顯示可能稍有延遲。",
+    "建議手機和裝置連接同一 Wi-Fi。",
+    "Mac 位址"
+  ],
+  "en": [
+    "Network connected",
+    "Data is updating. The display may lag briefly.",
+    "Use the same Wi-Fi on your phone and device.",
+    "MAC address"
+  ],
+  "ja": [
+    "接続完了",
+    "データ更新中は表示が少し遅れることがあります。",
+    "スマホと本機を同じ Wi-Fi に接続してください。",
+    "MACアドレス"
+  ],
+  "de": [
+    "Netzwerk verbunden",
+    "Daten werden aktualisiert. Die Anzeige folgt in Kürze.",
+    "Für Handy und Gerät dasselbe WLAN verwenden.",
+    "MAC-Adresse"
+  ],
+  "th": [
+    "เชื่อมต่อเครือข่ายแล้ว",
+    "กำลังอัปเดตข้อมูล หน้าจออาจแสดงผลช้าเล็กน้อย",
+    "แนะนำให้โทรศัพท์และอุปกรณ์ใช้ Wi-Fi เดียวกัน",
+    "ที่อยู่ MAC"
+  ],
+  "ru": [
+    "Сеть подключена",
+    "Данные обновляются. Возможна задержка.",
+    "Подключите телефон и устройство к одной сети Wi-Fi.",
+    "MAC-адрес"
+  ],
+  "ko": [
+    "네트워크 연결 완료",
+    "데이터 업데이트로 표시가 잠시 지연될 수 있습니다.",
+    "휴대폰과 기기를 같은 Wi-Fi에 연결하세요.",
+    "MAC 주소"
+  ],
+  "vi": [
+    "Đã kết nối mạng",
+    "Đang cập nhật dữ liệu. Hiển thị có thể chậm một chút.",
+    "Nên dùng cùng Wi-Fi cho điện thoại và thiết bị.",
+    "Địa chỉ MAC"
+  ],
+  "fr": [
+    "Réseau connecté",
+    "Mise à jour en cours. L’affichage peut tarder.",
+    "Utilisez le même Wi-Fi sur le téléphone et l’appareil.",
+    "Adresse MAC"
+  ],
+  "tr": [
+    "Ağa bağlandı",
+    "Veriler güncelleniyor. Ekran kısa süre gecikebilir.",
+    "Telefon ve cihazda aynı Wi-Fi ağını kullanın.",
+    "MAC adresi"
+  ],
+  "es": [
+    "Red conectada",
+    "Actualizando datos. La pantalla puede tardar un poco.",
+    "Usa la misma red Wi-Fi en el móvil y el dispositivo.",
+    "Dirección MAC"
+  ],
+  "pt": [
+    "Rede ligada",
+    "A atualizar dados. Pode haver um breve atraso.",
+    "Use a mesma rede Wi-Fi no telemóvel e no dispositivo.",
+    "Endereço MAC"
+  ],
+  "id": [
+    "Jaringan terhubung",
+    "Data diperbarui. Tampilan mungkin sedikit terlambat.",
+    "Gunakan Wi-Fi yang sama di ponsel dan perangkat.",
+    "Alamat MAC"
+  ],
+  "it": [
+    "Rete connessa",
+    "Aggiornamento dati. La schermata può tardare.",
+    "Usa lo stesso Wi-Fi per telefono e dispositivo.",
+    "Indirizzo MAC"
+  ],
+  "uk": [
+    "Мережу підключено",
+    "Дані оновлюються. Можлива затримка.",
+    "Під’єднайте телефон і пристрій до однієї мережі Wi-Fi.",
+    "MAC-адреса"
+  ],
+  "sv": [
+    "Nätverk anslutet",
+    "Data uppdateras. Visningen kan dröja en stund.",
+    "Använd samma Wi-Fi för telefonen och enheten.",
+    "MAC-adress"
+  ],
+  "da": [
+    "Netværk tilsluttet",
+    "Data opdateres. Visningen kan være lidt forsinket.",
+    "Brug samme Wi-Fi til telefon og enhed.",
+    "MAC-adresse"
+  ],
+  "pl": [
+    "Połączono z siecią",
+    "Aktualizacja danych. Obraz może się nieco opóźnić.",
+    "Użyj tej samej sieci Wi-Fi na telefonie i urządzeniu.",
+    "Adres MAC"
+  ]
+}

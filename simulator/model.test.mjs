@@ -17,15 +17,16 @@ import {
 } from './model.js'
 
 test('主旋钮正反连续多步与环绕', () => {
-  const count = profiles.length + 2
+  const ids = [0,1,2,3,4,5,12,13,14,15]
+  const count = ids.length + 2
   for (const delta of [-120, -8, -1, 0, 1, 6, 7, 50]) {
     const s = createState({ mode: 'faces' })
     input(s, 'turn', delta)
     const index = ((delta % count) + count) % count
     if (delta) tick(s, s.quick.started + 160)
     else assert.ok(!s.quick)
-    if (index < profiles.length) assert.deepEqual([s.mode, s.face], ['faces', index])
-    else assert.deepEqual([s.mode, s.scene, s.prop], ['chamber', 0, index - profiles.length + 1])
+    if (index < ids.length) assert.deepEqual([s.mode, s.face], ['faces', ids[index]])
+    else assert.deepEqual([s.mode, s.scene, s.prop], ['chamber', 0, index - ids.length + 1])
   }
 })
 test('菜单、电源、返回与灯光互不改写内容', () => {
@@ -34,7 +35,7 @@ test('菜单、电源、返回与灯光互不改写内容', () => {
   input(s, 'turn', 1)
   input(s, 'enter')
   input(s, 'enter')
-  drive(s, 'e', 'e', 'e')
+  drive(s, 'e', 'e')
   assert.equal(s.mode, 'photos')
   input(s, 'turn', -1, 5)
   assert.equal(s.photo, 4)
@@ -165,7 +166,6 @@ test('磨砂卡片按前后顺序命中，边角与提示区留白不触发选�
   tapDisplay(s, 300, 528)
   tapDisplay(s, 84, 192)
   tapDisplay(s, 300, 500)
-  tapDisplay(s, 300, 512)
   assert.deepEqual([s.page, s.mode], ['show', 'photos'])
 })
 test('侧旋钮切换息屏，旋转唤醒并按 5% 限幅，长短按灯光键只控制底座', () => {
@@ -294,11 +294,11 @@ test('五个菜单、设置逐级返回、亮度即时生效与灯光预选取�
 test('照片操作保留来源与预览位置，取消移除不动原图，选项在两处同步', () => {
   const s = createState({crop:'cover',interval:0,stamp:false})
   s.importCount = 8
-  drive(s, 'e', 1, 'e', 1, 'e', 7, 'e', 'e', 1, 'e', 'e')
-  assert.equal(s.page, 'photoActions')
+  drive(s, 'e', 1, 'e', 1, 'e', 7, 'e', 2, 'e', 'e')
+  assert.equal(s.page, 'photoFlow')
   assert.equal(s.importCount, 8)
   drive(s, 'e', 1, 'e')
-  assert.deepEqual([s.importCount, s.photoFocus, s.removeIndex], [7, 6, 7])
+  assert.deepEqual([s.importCount, s.photoFlow.index, s.removeIndex], [7, 6, 7])
   drive(s, 'b', 1, 'e', 1, 'e', 1, 'e', 1, 'e', 1, 'e')
   assert.deepEqual([s.crop, s.interval, s.stamp], ['contain', 5, true])
   drive(s, 'b', -2, 'e', 1, 'e', 'e', 1, 'e')
@@ -316,13 +316,12 @@ test('照片操作保留来源与预览位置，取消移除不动原图，选�
 test('表盘顶部仅三类，空收藏可返回全部，已有本地表盘可应用、收藏和移除', () => {
   const s = createState({ downloads: 64 })
   drive(s, 'e', 'e')
-  tapDisplay(s, 300, 62)
-  assert.deepEqual(choices(s), ['分类'])
-  tapDisplay(s, 495, 62)
-  assert.equal(choices(s).length, 8)
+  drive(s, 'b')
+  assert.equal(s.page, 'faceFilter')
+  assert.equal(choices(s).length, 3)
   drive(s, -1, 'e')
   assert.equal(s.page, 'faceFilter')
-  drive(s, 'b', -1, 'e', 1, 'e')
+  drive(s, 1, 'e', 6, 'e', 1, 'e')
   assert.equal(s.favorites, 64)
   drive(s, -1, 'e')
   assert.equal(s.face, 6)
@@ -356,4 +355,33 @@ test('夜间时段跨日，关闭后不显示依赖选项，日期格式仅两�
     drive(restored, 'e', -1, 'e', 4, 'e', 1, 'e')
     assert.equal(choices(restored)[restored.choice], pattern)
   }
+})
+
+test('照片快切立即按下只进入目标相簿，预览返回不应用，专属选择隔离', () => {
+  const s = createState({face:5})
+  drive(s,1,'e')
+  assert.equal(s.photoFlow.id,12)
+  assert.equal(s.quick,undefined)
+  drive(s,'e',1,'e')
+  assert.deepEqual(s.photoBooks[12],{album:'samples',photo:null})
+  drive(s,'e','e','e',1,'e','e','b')
+  assert.equal(s.photoBooks[12].photo,null)
+  drive(s,'e',1,'e')
+  assert.equal(s.photoBooks[12].photo,1)
+  for(const id of [13,14,15]) {
+    drive(s,1,'e')
+    assert.equal(s.photoFlow.id,id)
+    drive(s,id-13-s.photoFlow.index,'e',1,'e')
+    assert.equal(s.face,id)
+  }
+  assert.deepEqual(Object.values(createState(s).photoBooks).map(b=>b.photo),[1,0,1,2])
+  drive(s,'b')
+  assert.equal(s.page,'menu')
+})
+test('栏目返回恢复各自浏览位置',()=>{
+  const s=createState({favorites:7})
+  drive(s,'e','e',4,'b',-1,'e',2,'b',1,'e')
+  assert.equal(s.choice,4)
+  drive(s,'b',-1,'e')
+  assert.equal(s.choice,2)
 })

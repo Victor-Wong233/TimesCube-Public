@@ -73,7 +73,7 @@ test('只遍历已安装的表盘，下载款 ID 可以不连续，经过的预�
 })
 
 test('末款表盘、手办、盆栽与首款表盘双向环绕，陈列选择在重访后可继续切换', () => {
-  let s = createState({ face: 5, recent: '5', heading: 25, size: 76, clock: false })
+  let s = createState({ face: 15, recent: '15', heading: 25, size: 76, clock: false })
   for (const [delta, prop] of [
     [1, 1],
     [1, 2],
@@ -82,12 +82,12 @@ test('末款表盘、手办、盆栽与首款表盘双向环绕，陈列选择�
     turn(s, delta)
     settled(s)
     assert.deepEqual([s.mode, s.scene, s.prop, s.clock], ['chamber', 0, prop, true])
-    assert.deepEqual([s.size, s.heading, s.recent], [76, 25, '5'])
+    assert.deepEqual([s.size, s.heading, s.recent], [76, 25, '15'])
     s = createState(s)
   }
   turn(s, -1)
   settled(s)
-  assert.deepEqual([s.mode, s.face, s.prop], ['faces', 5, 0])
+  assert.deepEqual([s.mode, s.face, s.prop], ['faces', 15, 0])
   turn(s, 3)
   settled(s)
   assert.deepEqual([s.mode, s.face], ['faces', 0])

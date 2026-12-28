@@ -311,6 +311,12 @@
     "/timesvibe/wifi-password-v16/key.png": "e473c2db30baba9805c3de0bf3c679b5e9a07d934664240d54f64275cbbc63e2",
     "/timesvibe/wifi-password-v16/shift-focus.png": "4f9c4da1d92398d631338782f226a1c3e870a63185d58757e1849defbdc6c431",
     "/timesvibe/wifi-password-v16/shift.png": "986aa9bb673e5551a2b334a34ddcff691ae530f8861b68e24a7e97afd585161b",
-    "/timesvibe/wifi-password-v16/submit.png": "1302ec55c5c9417968c3760adbfa665afcd8986db43638cb8d723266ae856457"
+    "/timesvibe/wifi-password-v16/submit.png": "1302ec55c5c9417968c3760adbfa665afcd8986db43638cb8d723266ae856457",
+    "/timesvibe/dec24/play-inverse.png": "411ba8bfc1bd51cd3c7bc01f74654124ed136cbc6bd5961b703da8002ded652b",
+    "/timesvibe/dec24/play-secondary.png": "c30d2b435b5dfece23f75a03f708e25455cc691aa56ce9b265d0c86b40e31e97",
+    "/timesvibe/dec24/hide-secondary.png": "eebf4038966515cfccdec5a0edad979cc31da789b171491e49407d3427da201e",
+    "/timesvibe/dec24/hide-inverse.png": "a4621f510668cef13efea8c2c5ce22be65e3fdf7fbfcdbc4c15743cc24326ebf",
+    "/timesvibe/dec24/path.png": "62ff297a045433442fe2d7c702fefb8c11b3703f656229e4f652d5c59c84c108",
+    "/timesvibe/gallery/placeholder-80.png": "0ac8505544045b14d93595ab939e09df91cd24eac09932e59ada114aad4d095e"
   }
 }

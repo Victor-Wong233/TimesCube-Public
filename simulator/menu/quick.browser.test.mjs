@@ -89,12 +89,12 @@ for (const engine of [chromium, webkit]) {
 
     // Reverse through both physical exhibits, then return to the first face.
     await press('ArrowLeft')
-    await quick(7)
+    await quick(11)
     await advance(160)
     await until('chamber', 'prop', 2)
     assert.equal((await saved()).scene, 0)
     await press('ArrowLeft')
-    await quick(6)
+    await quick(10)
     await advance(160)
     await until('chamber', 'prop', 1)
     await press('ArrowRight')

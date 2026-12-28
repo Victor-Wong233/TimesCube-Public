@@ -1,3 +1,6 @@
+import { openPhoto, photoInput, photoTap } from './menu/photo-flow.js'
+import { faceInput } from './menu/face-navigation.js'
+import { isPhotoFace } from './menu/items.js'
 import { scanTick } from './setup/flow.js'
 import { quickPosition } from './menu/quick-paint.js'
 import { libraryPage, libraryTap, confirmationHit } from './menu/library.js'
@@ -69,6 +72,7 @@ export const defaults = {
   hour24: true,
   dateFormat: 0,
   downloads: 0,
+  photoBooks: {},
   favorites: 0,
   recent: '0',
   prop: 1,
@@ -134,6 +138,15 @@ export function createState(saved = {}) {
   if (!Number.isInteger(state.staticIndex) || !staticColors[state.staticIndex]) state.staticIndex = 0
   if (!Number.isInteger(state.dynamicIndex) || !effects[state.dynamicIndex]) state.dynamicIndex = 0
   if (!['contain', 'cover'].includes(state.crop)) state.crop = 'cover'
+  // Imports are session-only. Only built-in photo references survive a reload.
+  state.photoBooks = {}
+  state.privateCounts = {13:3,14:3,15:3}
+  for (const id of [12,13,14,15]) {
+    const book = saved.photoBooks?.[id]
+    if (book?.album !== (id === 12 ? 'samples' : 'private')) continue
+    if ((id === 12 && book.photo === null) || [0,1,2].includes(book.photo))
+      state.photoBooks[id] = { album: book.album, photo: book.photo }
+  }
   state.downloads &= 0xfc0
   if (!installed(state).includes(state.face)) state.face = 0
   state.recent = Array.from(
@@ -344,7 +357,7 @@ function openEntry(s) {
   if (route === 'samples' || route === 'imported') {
     s.album = route
     s.photoFocus = s.source === s.album ? s.photo : 0
-    setPage(s, 'grid')
+    openPhoto(s, -1)
     return
   }
   if (route === 'slideshowSeconds') {
@@ -419,7 +432,7 @@ function confirm(s) {
       if (!s.choice) return parent(s)
       // Keep local content and workbench view options. Restart first use with clean device preferences.
       for (const key of Object.keys(defaults)) {
-        if (!['downloads', 'favorites', 'recent', 'physical', 'shell', 'prop', 'scene', 'size', 'heading', 'cutout'].includes(key))
+        if (!['photoBooks', 'downloads', 'favorites', 'recent', 'physical', 'shell', 'prop', 'scene', 'size', 'heading', 'cutout'].includes(key))
           s[key] = defaults[key]
       }
       s.source = 'samples'
@@ -429,6 +442,7 @@ function confirm(s) {
       return s.deviceLanguage
     case 'clearStorage':
       if (!s.choice) return parent(s)
+      s.photoBooks = {}
       s.downloads = 0
       s.favorites &= (1 << profiles.length) - 1
       s.recent = s.recent.split(',').filter(i => +i < profiles.length).join(',')
@@ -533,7 +547,8 @@ function confirm(s) {
 export function input(s, action, delta = 1, length = 3) {
   s.feedback = ''
   if (s.quick) {
-    settleHome(s, Date.now())
+    const target = s.quick.items[quickIndex(s)]
+    settleHome(s, action === 'enter' && (isPhotoFace(target?.face) || isPhotoFace(s.face)) ? Math.max(Date.now(), s.quick.started + quickTiming.settle) : Date.now())
     if (['power', 'enter', 'side'].includes(action)) delete s.quick
   }
   if (action === 'power') {
@@ -583,6 +598,16 @@ export function input(s, action, delta = 1, length = 3) {
     if (action === 'enter' || action === 'back') delete s.slideDraft
     return
   }
+  if (s.page === 'photoFlow') return photoInput(s, action, delta)
+  if (s.page === 'show' && s.mode === 'faces' && isPhotoFace(s.face)) {
+    if (action === 'enter') return openPhoto(s)
+    if (action === 'back') {
+      s.cursor = 0
+      s.page = 'menu'
+      return
+    }
+  }
+  if (faceInput(s, action, delta, applyFace)) return
   if (action === 'back') return parent(s)
   if (action === 'turn') turn(s, delta, length)
   if (action === 'enter') return confirm(s)
@@ -590,6 +615,7 @@ export function input(s, action, delta = 1, length = 3) {
 export function tapDisplay(s, x, y, cursor = s.cursor) {
   if (!s.on) return input(s, 'enter')
   if (!s.screenAwake) return
+  if (s.page === 'photoFlow') return photoTap(s, x, y)
   if (s.page === 'setup') return setupTap(s, x, y)
   if (Object.hasOwn(confirmations, s.page) || optionPages.includes(s.page)) {
     const i = confirmationHit(s, x, y)
@@ -655,7 +681,7 @@ export const shortcuts = {
 }
 export function verticalList(s) {
   return (
-    ['menu', 'setup', 'tool', 'grid', 'pcStudio'].includes(s.page) ||
+    ['menu', 'setup', 'tool', 'grid', 'photoFlow', 'pcStudio'].includes(s.page) ||
     choices(s).length > 0
   )
 }
