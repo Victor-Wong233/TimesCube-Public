@@ -62,7 +62,7 @@ try {
         const identical = original === lcd.toDataURL()
         lines = []
         choose('lcdLocale', code)
-        const date = lines.find(({ y }) => y === 321)?.value
+        const date = lines.find(({ y }) => y === 918)?.value
         lines = []
         document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
         const menu = lines

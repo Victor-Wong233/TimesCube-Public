@@ -216,7 +216,7 @@ function applyFace(s, id) {
 }
 // Logical positions are unbounded during a turn, so crossing the last card
 // always moves one slot in the direction of the dial, even after a reversal.
-export const quickTiming = { settle: 160, linger: 1200, interval: 50 }
+export const quickTiming = { settle: 160, linger: 1200 }
 export function quickItems(s) {
   return [
     ...installed(s).map((face) => ({ face, title: faceNames[face] })),

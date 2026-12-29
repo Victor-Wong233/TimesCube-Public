@@ -13,7 +13,7 @@ try {
       viewport: { width, height: phone ? 844 : 860 },
       isMobile: phone,
       hasTouch: phone,
-      reducedMotion: 'reduce',
+      reducedMotion: phone ? 'reduce' : 'no-preference',
     })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -48,6 +48,15 @@ try {
       await q('#tcMock canvas[data-page="' + value + '"]').waitFor({timeout: 2000})
     }
     await checkPage('menu')
+    const moving = await page.evaluate(() => {
+      const turn = n => document.querySelector('#wireDeck [data-op="turn"][data-steps="'+n+'"]').click()
+      turn(1)
+      const active = document.querySelector('#tcMock canvas').dataset.menuSettled === 'false'
+      turn(-1)
+      return active
+    })
+    assert.equal(moving,!phone)
+    await q('#tcMock canvas[data-menu-settled=true]').waitFor()
     const rect = await lcd().boundingBox()
     const position = { x: rect.width / 2, y: rect.height * (512 + 264) / 1024 }
     if (phone) await lcd().tap({position})
@@ -84,10 +93,12 @@ try {
       })
       assert.deepEqual(visited, features.map(f => f.id))
       await start('photo.gallery')
-      for (const name of ['grid','photoPreview','photoActions','show']) {
+      for (const stage of ['grid','actions']) {
         await send('enter')
-        await checkPage(name)
+        await q('#tcMock canvas[data-page="photoFlow"][data-photo-stage="'+stage+'"]').waitFor()
       }
+      await send('enter')
+      await checkPage('show')
       await start('utility.stopwatch')
       await send('enter')
       assert.match(await q('#tcSteps').textContent(), /运行中/)
@@ -139,6 +150,8 @@ try {
     await q('#tcNotes').waitFor()
     assert.equal(await state(), initial)
     await act('close')
+    await q('#screen[aria-pressed=true]').waitFor()
+    await click('#orbit')
     await q('#product[data-ready=true]').waitFor()
     if (!phone) {
       // Trial navigation must not steal the previous detail view or leave the test chart over the menu.

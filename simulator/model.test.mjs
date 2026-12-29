@@ -420,3 +420,25 @@ test('表盘与相簿共用连续景深，短收藏列表不重复，首尾反�
     assert.equal(row.q,Math.sqrt(0.9))
   }
 })
+
+test('按下与抬起按当前画面命中相同卡片，切换过半后不误触下一张', async () => {
+  const { resourceHit } = await import('./menu/library.js')
+  for (const group of [0,1]) {
+    const s = createState()
+    drive(s,'e',group,'e')
+    const y = group ? 528 : 560
+    const first = resourceHit(s,300,y,0)
+    assert.equal(resourceHit(s,300,y,0.4),first)
+    assert.notEqual(resourceHit(s,300,y,0.6),first)
+    assert.equal(resourceHit(s,300,y,0.6),resourceHit(s,300,y,1))
+    assert.equal(resourceHit(s,300,y,0.6),resourceHit(s,300,y + 8,0.6))
+  }
+})
+
+test('主菜单首尾卡片按五次平滑曲线淡出，换边前完全透明', async () => {
+  const { stack } = await import('./menu/geometry.js')
+  const edge = t => stack(t).find(row=>row.index===3)
+  assert.equal(edge(0.5).opacity,0)
+  assert.equal(edge(0.625).opacity,0.103515625)
+  assert.equal(edge(1).opacity,1)
+})

@@ -110,7 +110,7 @@ for (const engine of [webkit, chromium]) {
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [600, 1024])
       assert.equal(png.toString('base64'), await q('#lcd').evaluate((c) => c.toDataURL().split(',')[1]))
     }
-    await page.reload()
+    await page.reload({waitUntil:'networkidle'})
     await wait('menu', 0)
     assert.equal(await q('#lcdLocale').inputValue(), 'en')
     assert.equal(await q('#uiLocale').inputValue(), 'zh-Hans')
