@@ -12,6 +12,8 @@ try {
     if (m.type() === 'error' && m.text().includes('Shader Error')) errors.push(m.text())
   })
   await page.goto(host + '?preview=home')
+  await page.waitForSelector('#screen[aria-pressed=true]')
+  await page.locator('#orbit').click()
   const device = page.locator('#product[data-ready=true]')
   await device.waitFor()
   await page.locator('#view3d').selectOption('bottom')

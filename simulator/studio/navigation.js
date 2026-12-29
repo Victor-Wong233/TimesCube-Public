@@ -17,8 +17,8 @@ const paths = {
     ['应用','管理列表按下应用回主页，返回放弃列表预览','Apply','In the library, apply to return home. Back discards the library preview'],
   ],
   photo: [
-    ['示例 / 本机','网格 → 操作 → 查看或从当前照片播放。照片主页返回表盘','Albums','Grid → actions → preview or play. Back from photo home restores clock'],
-    ['移除照片','仅本机照片，二次确认默认取消。导入在模拟器内容面板','Remove','Local only. Confirm or cancel. Import via simulator Content'],
+    ['设备相册等六个相簿','网格 → 操作 → 查看或从当前照片播放。照片主页返回表盘','Albums','Grid → actions → preview or play. Back from photo home restores clock'],
+    ['移除照片','单张或全部，二次确认默认取消。导入在模拟器内容面板','Remove','One or all. Confirm or cancel. Import via simulator Content'],
     ['显示方式','填满屏幕 / 完整显示 → 按下应用','Fit','Fill / contain → press to apply'],
     ['自动轮播','关闭 / 5 / 15 / 60 秒，进入菜单暂停','Slideshow','Off / 5 / 15 / 60 s. Menus pause playback'],
     ['叠加时钟','按下切换。返回逐层回到原展示','Clock','Press to toggle. Back through menus to display'],
@@ -44,6 +44,7 @@ const paths = {
     ['屏幕亮度','旋转统一调整，按下或返回保留，与侧旋钮和灯光控制同步','Screen brightness','Turn to adjust. Press or go back to keep. Shared with side dial and Lighting'],
     ['幻灯片设置','播放速度、相框背景、照片显示顺序、倒转显示顺序、显示标题、显示时钟、显示天气和温度','Slideshow settings','Speed, frame, order, reverse, title, clock and weather'],
     ['夜间模式','开启 → 开始、结束、亮度。关闭隐藏关联项','Night mode','Enable for start, end and brightness. Disable to hide them'],
+    ['APP配网','等待 App 配网 → 成功进入主页，返回取消','App setup','Wait for app → Home on success or Back to cancel'],
     ['Wi-Fi','添加新的 Wi-Fi 网络 → 搜索 → 开放网络确认 / 加密网络键盘 → 返回原行','Wi-Fi','Add network → Search → Confirm or enter password → Back'],
     ['日期格式','24 小时制、日期格式，确认后回显','Date format','24-hour clock and date order. Confirm to apply'],
     ['风速单位','m/s、km/h、mph、kt，按下应用，返回取消','Wind unit','m/s, km/h, mph, kt. Press to apply, Back to cancel'],

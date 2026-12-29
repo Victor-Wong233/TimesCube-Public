@@ -1,3 +1,4 @@
+import appWords from './app-words.json' with {type:'json'}
 import successWords from './success-words.json' with {type:'json'}
 import { lcd, lcdLanguage } from '../locale/catalog.js'
 import { asset, surface, header, panel, focus, label, picture, bottomHint } from '../menu/vibe.js'
@@ -78,6 +79,24 @@ export function paintLanguage(c, s) {
 export function paintSetup(c, s) {
   if (s.setup.step === 'language') return paintLanguage(c, s)
   const q = s.setup
+  if (q.step === 'appWifi') {
+    const lang=lcdLanguage(), words=appWords[lang] || appWords.en
+    surface(c)
+    header(c,lcd('APP配网'))
+    panel(c,30,141,540,627)
+    const frame=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:Math.floor((Date.now()-q.started)/50)%120
+    const file=i=>asset('/timesvibe/wifi-onboarding/waiting/'+i+'.png')
+    const image=file(frame)||file((frame+119)%120)||file(0)
+    file((frame+1)%120)
+    if(image)c.drawImage(image,127.5,211,345,315)
+    center(c,words[0],592,480,24)
+    panel(c,30,800,540,192)
+    const qr=asset('/timesvibe/wifi-onboarding/app-download-qr.png')
+    if(qr)c.drawImage(qr,65,841,110,110)
+    label(c,lang==='zh-Hans'?'点音 App':lang==='zh-Hant'?'點音 App':'Divoom App',366,861,346,21,'#111',600,'center')
+    label(c,words[2],366,918,346,17,'#333',400,'center')
+    return
+  }
   if (q.step === 'success') return paintSuccess(c,q)
   if (q.step === 'binding') {
     surface(c)

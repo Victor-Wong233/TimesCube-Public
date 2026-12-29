@@ -63,7 +63,7 @@ for (const engine of [webkit, chromium]) {
     await swipe(300, 740)
     await press('Enter')
     await wait('screenBrightness')
-    await press('Escape', ...Array(7).fill('ArrowDown'), 'Enter')
+    await press('Escape', ...Array(8).fill('ArrowDown'), 'Enter')
     await wait('language')
     await press('ArrowUp', 'Escape')
     await wait('group', 4)

@@ -47,12 +47,12 @@ test('First use offers Wi-Fi and skip only, without reusing old account flags', 
   assert.equal(entries(s)[s.choice][1], 'wifi')
 })
 
-test('14 settings rows share scroll and touch geometry and all labels have 19 languages', () => {
+test('15 settings rows share scroll and touch geometry and all labels have 19 languages', () => {
   const s = createState()
   s.page = 'group'
   s.cursor = 4
-  assert.deepEqual(settings.map(([,items])=>items.length),[3,1,6,4])
-  assert.deepEqual(entries(s).map(r=>r[1]),['screenBrightness','slideshow','night','wifi','dateTime','windUnit','tempUnit','language','pcStudio','pixelGrid','about','bindingCode','resetSettings','clearStorage'])
+  assert.deepEqual(settings.map(([,items])=>items.length),[3,2,6,4])
+  assert.deepEqual(entries(s).map(r=>r[1]),['screenBrightness','slideshow','night','wifi','appWifi','dateTime','windUnit','tempUnit','language','pcStudio','pixelGrid','about','bindingCode','resetSettings','clearStorage'])
   for (const [i,[name,route]] of entries(s).entries()) {
     s.choice = i
     const r = rows(s).find(row=>row.active)
@@ -63,7 +63,7 @@ test('14 settings rows share scroll and touch geometry and all labels have 19 la
     }
     tapDisplay(s,300,r.y+33)
     if (route==='pixelGrid') { assert.equal(s.pixelGrid, false); continue }
-    assert.equal(s.page,route==='wifi'?'setup':route)
+    assert.equal(s.page,['wifi','appWifi'].includes(route)?'setup':route)
     back(s)
     assert.deepEqual([s.page,s.choice],['group',i])
   }
@@ -178,4 +178,17 @@ test('Wi-Fi scenarios use isolated fixtures, support long lists, no results, can
   assert.deepEqual(setupView(first).actions,[])
   tick(first,start+3000)
   assert.ok(first.welcomed && first.page === 'show')
+})
+
+test('APP配网等待外部结果，返回不影响原网络',()=>{
+  const s=createState({networkName:'Home-5G'})
+  open(s,'appWifi')
+  enter(s)
+  assert.equal(s.setup.step,'appWifi')
+  back(s)
+  assert.equal(s.networkName,'Home-5G')
+  open(s,'appWifi')
+  provision(s,'Divoom')
+  assert.equal(s.setup.step,'success')
+  assert.equal(s.networkName,'Divoom')
 })

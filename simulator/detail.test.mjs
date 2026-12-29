@@ -39,6 +39,7 @@ for (const mobile of [false, true]) {
         if (m.type() === 'error') errors.push(m.text())
       })
       await page.goto(host + '?view=handle')
+      await page.locator('#orbit').click()
       const product = page.locator('#product')
       const select = page.locator('#view3d')
       const settled = (key) => page.locator('#product[data-settled="' + key + '"]').waitFor()

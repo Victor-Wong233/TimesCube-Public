@@ -1,3 +1,4 @@
+import { albumKeys } from './menu/gallery.js'
 import { openPhoto, photoInput, photoTap } from './menu/photo-flow.js'
 import { faceInput } from './menu/face-navigation.js'
 import { isPhotoFace } from './menu/items.js'
@@ -72,6 +73,7 @@ export const defaults = {
   hour24: true,
   dateFormat: 0,
   downloads: 0,
+  galleryDeleted: [],
   photoBooks: {},
   favorites: 0,
   recent: '0',
@@ -103,7 +105,7 @@ export const defaults = {
   rgbRight: '#ea70ff',
   color: 4,
   physical: false,
-  shell: true,
+  shell: false,
 }
 export function createState(saved = {}) {
   const state = {
@@ -139,6 +141,7 @@ export function createState(saved = {}) {
   if (!Number.isInteger(state.dynamicIndex) || !effects[state.dynamicIndex]) state.dynamicIndex = 0
   if (!['contain', 'cover'].includes(state.crop)) state.crop = 'cover'
   // Imports are session-only. Only built-in photo references survive a reload.
+  state.galleryDeleted = Array.isArray(saved.galleryDeleted) ? saved.galleryDeleted.filter(x=>typeof x==='string' && !x.startsWith('local-')) : []
   state.photoBooks = {}
   state.privateCounts = {13:3,14:3,15:3}
   for (const id of [12,13,14,15]) {
@@ -345,6 +348,11 @@ function openEntry(s) {
     return
   }
   if (route === 'available') return
+  if (route === 'appWifi') {
+    s.page='setup'
+    s.setup={step:'appWifi',fromSettings:true,focus:0,started:Date.now()}
+    return
+  }
   if (route === 'wifi') {
     startSetup(s, true)
     return
@@ -354,9 +362,9 @@ function openEntry(s) {
     setPage(s, 'faceActions')
     return
   }
-  if (route === 'samples' || route === 'imported') {
+  if (albumKeys.includes(route)) {
     s.album = route
-    s.photoFocus = s.source === s.album ? s.photo : 0
+    s.photoFocus = 0
     openPhoto(s, -1)
     return
   }
@@ -419,7 +427,7 @@ function confirm(s) {
       break
     case 'menu':
       s.filter = 0
-      group(s, s.cursor === 0 ? installed(s).indexOf(s.face) : +(s.cursor === 1 && s.source === 'imported'))
+      group(s, s.cursor === 0 ? installed(s).indexOf(s.face) : 0)
       break
     case 'group':
     case 'about':

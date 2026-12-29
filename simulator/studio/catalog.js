@@ -94,8 +94,8 @@ const rows = [
   [
     'photo.gallery',
     'albums',
-    '选图与展示|相簿管理 → 示例|旋转浏览网格，按下选操作，查看后返回，选择从当前照片播放|主页显示所选照片，旋转只在该相簿切换|大图 → 网格 → 相簿管理。照片主页返回表盘',
-    'Choose a photo|Albums → Samples|Turn in the grid, press for actions, preview then play|Display chosen photo and cycle inside that album|Back through preview and grid. Photo home returns to clock',
+    '选图与展示|相簿管理 → 设备相册|旋转浏览网格，按下选操作，查看后返回，选择从当前照片播放|主页显示所选照片，旋转只在该相簿切换|大图 → 网格 → 相簿管理。照片主页返回表盘',
+    'Choose a photo|Albums → Device album|Turn in the grid, press for actions, preview then play|Display chosen photo and cycle inside that album|Back through preview and grid. Photo home returns to clock',
   ],
   [
     'photo.remove',

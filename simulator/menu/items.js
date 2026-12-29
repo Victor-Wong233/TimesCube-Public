@@ -1,3 +1,4 @@
+import { albums } from './gallery.js'
 import { languages } from '../locale/catalog.js'
 
 export const languageCodes = Object.keys(languages)
@@ -42,11 +43,7 @@ export const slideshow = [
   ['显示时钟', 'stamp'],
   ['显示天气和温度', 'showWeather'],
 ]
-const albumSettings = [
-  ['显示方式', 'crop'],
-  ['自动轮播', 'interval'],
-  ['叠加时钟', 'stamp'],
-]
+// Slideshow controls live in device settings.
 export const storageBytes = 500_000_000
 export const deviceVersion = '500011'
 export function freeSpace(s) {
@@ -59,7 +56,7 @@ export const settings = [
     ['幻灯片设置', 'slideshow'],
     ['夜间模式', 'night'],
   ]],
-  ['连接', [['Wi-Fi', 'wifi']]],
+  ['连接', [['Wi-Fi', 'wifi'], ['APP配网', 'appWifi']]],
   ['偏好', [
     ['日期格式', 'dateTime'],
     ['风速单位', 'windUnit'],
@@ -82,7 +79,7 @@ export const confirmations = {
 export const units = { windUnit: ['m/s', 'km/h', 'mph', 'kt'], tempUnit: ['摄氏度', '华氏度'] }
 export const groups = [
   [...profiles.map((name) => [name, 'face']), ['分类', 'faceFilter']],
-  [['示例', 'samples'], ['本机照片', 'imported'], ...albumSettings],
+  albums.map(([name,key])=>[name,key]),
   [
     ['亮度', 'screenBrightness'],
     ['颜色', 'screenColor'],

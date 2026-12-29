@@ -1,3 +1,4 @@
+import { gallery, galleryName, albumKeys } from './gallery.js'
 // TimesVibe 41220003 · PhotoAlbum, galleryPhotoActions and components.photoAlbum.
 // One navigation frame owns the preview. Only an explicit use action edits the binding.
 import { lcd, lcdLanguage } from '../locale/catalog.js'
@@ -6,8 +7,8 @@ import words, { galleryWords } from './photo-words.js'
 
 export const photoWords = (locale = lcdLanguage()) => words[locale] || words.en
 const albums = ['samples', 'imported']
-const albumName = key => lcd(key === 'samples' ? '示例' : '本机照片')
-const count = (s, q) => q.album === 'private' ? s.privateCounts?.[q.id] ?? 0
+const albumName = key => galleryName(key) ? lcd(galleryName(key)) : lcd(key === 'samples' ? '示例' : '本机照片')
+const count = (s, q) => q.id===-1 ? gallery(s,q.album).length : q.album === 'private' ? s.privateCounts?.[q.id] ?? 0
   : q.album === 'samples' ? 3 : s.importCount || 0
 const clamp = (n, total) => Math.max(0, Math.min(total - 1, n || 0))
 
@@ -30,7 +31,7 @@ function back(s, q) {
   else if (q.view) q.view = false
   else if (q.id === 12 && !q.covers) q.covers = true
   else if (q.id === -1) {
-    s.choice = Number(q.album === 'imported')
+    s.choice = albumKeys.indexOf(q.album)
     s.photoFocus = q.index
     s.cursor = 1
     close(s, 'group')
@@ -45,24 +46,20 @@ function apply(s, q) {
   close(s, 'show')
 }
 function remove(s, q) {
-  if (q.album !== 'imported') return
-  const all = q.option === 3
-  const remaining = all ? 0 : Math.max(0, s.importCount - 1)
-  if (all) s.removeAlbum = true
-  else s.removeIndex = q.index
-  const adjust = i => clamp(i > q.index ? i - 1 : i, remaining)
-  if (s.source === 'imported') {
-    s.photo = adjust(s.photo)
-    if (!remaining) s.source = 'samples'
+  const list=gallery(s,q.album)
+  const ids=(q.option===3 ? list : list.slice(q.index,q.index+1)).map(p=>p.id)
+  const active=gallery(s,s.source)?.[s.photo]?.id
+  s.galleryDeleted=[...new Set([...s.galleryDeleted,...ids])]
+  s.removedImports=ids.filter(id=>id.startsWith('local-'))
+  q.index=clamp(q.index,gallery(s,q.album).length)
+  if(active){
+    const next=gallery(s,s.source)
+    const pos=next.findIndex(p=>p.id===active)
+    s.photo=pos<0?clamp(s.photo,next.length):pos
+    if(!next.length){s.source='samples';s.mode='faces'}
   }
-  const book = s.photoBooks?.[12]
-  if (book?.album === 'imported') {
-    if (!remaining) delete s.photoBooks[12]
-    else if (book.photo != null) book.photo = adjust(book.photo)
-  }
-  s.importCount = remaining
-  q.index = adjust(q.index)
-  q.menu = false
+  q.menu=false
+  q.view=false
   delete q.confirm
 }
 function options(q) {
@@ -70,7 +67,7 @@ function options(q) {
   const gallery = galleryWords[lcdLanguage()] || galleryWords.en
   if (q.confirm) return gallery.slice(8)
   if (q.id !== -1) return q.covers ? [w[8],w[9]] : [w[10],w[11]]
-  return gallery.slice(0,q.album === 'imported' ? 4 : 2)
+  return gallery.slice(0,4)
 }
 export function photoInput(s, action, delta = 1) {
   const q = s.photoFlow
@@ -78,8 +75,9 @@ export function photoInput(s, action, delta = 1) {
   const total = count(s, q)
   q.index = clamp(q.index, total)
   if (action === 'back') return back(s,q)
-  if (q.view) {
-    if (action === 'enter') q.view = false
+  if (q.view && !q.menu) {
+    if (action === 'enter' && q.id===-1) { q.menu=true; q.option=0 }
+    else if (action === 'enter') q.view = false
     return
   }
   if (action === 'turn') {
@@ -108,6 +106,7 @@ export function photoInput(s, action, delta = 1) {
   if (q.id === -1) {
     if (q.option) q.view = true
     else {
+      s.interval ||= 15
       s.source = q.album
       s.photo = q.index
       s.mode = 'photos'
@@ -125,7 +124,7 @@ function cells(s,q) {
   if (q.covers) return albums.map((key,i) => ({key,x:58 + i*180,y:118,w:124,h:198}))
   const start = Math.floor(q.index / 25) * 25
   return Array.from({length:Math.min(25,count(s,q)-start)}, (_,i) =>
-    ({key:start+i,x:39 + i%5*108,y:142 + Math.floor(i/5)*162,w:90,h:144}))
+    ({key:start+i,x:39 + i%5*108,y:116 + Math.floor(i/5)*162,w:90,h:144}))
 }
 function dialog(q) {
   const choices = options(q)
@@ -193,7 +192,7 @@ function title(c,q,w,pages) {
 }
 function paintDialog(c,s,q) {
   const {top,h,rows}=dialog(q)
-  rectangle(c,0,0,600,1024,0,'#000b')
+  if(q.id!==-1) rectangle(c,0,0,600,1024,0,'#000b')
   const sheet=asset('/timesvibe/dialog-surface/panel.png')
   if(sheet) {
     c.drawImage(sheet,0,0,720,72,30,top-6,540,54)
@@ -209,18 +208,24 @@ function paintDialog(c,s,q) {
   for(const {i,x,y,w,h,text} of rows){
     const active = i === (q.confirm?.focus ?? q.option)
     const cap=asset('/timesvibe/popup-capsules/capsule-'+(q.confirm?'320':'656')+'-80'+(active?'-focus':'')+'.png')
-    if(cap)c.drawImage(cap,x-3,y-3,w+6,h+6)
+    if(q.id===-1 && !q.confirm && !active) {
+      if(i && i-1!==q.option) rectangle(c,90,y-3,420,1,0,'#aaa')
+    } else if(cap)c.drawImage(cap,x-3,y-3,w+6,h+6)
     else rectangle(c,x,y,w,h,h/2,active?'black':'#ddd')
-    const color=active?'white':!count(s,q)?'#888':q.confirm&&i||!q.confirm&&i===3?'#d93025':'black'
+    const color=active?'white':!count(s,q)?'#888':q.confirm&&i||q.id!==-1&&!q.confirm&&i===3?'#d93025':'black'
     label(c,text,x+w/2,y+h/2,w-36,21,color,500,'center')
   }
 }
 export function paintPhoto(c,s,art,drawPhoto) {
   const q=s.photoFlow, w=photoWords(), total=count(s,q)
-  const list = q.album==='private' ? (art.privatePhotos?.[q.id] ?? art.samples) : art[q.album]
+  const list = q.id===-1 ? gallery(s,q.album) : q.album==='private' ? (art.privatePhotos?.[q.id] ?? art.samples) : art[q.album]
   const ratio = ({13:1,14:3/4,15:16/9})[q.id]
   if(q.view && list?.[q.index]){
-    if(!ratio) return drawPhoto(c,list[q.index],'contain',s.pixelGrid)
+    if(!ratio) {
+      drawPhoto(c,list[q.index],'contain',s.pixelGrid)
+      if(q.menu) paintDialog(c,s,q)
+      return
+    }
     rectangle(c,0,0,600,1024,0,'#101010')
     return picture(c,list[q.index],0,512-300/ratio,600,600/ratio,0)
   }

@@ -28,7 +28,8 @@ function network(s, focus = 0) {
 export function provision(s, name) {
   s.networkName = name
   if (s.page !== 'setup' || s.setup.step === 'language') return
-  if (name && !s.setup.fromSettings) {
+  if (s.setup.step==='appWifi' && !name) return
+  if (name && (!s.setup.fromSettings || s.setup.step==='appWifi')) {
     s.feedback = ''
     s.setup = {step:'success', started:Date.now(), focus:0}
   } else network(s)
@@ -65,7 +66,7 @@ export function scanTick(s, now) {
   return true
 }
 export function setupView(s) {
-  if (s.setup.step === 'success') return {actions: []}
+  if (['success','appWifi'].includes(s.setup.step)) return {actions: []}
   if (s.setup.step === 'language') return languageView(s)
   if (s.networkName && s.networkItem?.[0] !== s.networkName)
     s.networkItem = nearby(36).find(item => item[0] === s.networkName)
@@ -73,7 +74,7 @@ export function setupView(s) {
 }
 export function setupInput(s, action, delta = 1) {
   const q = s.setup
-  if (q.step === 'success') return
+  if (q.step === 'success' || (q.step==='appWifi' && action!=='back')) return
   if (q.step === 'language') {
     const code = languageInput(s, action, delta)
     if (code) {

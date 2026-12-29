@@ -64,6 +64,7 @@ const glyphs = {
   clearStorage: 'trash',
   slideshow: 'slideshow',
   wifi: 'wifi',
+  appWifi: 'wifi',
   dateTime: 'clock',
   language: 'language',
   screenBrightness: 'brightness',

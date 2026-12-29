@@ -96,6 +96,7 @@ const stars = Array.from({ length: 130 }, (_, i) => [
 ])
 export function drawPhoto(c, asset, crop, pixelGrid = false, frame = 0) {
   background(c, frame === 1 ? '#fff' : '#000')
+  if (!asset?.img) return
   const { img, slice } = asset
   const width = img.naturalWidth ?? img.width
   if (!width) return

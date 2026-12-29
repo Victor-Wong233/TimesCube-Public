@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 
-const host = 'http://127.0.0.1:' + (process.env.TIMESCUBE_PORT || 4820) + '/?preview=home'
+const host = 'http://127.0.0.1:' + (process.env.TIMESCUBE_PORT || 4820) + '/'
 assert.ok((await fetch(host)).ok, host)
 for (const engine of [chromium, webkit]) {
   const browser = await engine.launch({ headless: true })
@@ -36,6 +36,11 @@ for (const engine of [chromium, webkit]) {
     let clock = Date.parse('2026-12-17T10:08:00+08:00')
     const advance = (ms) => page.clock.setFixedTime(new Date((clock += ms)))
     await advance(0)
+    // Exercise the full rotation from the first dial regardless of the demo cover.
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('timescube:v1'))
+        localStorage.setItem('timescube:v1', JSON.stringify({welcomed:true, mode:'faces', face:0}))
+    })
     await page.goto(host, { waitUntil: 'networkidle' })
     await click('#screen')
     await quick('')
@@ -103,7 +108,7 @@ for (const engine of [chromium, webkit]) {
     await advance(160)
     await until('faces', 'face', 0)
     assert.ok(!Object.hasOwn(await saved(), 'quick'))
-    // Restore a saved transparent, empty chamber. A single press must animate
+    // The demo must replace a saved empty chamber with the mountain cover. A single press must animate
     // even if there is no previous preview, and must never rotate test scenes.
     await page.evaluate(() => {
       const key = 'timescube:v1'
@@ -111,8 +116,11 @@ for (const engine of [chromium, webkit]) {
       Object.assign(state, { mode: 'chamber', scene: 0, prop: 0, face: 0, clock: true })
       localStorage.setItem(key, JSON.stringify(state))
     })
-    await page.reload({ waitUntil: 'networkidle' })
+    await page.goto(host+'?preview=home', { waitUntil: 'networkidle' })
     await quick('')
+    await until('faces','face',3)
+    await q('#cards button').first().evaluate(button=>button.click())
+    await until('faces','face',0)
     await click('#orbit')
     const model = q('#product[data-ready="true"]')
     await model.waitFor()
