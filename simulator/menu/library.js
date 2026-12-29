@@ -408,6 +408,22 @@ function chooseTab(s, id, input) {
   input(s, 'turn', tabs.indexOf(id) - tabs.indexOf(s.filter))
   input(s, 'enter')
 }
+function visibleCard(s, x, y, cursor) {
+  const albums = s.cursor === 1
+  const layout = albums ? albumLayout : faceLayout
+  if (y < layout.top || y > layout.bottom) return
+  return deck(s, albums, cursor).find(row => hit(x, y, row))
+}
+
+// Compare the same visible resource at pointer down and up, including in 3D.
+export function resourceHit(s, px, py, cursor) {
+  if (s.page !== 'group' || s.cursor > 1) return
+  const row = visibleCard(s, px / sx, py / sy, cursor)
+  if (row) return (s.cursor ? 'album-' : 'face-') + row.id
+  if (s.cursor === 0 && py >= 110 * sy && py < 190 * sy)
+    return 'tab-' + Math.floor((px / sx - 48) / tabWidth)
+  return 'outside-card'
+}
 export function libraryTap(s, px, py, input, cursor) {
   if (!Number.isFinite(px + py) || px < 0 || py < 0 || px >= 600 || py >= 1024) return
   const x = px / sx,
@@ -440,10 +456,7 @@ export function libraryTap(s, px, py, input, cursor) {
   }
 
   const albums = s.cursor === 1
-  const layout = albums ? albumLayout : faceLayout
-  if (y < layout.top || y > layout.bottom) return
-  const rows = deck(s, albums, cursor)
-  const row = rows.find((r) => hit(x, y, r))
+  const row = visibleCard(s, x, y, cursor)
   if (!row) return
   if (!albums && s.page === 'faceFilter') {
     input(s, 'enter')

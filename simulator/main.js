@@ -8,6 +8,7 @@ import oppoNotice from './menu/vibe-assets/fonts/opposans4/OPPO-LICENSE.txt?raw'
 import chickNotice from './menu/vibe-assets/fonts/pomodoro/NOTICE.txt?raw'
 import './chamber.css'
 import './product.css'
+import { resourceHit } from './menu/library.js'
 import { createMenuMotion } from './menu/motion.js'
 import { onAssetReady } from './menu/vibe.js'
 import { startSetup, tick, clockDate, quickIndex, quickTiming } from './model.js'
@@ -483,11 +484,8 @@ function schedule() {
   if (s.interval && s.mode === 'photos' && s.on && s.screenAwake && s.page === 'show' && !hasDialog())
     slide = setTimeout(() => send('turn', 1, true), s.interval * 1000)
 }
-// Present rotary changes at most every 50 ms without dropping detents.
-let quickFrame,
-  quickTimer,
-  lastDisplay = -Infinity,
-  lastSession
+// Retarget from the current quick-switch position without pausing frame delivery.
+let quickFrame, quickTimer
 function updateQuick() {
   cancelAnimationFrame(quickFrame)
   clearTimeout(quickTimer)
@@ -511,10 +509,6 @@ function updateQuick() {
 }
 function sync() {
   updateQuick()
-  if (s.quick) {
-    lastDisplay = performance.now()
-    lastSession = s.quick.session
-  }
   // Dropping the old array also isolates any decode still in flight.
   if (s.discardImports) {
     imported = []
@@ -634,25 +628,13 @@ function send(action, delta = 1, automatic = false) {
   if (action === 'turn' && s.page === 'group' && s.cursor === 0) motion.update(s, delta)
   if (!automatic) dock?.log(action, delta, s)
   studio?.pulse(action, delta)
-  if (action === 'turn' && s.quick) {
-    const wait = quickTiming.interval - (performance.now() - lastDisplay)
-    if (lastSession === s.quick.session && wait > 0) {
-      clearTimeout(quickTimer)
-      cancelAnimationFrame(quickFrame)
-      const pending = s.quick
-      quickTimer = setTimeout(() => {
-        if (s.quick === pending) sync()
-      }, wait)
-      return
-    }
-  }
   applyInput(language)
 }
 function applyInput(language) {
   if (language) changeLanguage('lcd', language, !session && !setupPreview && !(s.page === 'setup' && (menuPreview || sundialPreview)))
   else sync()
 }
-const rowAt = (x, y) => targetAt(s, x, y, motion.cursor)
+const rowAt = (x, y) => resourceHit(s, x, y, motion.cursor) ?? targetAt(s, x, y, motion.cursor)
 function handleTap(x, y) {
   applyInput(tapDisplay(s, x, y, motion.cursor))
 }

@@ -12,6 +12,7 @@ export function stack(cursor) {
       const i = Math.floor(d)
       const scale = 0.9 ** d
       const gap = distances[i] + (distances[i + 1] - distances[i]) * (d - i)
+      const fade = Math.max(0, Math.min(1, (menu.length / 2 - d) * 2))
       return {
         name,
         index,
@@ -21,10 +22,10 @@ export function stack(cursor) {
         width: width * scale,
         height: height * scale,
         focus: Math.max(0, 1 - d),
-        opacity: Math.min(1, (menu.length / 2 - d) * 2),
+        opacity: fade ** 3 * (10 - 15 * fade + 6 * fade ** 2),
       }
     })
-    .sort((a, b) => b.d - a.d)
+    .sort((a, b) => b.d - a.d || a.y - b.y)
 }
 function contains(x, y, row) {
   const r = row.height / 2

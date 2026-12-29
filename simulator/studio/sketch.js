@@ -1,3 +1,4 @@
+import { createMenuMotion } from '../menu/motion.js'
 import { gallery } from '../menu/gallery.js'
 import { orderPhotos } from '../photo-order.js'
 import { assetVersion } from '../menu/vibe.js'
@@ -21,14 +22,16 @@ export function createSketch(root, t, state, record, getScene) {
   canvas.tabIndex = 0
   canvas.onclick = e => {
     const box = canvas.getBoundingClientRect()
-    tapDisplay(state(), (e.clientX - box.x) * 600 / box.width, (e.clientY - box.y) * 1024 / box.height)
+    tapDisplay(state(), (e.clientX - box.x) * 600 / box.width, (e.clientY - box.y) * 1024 / box.height, motion.cursor)
     record(t('点按', 'Tap'))
   }
   let timer, last, slide, quickFrame, revision = -1
-  const render = () => {
+  const motion = createMenuMotion(() => render())
+  const render = (delta) => {
     const host = root.querySelector('#tcMock')
     if (!root.open || !host || host.hidden) return
     const s = state()
+    motion.update(s, typeof delta === 'number' ? delta : undefined)
     orderPhotos(samples,s)
     art.photos=gallery(s,s.source) || samples
     revision = assetVersion()
@@ -41,6 +44,7 @@ export function createSketch(root, t, state, record, getScene) {
     if (host.firstChild !== canvas) host.replaceChildren(canvas)
     canvas.setAttribute('aria-label', stateName(s, t))
     canvas.dataset.page = s.page
+    canvas.dataset.photoStage = s.page !== 'photoFlow' ? '' : s.photoFlow.menu ? 'actions' : s.photoFlow.view ? 'view' : 'grid'
     canvas.dataset.quick = s.quick ? String(quickIndex(s)) : ''
     art.scene = getScene?.()
     // The LCD renderer reads the shared language synchronously. Restore it
@@ -48,7 +52,8 @@ export function createSketch(root, t, state, record, getScene) {
     const previous = lcdLanguage()
     try {
       selectLanguage('lcd', s.deviceLanguage, false)
-      paint(canvas, s, art, new Date())
+      paint(canvas, s, art, new Date(), motion)
+      canvas.dataset.menuSettled = String(motion.settled)
     } finally {
       selectLanguage('lcd', previous, false)
     }
@@ -80,9 +85,9 @@ export function createSketch(root, t, state, record, getScene) {
     )) render()
   }
   return {
-    draw() {
+    draw(delta) {
       slide = Date.now() + state().interval * 1000
-      render()
+      render(delta)
     },
     watch(active) {
       clearInterval(timer)

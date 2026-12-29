@@ -30,7 +30,7 @@ async function check(touch) {
     assert.ok(await by('rulerDialog').evaluate((el) => el.scrollWidth <= el.clientWidth))
   }
   await page.goto(host+'?preview=home')
-  await page.locator('#product[data-ready=true]').waitFor()
+  await page.locator('#screen[aria-pressed=true]').waitFor()
   await click('#screen')
   await actual()
   assert.equal(await by('rulerApply').isEnabled(), false)
@@ -79,7 +79,7 @@ async function check(touch) {
   await page.keyboard.press('Escape')
   assert.equal(await by('rulerExpand').getAttribute('aria-pressed'), 'false')
   await page.reload()
-  await page.locator('#product[data-ready=true]').waitFor()
+  await page.locator('#screen[aria-pressed=true]').waitFor()
   await click('#screen')
   await actual()
   assert.equal(await by('rulerLength').inputValue(), '400')

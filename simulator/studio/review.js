@@ -234,7 +234,7 @@ export function initReview({ getScene, t, uiLanguage, lcdLanguage, show, tryCase
       if (section === 'keys') followInput(root, op)
     }
     readDeck(by('wireDeck'), scratch)
-    sketch.draw()
+    sketch.draw(op === 'turn' ? delta : undefined)
     if (by('quickSketch')) {
       const mode = scratch.mode
       const choose = (key, label) => button('mockToggle', label, 'data-key="' + key + '"')

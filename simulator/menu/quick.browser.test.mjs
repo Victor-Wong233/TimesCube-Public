@@ -50,6 +50,12 @@ for (const engine of [chromium, webkit]) {
     await quick(2)
     await press('ArrowRight')
     await quick(3)
+    // All detents in one browser task must retarget before the next paint.
+    const burst = await page.evaluate(() => ['ArrowRight','ArrowRight','ArrowLeft','ArrowLeft'].map(key => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles:true }))
+      return document.querySelector('#lcd').dataset.quick
+    }))
+    assert.deepEqual(burst, ['4','5','4','3'])
     assert.equal((await saved()).face, 0)
     await advance(160)
     await until('faces', 'face', 3)

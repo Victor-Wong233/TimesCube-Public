@@ -45,7 +45,7 @@ function drawStack(c, cursor, showHint, s) {
       picture(c, menuArt + 'icons/' + tone + '/' + names[row.index], -180, -36, 72, 72)
     }
     c.globalAlpha = row.opacity
-    const gray = Math.round(Math.min(1, row.d) * 51 + 26 * Math.max(0, row.d - 1))
+    const gray = Math.round(Math.min(1, row.d) * 51 + 26 * Math.max(0, Math.min(1, row.d - 1)) + 8 * Math.max(0, row.d - 2))
     label(c, lcd(row.name), -75, 0, 255, 27, 'rgb(' + gray + ',' + gray + ',' + gray + ')', 500)
     c.restore()
   }
