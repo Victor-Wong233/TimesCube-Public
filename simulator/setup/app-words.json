@@ -1,0 +1,97 @@
+{
+  "zh-Hans": [
+    "请使用 App 连接设备",
+    "通过 App 完成联网与账号绑定",
+    "打开点音 App → 添加设备 → 按提示连接"
+  ],
+  "zh-Hant": [
+    "請使用 App 連接裝置",
+    "透過 App 完成連網與帳號綁定",
+    "開啟點音 App → 新增裝置 → 依提示連接"
+  ],
+  "en": [
+    "Use the App to connect your device",
+    "Connect and bind your account in the App",
+    "Open Divoom App → Add device → Follow the instructions"
+  ],
+  "ja": [
+    "Appでデバイスに接続してください",
+    "Appでネット接続とアカウント連携を完了",
+    "Divoom App → デバイス追加 → 手順に従って接続"
+  ],
+  "de": [
+    "Gerät mit der App verbinden",
+    "Netzwerk und Konto in der App verbinden",
+    "Divoom App öffnen → Gerät hinzufügen → Anweisungen folgen"
+  ],
+  "fr": [
+    "Connectez l’appareil avec l’App",
+    "Connectez le réseau et le compte dans l’App",
+    "Ouvrir Divoom App → Ajouter un appareil → Suivre les étapes"
+  ],
+  "es": [
+    "Conecta el dispositivo con la App",
+    "Conecta la red y vincula tu cuenta en la App",
+    "Abre Divoom App → Añadir dispositivo → Sigue los pasos"
+  ],
+  "pt": [
+    "Conecte o dispositivo pelo App",
+    "Conecte a rede e vincule a conta no App",
+    "Abra Divoom App → Adicionar dispositivo → Siga as etapas"
+  ],
+  "it": [
+    "Collega il dispositivo con l’App",
+    "Collega rete e account nell’App",
+    "Apri Divoom App → Aggiungi dispositivo → Segui le istruzioni"
+  ],
+  "ru": [
+    "Подключите устройство через App",
+    "Подключите сеть и аккаунт в App",
+    "Откройте Divoom App → Добавьте устройство → Следуйте указаниям"
+  ],
+  "uk": [
+    "Підключіть пристрій через App",
+    "Підключіть мережу й обліковий запис у App",
+    "Відкрийте Divoom App → Додайте пристрій → Виконайте вказівки"
+  ],
+  "ko": [
+    "App으로 기기를 연결하세요",
+    "App에서 네트워크 연결과 계정 연동 완료",
+    "Divoom App 열기 → 기기 추가 → 안내에 따라 연결"
+  ],
+  "th": [
+    "ใช้ App เชื่อมต่ออุปกรณ์",
+    "เชื่อมต่อเครือข่ายและผูกบัญชีใน App",
+    "เปิด Divoom App → เพิ่มอุปกรณ์ → ทำตามคำแนะนำ"
+  ],
+  "vi": [
+    "Dùng App để kết nối thiết bị",
+    "Kết nối mạng và liên kết tài khoản trong App",
+    "Mở Divoom App → Thêm thiết bị → Làm theo hướng dẫn"
+  ],
+  "tr": [
+    "Cihazı App ile bağlayın",
+    "Ağa bağlanıp hesabınızı App içinde eşleyin",
+    "Divoom App açın → Cihaz ekleyin → Adımları izleyin"
+  ],
+  "id": [
+    "Hubungkan perangkat melalui App",
+    "Hubungkan jaringan dan akun di App",
+    "Buka Divoom App → Tambah perangkat → Ikuti petunjuk"
+  ],
+  "sv": [
+    "Anslut enheten med App",
+    "Anslut nätverk och konto i App",
+    "Öppna Divoom App → Lägg till enhet → Följ anvisningarna"
+  ],
+  "da": [
+    "Tilslut enheden med App",
+    "Tilslut netværk og konto i App",
+    "Åbn Divoom App → Tilføj enhed → Følg vejledningen"
+  ],
+  "pl": [
+    "Połącz urządzenie przez App",
+    "Połącz sieć i konto w App",
+    "Otwórz Divoom App → Dodaj urządzenie → Postępuj według instrukcji"
+  ]
+}

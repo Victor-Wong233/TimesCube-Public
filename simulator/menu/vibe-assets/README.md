@@ -5,3 +5,5 @@ TimesVibe 原版 UI 资源已获授权随 TimesCube 公开协作版发布和使�
 主菜单选中和未选中的 lighting.svg 是 TimesCube 新增的灯光图标，沿用同组图标的尺寸、配色与叠层。
 
 TimesCube 使用 OPPO Sans 4.0，文件 OPPO-Sans-4.ttf 即原字体，仅重命名，未改字形和字库。须随软件保留 [OPPO 完整许可](fonts/opposans4/OPPO-LICENSE.txt)。专用数字为 [TimesVibe Chick Digits](fonts/pomodoro/NOTICE.txt)，与原许可一并使用。原件不可作为单独的字体包分发。
+
+TimesVibe 41220003 · 相簿 10 张展示图、配网等待动效 120 帧、App 下载二维码和配网多语言文案（wifiOnboardingWords.ts）沿用本目录的项目使用授权，来源校验见 sources.json。

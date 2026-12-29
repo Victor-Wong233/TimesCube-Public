@@ -20,6 +20,8 @@ try {
   page.setDefaultTimeout(20000)
   await page.clock.setFixedTime(new Date('2026-12-17T10:08:00+08:00'))
   await page.goto(host+'?preview=home')
+  await page.waitForSelector('#screen[aria-pressed=true]')
+  await page.locator('#orbit').click()
   const product = page.locator('#product[data-ready=true]')
   await product.waitFor()
   await page.evaluate(() => document.fonts.ready)

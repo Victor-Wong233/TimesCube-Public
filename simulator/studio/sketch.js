@@ -1,3 +1,4 @@
+import { gallery } from '../menu/gallery.js'
 import { orderPhotos } from '../photo-order.js'
 import { assetVersion } from '../menu/vibe.js'
 import { paint } from '../render.js'
@@ -29,6 +30,7 @@ export function createSketch(root, t, state, record, getScene) {
     if (!root.open || !host || host.hidden) return
     const s = state()
     orderPhotos(samples,s)
+    art.photos=gallery(s,s.source) || samples
     revision = assetVersion()
     cancelAnimationFrame(quickFrame)
     if(s.quick && !s.quick.reduced && Date.now()-s.quick.started<quickTiming.settle) quickFrame=requestAnimationFrame(render)

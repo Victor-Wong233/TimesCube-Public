@@ -356,14 +356,14 @@
       "view": "screen",
       "zh-Hans": {
         "name": "选图与展示",
-        "entry": "相簿管理 → 示例",
+        "entry": "相簿管理 → 设备相册",
         "action": "旋转浏览网格，按下选操作，查看后返回，选择从当前照片播放",
         "expect": "主页显示所选照片，旋转只在该相簿切换",
         "exit": "大图 → 网格 → 相簿管理。照片主页返回表盘"
       },
       "en": {
         "name": "Choose a photo",
-        "entry": "Albums → Samples",
+        "entry": "Albums → Device album",
         "action": "Turn in the grid, press for actions, preview then play",
         "expect": "Display chosen photo and cycle inside that album",
         "exit": "Back through preview and grid. Photo home returns to clock"

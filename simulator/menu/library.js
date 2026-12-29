@@ -1,3 +1,4 @@
+import { albums as galleryAlbums, gallery } from './gallery.js'
 // TimesVibe 41220003 · FaceManagerChrome, ManagerResourceStack and PathTitle.
 import { faceTabs as tabs } from './face-navigation.js'
 import managerWords from './face-words.json' with { type: 'json' }
@@ -112,7 +113,7 @@ function category(c, s) {
 
 // Front-to-back for hit testing. Never repeat a short list to fill hidden slots.
 function deck(s, albums) {
-  const ids = albums ? [0, 1, 2, 3, 4] : faceList(s)
+  const ids = albums ? galleryAlbums.map((_,i)=>i) : faceList(s)
   if (!ids.length) return []
   let current = s.choice
   if (!albums) {
@@ -153,25 +154,16 @@ function faceCard(c, s, row, drawFace) {
 }
 function albumCard(c, s, row, art, drawPhoto) {
   const i = row.i
-  const photos = i === 1 ? art.imported : art.samples
+  const photos = gallery(s,galleryAlbums[i][1])
   const main = lcd(choices(s)[i])
-  const detail =
-    i < 2
-      ? photos?.length
-        ? String(photos.length)
-        : lcd('暂无照片')
-      : [
-          lcd(s.crop === 'cover' ? '填满屏幕' : '完整显示'),
-          s.interval ? s.interval + ' s' : toggle(false),
-          toggle(s.stamp),
-        ][i - 2]
+  const detail = photos.length ? String(photos.length) : lcd('暂无照片')
   c.font = '500 28px ' + font
   const w = c.measureText(main).width
   c.font = '400 22px ' + font
   const width = Math.min(544, Math.max(w, c.measureText(detail).width))
   const x = (720 - 80 - 32 - width) / 2
-  const photo = i < 2 ? photos?.[0] : art.photos?.[s.photo]
-  preview(c, x, 52, 80, 128, 12, photo ? () => drawPhoto(photo, i === 2 ? s.crop : 'cover') : null)
+  const photo = photos[0]
+  preview(c, x, 52, 80, 128, 12, photo?.img ? () => drawPhoto(photo, 'cover') : null)
   type(c, main, x + 112, 97, width, 28)
   type(c, detail, x + 112, 138, width, 22, '#333', 400)
 }
@@ -355,7 +347,7 @@ export function confirmationHit(s, x, y) {
 }
 
 function footer(s) {
-  if (s.cursor === 1) return pickHint()
+  if (s.cursor === 1) return lcdLanguage()==='zh-Hans' ? '旋转浏览 · 按下查看照片 · 返回主菜单' : pickHint()
   const w = words(), hant = lcdLanguage() === 'zh-Hant', zh = cn() || hant
   const count = faceList(s).length
   const rotate = str => (zh ? hant ? '旋轉' : '旋转' : '↻ ') + str

@@ -399,7 +399,13 @@ export async function loadProduct(canvas, onControl, onFault, hitTest) {
   }
   $('plus3d').onclick = () => setZoom(zoom + 0.15)
   $('minus3d').onclick = () => setZoom(zoom - 0.15)
-  $('magnification').onclick = () => setZoom(1)
+  const magnification = $('magnification')
+  magnification.onclick = () => setZoom(1)
+  // Some touch browsers suppress the synthetic click immediately after a pinch.
+  magnification.onpointerup = event => {
+    if (event.pointerType === 'touch' && document.elementFromPoint(event.clientX, event.clientY) === magnification)
+      setZoom(1)
+  }
   new ResizeObserver(resize).observe(canvas)
   function update(s, enabled, lock) {
     if (lock !== fixedFront) {

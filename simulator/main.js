@@ -1,3 +1,4 @@
+import { gallery, galleryImports } from './menu/gallery.js'
 import { orderPhotos, captureTime } from './photo-order.js'
 import { provision } from './setup/flow.js'
 import '@fontsource-variable/inter'
@@ -128,6 +129,12 @@ const sundialPreview = preview === 'sundial'
 let s = createState(
   setupPreview ? {} : sundialPreview ? { mode: 'faces', face: profiles.indexOf('日晷'), size: 65 } : saved,
 )
+// The demo always opens on an illuminated, self-contained cover, even after an empty chamber.
+if (preview === 'home' || (!location.search && (!saved.mode || s.mode !== 'faces'))) {
+  s.mode = 'faces'
+  s.face = profiles.indexOf('暮峰')
+  s.screenBrightness ||= defaults.screenBrightness
+}
 const previews = ['faces', 'albums', 'lights', 'tools', 'settings']
 const previewIndex = previews.indexOf(preview)
 const photoPreview = preview === 'photo-face'
@@ -255,7 +262,8 @@ function chamberUI() {
 const viewport = $('viewport'),
   device = $('device'),
   dialog = $('details')
-let orbit = !menuPreview,
+s.shell = false
+let orbit = false,
   product
 let customZoom = null,
   scale,
@@ -514,6 +522,12 @@ function sync() {
     delete s.discardImports
     cards = []
   }
+  if (s.removedImports) {
+    const ids=new Set(s.removedImports)
+    for(let i=imported.length-1;i>=0;i--) if(ids.has('local-'+imported[i].received)) removeImported(i)
+    delete s.removedImports
+    cards=[]
+  }
   if (s.removeAlbum) {
     imported = []
     if(s.photoBooks[12]?.album==='imported') delete s.photoBooks[12]
@@ -548,7 +562,10 @@ function sync() {
     for(const file of list) s.importBytes += file.bytes || 0
   }
   art.imported = imported
-  const list = s.source === 'imported' && imported.length ? imported : samples
+  galleryImports(s,imported)
+  const selectedAlbum=gallery(s,s.source)
+  const list = selectedAlbum?.length ? selectedAlbum : s.source === 'imported' && imported.length ? imported : samples
+  if(s.photo>=list.length && s.mode==='photos') s.photo=0
   if (art.photos !== list) cards = []
   art.photos = list
   motion.update(s)
@@ -592,7 +609,7 @@ function sync() {
   schedule()
   studio?.reflect(s)
   dock?.reflect(s)
-  $('appNetwork').checked = Boolean(s.networkName)
+  $('appNetwork').checked = s.setup?.step !== 'appWifi' && Boolean(s.networkName)
   $('nearbyCount').value = String(s.scanCount)
   $('nearbyCount').disabled = !!s.setup?.scanning
   if (sundialPreview || menuPreview || setupPreview || session) return
@@ -734,7 +751,8 @@ $('reset').onclick = () => {
   })
   if (!s.welcomed && s.page === 'show' && (setupPreview || !preview)) startSetup(s)
   product?.home()
-  if (!orbit) s.shell = true
+  orbit = false
+  s.shell = false
   paused = false
   layers = false
   $('angle').value = -40
@@ -1096,7 +1114,7 @@ for (const family of ['OPPO Sans 4.0', 'TimesVibe Chick Digits']) {
 const reducedGlobe = matchMedia('(prefers-reduced-motion: reduce)')
 setInterval(() => {
   if (document.hidden || !s.on || !s.screenAwake || reducedGlobe.matches) return
-  if (s.page === 'language' || (s.page === 'setup' && ['language','success'].includes(s.setup.step))) drawLCD()
+  if (s.page === 'language' || (s.page === 'setup' && ['language','success','appWifi'].includes(s.setup.step))) drawLCD()
 }, 50)
 setInterval(() => {
   if (document.hidden || !s.on) return
