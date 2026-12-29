@@ -100,6 +100,42 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await q('#lcdLocale').inputValue(), 'en')
     assert.equal(await q('#uiLocale').inputValue(), 'zh-Hans')
     assert.equal(await page.evaluate(() => localStorage.getItem('timescube:v1')), null)
+    for (const [view, group] of [['faces',0], ['albums',1]]) {
+      await page.goto(host + '?preview=' + view)
+      await wait('group',group)
+      if (view === 'albums') await q('#lcd').evaluate(canvas => {
+        const ctx = canvas.getContext('2d')
+        const roundRect = ctx.roundRect.bind(ctx)
+        canvas.coverColumns = []
+        ctx.roundRect = (x,y,w,h,...args) => {
+          if (w === 80 && h === 128) {
+            const matrix = ctx.getTransform()
+            canvas.coverColumns.push(matrix.a * (x + w / 2) + matrix.e)
+          }
+          return roundRect(x,y,w,h,...args)
+        }
+      })
+      const settled = await page.evaluate(() => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowLeft', bubbles:true }))
+        return document.querySelector('#lcd').dataset.menuSettled
+      })
+      assert.equal(settled, String(!tablet))
+      await press('ArrowRight','ArrowRight','ArrowLeft')
+      await wait('group',group)
+      assert.equal(await q('#lcd').getAttribute('data-choice'),'0')
+      if (view === 'albums') {
+        for (let i=1; i<=6; i++) {
+          await press('ArrowRight')
+          await wait('group',group)
+          assert.equal(await q('#lcd').getAttribute('data-choice'),String(i%6))
+        }
+        const columns = await q('#lcd').evaluate(canvas => canvas.coverColumns)
+        assert.ok(columns.length >= 30)
+        assert.ok(columns.every(x => Math.abs(x - 246) < 0.01), '封面中心不得随标题或动画深度左右移动')
+      }
+      await press('Enter')
+      await wait(group ? 'photoFlow' : 'faceActions')
+    }
     assert.deepEqual(errors, [])
     console.log(engine.name(), '· menu, motion, touch, settings, language and reload OK')
   } finally {

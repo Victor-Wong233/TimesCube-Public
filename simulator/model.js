@@ -620,7 +620,7 @@ export function input(s, action, delta = 1, length = 3) {
   if (action === 'turn') turn(s, delta, length)
   if (action === 'enter') return confirm(s)
 }
-export function tapDisplay(s, x, y, cursor = s.cursor) {
+export function tapDisplay(s, x, y, cursor = s.page === 'group' ? s.choice : s.cursor) {
   if (!s.on) return input(s, 'enter')
   if (!s.screenAwake) return
   if (s.page === 'photoFlow') return photoTap(s, x, y)
@@ -632,7 +632,7 @@ export function tapDisplay(s, x, y, cursor = s.cursor) {
     s.choice = i
     return input(s, 'enter')
   }
-  if (libraryPage(s)) return libraryTap(s, x, y, input)
+  if (libraryPage(s)) return libraryTap(s, x, y, input, cursor)
   if (s.page !== 'show' && s.page !== 'menu' && hitBack(x, y)) return input(s, 'back')
   if (s.page === 'tool') {
     toolTap(s, x, y)

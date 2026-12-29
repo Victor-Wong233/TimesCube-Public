@@ -112,31 +112,51 @@ function category(c, s) {
 }
 
 // Front-to-back for hit testing. Never repeat a short list to fill hidden slots.
-function deck(s, albums) {
-  const ids = albums ? galleryAlbums.map((_,i)=>i) : faceList(s)
-  if (!ids.length) return []
+// TimesVibe menuParityStack: one continuous position per resource. Short
+// collections travel beyond the clip before wrapping to the opposite edge.
+const albumLayout = { width:720, height:232, top:144, bottom:1176, center:660, near:201.6, far:383.04 }
+const faceLayout = { width:680, height:248, top:216, bottom:1188, center:700, near:195, far:373 }
+function resourceRows(ids, cursor, layout) {
+  const { width, height, top, bottom, center, near, far } = layout
+  const count = ids.length
+  const lower = count >= 6 ? -count / 2 : -Math.ceil((count - 1) / 2) - 0.5
+  const offsets = [0, near, far, (bottom - top) / 2 + height * 0.9 ** 3 / 2 + 40]
+  return ids.map((id, i) => {
+    const raw = count === 1 ? 0 : wrap(i - cursor - lower, count) + lower
+    const boundary = raw < 0 ? -lower : lower + count
+    const start = Math.min(2, Math.ceil(boundary) - 1)
+    let depth = Math.abs(raw)
+    if (count < 6 && depth > start)
+      depth = start + (3 - start) * (depth - start) / (boundary - start)
+    const slot = Math.sign(raw) * depth
+    const step = Math.min(2, Math.floor(depth))
+    const shift = offsets[step] + (offsets[step + 1] - offsets[step]) * (depth - step)
+    const q = 0.9 ** depth
+    const w = width * q, h = height * q
+    return { i, id, slot, q, x: 400 - w / 2, y: center + Math.sign(slot) * shift - h / 2,
+      w, h, height, focus: Math.max(0, 1 - depth) }
+  }).filter(row => Math.abs(row.slot) < 3 && row.y < bottom + 40 && row.y + row.h > top - 40)
+    .sort((a,b) => Math.abs(a.slot) - Math.abs(b.slot) || b.slot - a.slot)
+}
+export const albumRows = cursor => resourceRows(galleryAlbums.map((_,i)=>i), cursor, albumLayout)
+export const faceRows = (ids, cursor) => resourceRows(ids, cursor, faceLayout)
+function deck(s, albums, cursor = s.choice) {
+  if (albums) return albumRows(cursor)
+  const ids = faceList(s)
   let current = s.choice
-  if (!albums) {
-    if (s.page === 'faceFilter') current = s.beforeFilter
-    if (s.page === 'faceActions' || s.page === 'confirmFace') current = ids.indexOf(s.pendingFace)
-    if (!(current >= 0 && current < ids.length)) current = Math.max(0, ids.indexOf(s.face))
-  }
-  const width = albums ? 720 : 680
-  const slots = [0, -1, 1, -2, 2].slice(0, Math.min(5, ids.length))
-  return slots.map((slot) => {
-    const i = wrap(current + slot, ids.length)
-    const q = 0.9 ** Math.abs(slot)
-    const cy = albums ? 660 + slot * 201.6 * (Math.abs(slot) === 2 ? 0.95 : 1) : 700 + Math.sign(slot) * (Math.abs(slot) === 2 ? 373 : slot ? 195 : 0)
-    const height = albums ? 232 : 248
-    const y = cy - (height * q) / 2
-    return { i, id: ids[i], q, x: 400 - width * q / 2, y, w: width * q, h: height * q, height, front: slot === 0 }
-  })
+  if (s.page === 'faceFilter') current = s.beforeFilter
+  if (s.page === 'faceActions' || s.page === 'confirmFace') current = ids.indexOf(s.pendingFace)
+  if (!(current >= 0 && current < ids.length)) current = Math.max(0, ids.indexOf(s.face))
+  const rows = faceRows(ids, s.page === 'group' ? cursor : current)
+  for (const row of rows) row.front = row.i === current
+  return rows
 }
 function faceCard(c, s, row, drawFace) {
   const { id, front } = row
   preview(c, 110, 52, 90, 144, 14, () => drawFace(id))
   type(c, lcd(faceNames[id]), 243, 124, 311, 30)
   if (!front || s.page === 'faceFilter' || dialog(s)) return
+  c.globalAlpha = 0.45 + 0.55 * row.focus
   const actions = [
     s.face === id && s.mode === 'faces' ? 'check' : 'play',
     s.favorites & (1 << id) ? 'starFilled' : 'star',
@@ -157,20 +177,24 @@ function albumCard(c, s, row, art, drawPhoto) {
   const photos = gallery(s,galleryAlbums[i][1])
   const main = lcd(choices(s)[i])
   const detail = photos.length ? String(photos.length) : lcd('暂无照片')
-  c.font = '500 28px ' + font
-  const w = c.measureText(main).width
-  c.font = '400 22px ' + font
-  const width = Math.min(544, Math.max(w, c.measureText(detail).width))
-  const x = (720 - 80 - 32 - width) / 2
+  // Anchor the cover centre and text start in the 800-wide viewport.
+  // Undo the depth transform for positions only, keeping the original sizes.
+  const x = (328 - row.x) / row.q - 40
+  const textX = (400 - row.x) / row.q
+  const width = 720 - 32 - textX
   const photo = photos[0]
   preview(c, x, 52, 80, 128, 12, photo?.img ? () => drawPhoto(photo, 'cover') : null)
-  type(c, main, x + 112, 97, width, 28)
-  type(c, detail, x + 112, 138, width, 22, '#333', 400)
+  type(c, main, textX, 97, width, 28)
+  type(c, detail, textX, 138, width, 22, '#333', 400)
 }
-function cards(c, s, art, drawFace, drawPhoto) {
+function cards(c, s, art, drawFace, drawPhoto, cursor) {
   const albums = s.cursor === 1
   if (!albums) category(c, s)
-  const rows = deck(s, albums)
+  const rows = deck(s, albums, cursor)
+  const layout = albums ? albumLayout : faceLayout
+  c.beginPath()
+  c.rect(0, layout.top, 800, layout.bottom - layout.top)
+  c.clip()
   if (!rows.length) {
     const favorite = s.filter === 2
     const image = asset(icon + (favorite ? '32/star-secondary.png' : '40/clock-primary.png'))
@@ -179,25 +203,16 @@ function cards(c, s, art, drawFace, drawPhoto) {
     type(c, favorite ? words().favorite : words().recent, 400, 756, 680, 24, '#333', 400, 'center')
   }
   for (const row of rows.reverse()) {
-    const focused =
-      row.front &&
-      (albums ||
-        s.page === 'faceActions' ||
-        s.page === 'confirmFace' ||
-        (s.page === 'group' && s.choice < faceList(s).length))
+    const focus = s.page === 'faceFilter' ? 0 : row.focus
+    const texture = albums ? 'proportional-resource-card-232' : 'manager-resource-card-248'
     c.save()
     c.translate(row.x, row.y)
     c.scale(row.q, row.q)
-    material(
-      c,
-      (albums ? 'proportional-resource-card-232' : 'manager-resource-card-248') + (focused ? '-focus' : ''),
-      0,
-      0,
-      albums ? 720 : 680,
-      row.height,
-      24,
-      64,
-    )
+    for (const active of [false, true]) {
+      c.globalAlpha = active ? focus : 1 - focus
+      if (c.globalAlpha) material(c, texture + (active ? '-focus' : ''), 0, 0, layout.width, row.height, 24, 64)
+    }
+    c.globalAlpha = 1
     if (albums) albumCard(c, s, row, art, drawPhoto)
     else faceCard(c, s, row, drawFace)
     c.restore()
@@ -347,7 +362,7 @@ export function confirmationHit(s, x, y) {
 }
 
 function footer(s) {
-  if (s.cursor === 1) return lcdLanguage()==='zh-Hans' ? '旋转浏览 · 按下查看照片 · 返回主菜单' : pickHint()
+  if (s.cursor === 1) return lcdLanguage()==='zh-Hans' ? '旋转浏览 · 按下查看照片' : pickHint()
   const w = words(), hant = lcdLanguage() === 'zh-Hant', zh = cn() || hant
   const count = faceList(s).length
   const rotate = str => (zh ? hant ? '旋轉' : '旋转' : '↻ ') + str
@@ -363,7 +378,7 @@ function footer(s) {
     return join(w.inUse, switching, exit(w.list))
   return join(switching, press([w.useLabel, lcd(choices(s)[1]), w.reviewDelete][s.choice]), exit(w.list))
 }
-export function paintLibrary(c, s, art, drawFace, drawPhoto) {
+export function paintLibrary(c, s, art, drawFace, drawPhoto, cursor) {
   surface(c)
   const photo = ['photoPreview', 'photoActions', 'confirmRemove'].includes(s.page)
   if (photo) {
@@ -375,7 +390,7 @@ export function paintLibrary(c, s, art, drawFace, drawPhoto) {
   c.scale(sx, sy)
   if (!photo) {
     if (s.page === 'grid') grid(c, s, art, drawPhoto)
-    else cards(c, s, art, drawFace, drawPhoto)
+    else cards(c, s, art, drawFace, drawPhoto, cursor)
   }
   if (dialog(s)) paintPopup(c, s, art)
   c.restore()
@@ -393,7 +408,7 @@ function chooseTab(s, id, input) {
   input(s, 'turn', tabs.indexOf(id) - tabs.indexOf(s.filter))
   input(s, 'enter')
 }
-export function libraryTap(s, px, py, input) {
+export function libraryTap(s, px, py, input, cursor) {
   if (!Number.isFinite(px + py) || px < 0 || py < 0 || px >= 600 || py >= 1024) return
   const x = px / sx,
     y = py / sy
@@ -425,7 +440,9 @@ export function libraryTap(s, px, py, input) {
   }
 
   const albums = s.cursor === 1
-  const rows = deck(s, albums)
+  const layout = albums ? albumLayout : faceLayout
+  if (y < layout.top || y > layout.bottom) return
+  const rows = deck(s, albums, cursor)
   const row = rows.find((r) => hit(x, y, r))
   if (!row) return
   if (!albums && s.page === 'faceFilter') {
@@ -443,8 +460,8 @@ export function libraryTap(s, px, py, input) {
     return
   }
   // The three icons share the same scale and centre as the visible rail.
-  const action = Math.round((y - 700) / 56) + 1
-  const onRail = Math.abs(x - 647) <= 40
+  const action = Math.round(((y - row.y) / row.q - 124) / 56) + 1
+  const onRail = Math.abs((x - row.x) / row.q - 587) <= 40
   if (onRail && (action < 0 || action > 2 || (action === 2 && (row.id < profiles.length || isPhotoFace(row.id))))) return
   if (s.page === 'group') {
     s.choice = row.i

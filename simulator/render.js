@@ -344,6 +344,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
       art,
       (id) => drawFace(c, id, now, art, s),
       (asset, crop) => drawPhoto(c, asset, crop, s.pixelGrid, s.frameBackground),
+      motion?.cursor,
     )
   if (s.page !== 'show') return paintMenu(c, s, motion)
   if (s.mode === 'chamber') {
