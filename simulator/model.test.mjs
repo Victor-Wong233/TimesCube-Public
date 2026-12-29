@@ -381,3 +381,42 @@ test('栏目返回恢复各自浏览位置',()=>{
   drive(s,'b',-1,'e')
   assert.equal(s.choice,2)
 })
+
+test('相簿首尾衔接时封面随卡片连续移动，焦点渐变且触摸跟随画面', async () => {
+  const { albumRows } = await import('./menu/library.js')
+  const center = r => r.y + r.h / 2
+  assert.deepEqual(albumRows(0), albumRows(6))
+  assert.equal(albumRows(0).length, 5)
+  const half = albumRows(5.5)
+  for (const id of [5,0]) {
+    const row = half.find(r=>r.i === id)
+    assert.equal(row.focus, 0.5)
+    assert.equal(center(row), 660 + (id === 5 ? -100.8 : 100.8))
+    assert.equal(row.q, Math.sqrt(0.9))
+  }
+  const s = createState()
+  drive(s,'e',1,'e',-1)
+  tapDisplay(s,300,528,-0.1)
+  assert.equal(s.page,'photoFlow')
+  assert.equal(s.photoFlow.album,'device')
+})
+
+test('表盘与相簿共用连续景深，短收藏列表不重复，首尾反向切换保留相邻卡片', async () => {
+  const { faceRows } = await import('./menu/library.js')
+  for (const count of [0,1,2,3,4,5,10]) {
+    const ids = Array.from({length:count},(_,i)=>i)
+    const rows = faceRows(ids,0)
+    assert.equal(rows.length,Math.min(5,count))
+    assert.deepEqual(rows,faceRows(ids,count))
+    assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
+  }
+  const ids = Array.from({length:10},(_,i)=>i)
+  const half = faceRows(ids,-0.5)
+  assert.deepEqual(half,faceRows(ids,9.5))
+  for (const id of [9,0]) {
+    const row = half.find(r=>r.id===id)
+    assert.equal(row.focus,0.5)
+    assert.equal(row.y+row.h/2,700+(id===9?-97.5:97.5))
+    assert.equal(row.q,Math.sqrt(0.9))
+  }
+})

@@ -631,6 +631,7 @@ function persist() {
 }
 function send(action, delta = 1, automatic = false) {
   const language = input(s, action, delta, art.photos.length)
+  if (action === 'turn' && s.page === 'group' && s.cursor === 0) motion.update(s, delta)
   if (!automatic) dock?.log(action, delta, s)
   studio?.pulse(action, delta)
   if (action === 'turn' && s.quick) {
