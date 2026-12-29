@@ -177,10 +177,10 @@ function albumCard(c, s, row, art, drawPhoto) {
   const photos = gallery(s,galleryAlbums[i][1])
   const main = lcd(choices(s)[i])
   const detail = photos.length ? String(photos.length) : lcd('暂无照片')
-  // Anchor the cover centre and text start in the 800-wide viewport.
-  // Undo the depth transform for positions only, keeping the original sizes.
-  const x = (328 - row.x) / row.q - 40
-  const textX = (400 - row.x) / row.q
+  // Anchor both columns inside the card. The parent scales them around the
+  // stack centre, so the covers follow the same arc regardless of title width.
+  const x = 216
+  const textX = x + 80 + 32
   const width = 720 - 32 - textX
   const photo = photos[0]
   preview(c, x, 52, 80, 128, 12, photo?.img ? () => drawPhoto(photo, 'cover') : null)

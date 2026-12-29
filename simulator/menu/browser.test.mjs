@@ -101,7 +101,7 @@ for (const engine of [webkit, chromium]) {
     assert.equal(await q('#uiLocale').inputValue(), 'zh-Hans')
     assert.equal(await page.evaluate(() => localStorage.getItem('timescube:v1')), null)
     for (const [view, group] of [['faces',0], ['albums',1]]) {
-      await page.goto(host + '?preview=' + view)
+      await page.goto(host + '?preview=' + view, { waitUntil: 'networkidle' })
       await wait('group',group)
       if (view === 'albums') await q('#lcd').evaluate(canvas => {
         const ctx = canvas.getContext('2d')
@@ -110,7 +110,7 @@ for (const engine of [webkit, chromium]) {
         ctx.roundRect = (x,y,w,h,...args) => {
           if (w === 80 && h === 128) {
             const matrix = ctx.getTransform()
-            canvas.coverColumns.push(matrix.a * (x + w / 2) + matrix.e)
+            canvas.coverColumns.push({ left: matrix.a * x + matrix.e, scale: matrix.a / 0.75 })
           }
           return roundRect(x,y,w,h,...args)
         }
@@ -131,7 +131,11 @@ for (const engine of [webkit, chromium]) {
         }
         const columns = await q('#lcd').evaluate(canvas => canvas.coverColumns)
         assert.ok(columns.length >= 30)
-        assert.ok(columns.every(x => Math.abs(x - 246) < 0.01), '封面中心不得随标题或动画深度左右移动')
+        // On the 600px LCD the left edge moves inward as the whole card shrinks.
+        assert.ok(columns.every(({left,scale}) => Math.abs(left - (300 - 108*scale)) < 0.01))
+        for (const scale of [1,0.9,0.81]) {
+          assert.ok(columns.some(c => Math.abs(c.scale - scale) < 0.001))
+        }
       }
       await press('Enter')
       await wait(group ? 'photoFlow' : 'faceActions')
