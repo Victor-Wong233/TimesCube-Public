@@ -34,7 +34,7 @@ const rows = [
   [
     'face.browse',
     'faces',
-    '主页快捷预览|星环主页，未下载表盘|单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款|中心放大，上下各露两张。六款照片表盘、六款普通表盘后接手办、盆栽，均叠加时间日期，再回方寸时光|停转自动应用，照片表盘按下进入相簿，其他进入菜单',
+    '主页快捷预览|星环主页，未下载表盘|单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款|中心放大，上下各露两张。七款照片表盘、六款普通表盘后接手办、盆栽，均叠加时间日期，再回方寸时光|快切按下只应用，回到主页再按进入组件、相簿或菜单',
     'Quick preview|Orbit, no downloads|Tap either arrow or turn the dial to slide five cards. Continue through the figure and plant, then wrap|Large centre card with two visible above and two below. Six photo faces, six standard faces, then figure and plant with time and date, wrap to Square Time|Pause to apply. Press for the photo album or menu',
   ],
   [
@@ -64,7 +64,7 @@ const rows = [
   [
     'face.photo',
     'library',
-    '照片表盘|我的表盘 → 光影时钟|应用后按旋钮，试用整本和单张；快切至三种专属组件并按下|预览不改图，各自保留选择，显示比例正确|返回表盘，再返回主菜单',
+    '照片表盘|我的表盘 → 光影时钟|应用后按旋钮，试用整本和单张；快切至海岸假日，按下应用再按选择三个组件|预览不改图，各自保留选择，显示比例正确|返回表盘，再返回主菜单',
     'Photo faces|My faces → Light & Shadow|Apply and press for album or single photo. Quick switch and press for each widget|Preview preserves selection. Verify independent photos and proportions|Back to face then menu',
   ],
   [

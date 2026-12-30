@@ -41,12 +41,14 @@ try {
     const initial = await state()
     await act('wire')
     await click('#wireDeck [data-op="turn"][data-steps="1"]')
-    await q('#tcMock canvas[data-page="show"][data-quick="7"]').waitFor()
+    await q('#tcMock canvas[data-page="show"][data-quick="8"]').waitFor()
     await click('#wireDeck [data-op="enter"]')
     const lcd = () => q('#tcMock canvas')
     const checkPage = async value => {
       await q('#tcMock canvas[data-page="' + value + '"]').waitFor({timeout: 2000})
     }
+    await q('#tcMock canvas[data-page="show"][data-quick=""]').waitFor()
+    await click('#wireDeck [data-op="enter"]')
     await checkPage('menu')
     const moving = await page.evaluate(() => {
       const turn = n => document.querySelector('#wireDeck [data-op="turn"][data-steps="'+n+'"]').click()

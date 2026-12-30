@@ -133,11 +133,16 @@ let s = createState(
 // The demo always opens on an illuminated, self-contained cover, even after an empty chamber.
 if (preview === 'home' || (!location.search && (!saved.mode || s.mode !== 'faces'))) {
   s.mode = 'faces'
-  s.face = saved.mode && saved.mode !== 'faces' ? profiles.indexOf('暮峰') : saved.face == null ? 13 : s.face
+  if (saved.mode && saved.mode !== 'faces') s.face = profiles.indexOf('暮峰')
   s.screenBrightness ||= defaults.screenBrightness
 }
-if (!saved.mode && preview === 'faces') s.face = 13
-if (!saved.mode && s.face === 13) s.recent = '13'
+let coastApplied = saved.simulatorCoastDefaultApplied === true
+if ((!coastApplied && (!preview || preview === 'home' || preview === 'faces') && !query.has('review') && !query.has('tool')) || preview === 'coast') {
+  const previous = saved.mode === 'faces' ? [s.face, ...s.recent.split(',')] : []
+  s.recent = [...new Set(['18', ...previous.map(String)])].join(',')
+  Object.assign(s, { mode: 'faces', face: 18, on: true, screenAwake: true })
+  coastApplied = true
+}
 const previews = ['faces', 'albums', 'lights', 'tools', 'settings']
 const previewIndex = previews.indexOf(preview)
 const photoPreview = preview === 'photo-face'
@@ -339,7 +344,7 @@ function library() {
   const faces = s.mode === 'faces'
   $('faces').setAttribute('aria-pressed', faces)
   $('photos').setAttribute('aria-pressed', s.mode === 'photos')
-  $('uploadWidget').hidden = !faces || s.face < 13
+  $('uploadWidget').hidden = !faces || s.face < 13 || (s.face === 18 && !art.privatePhotos[s.photoFlow?.slot])
   if (space()) {
     cards = []
     return
@@ -471,11 +476,14 @@ function zoom(value) {
   panX = panY = 0
   layout()
 }
+function sharedBook() {
+  return s.photoBooks?.[s.face === 18 ? 'coast-left' : 12]
+}
 function schedule() {
   clearTimeout(slide)
-  const book = s.photoBooks?.[12]
+  const book = sharedBook()
   const roll = book && (gallery(s,book.album) ?? art[book.album])
-  if (s.mode==='faces' && s.face===12 && book?.photo===null && s.interval && !s.quick &&
+  if (s.mode==='faces' && (s.face===12 || s.face===18) && book?.photo===null && s.interval && !s.quick &&
       s.on && s.screenAwake && s.page==='show' && !hasDialog() && roll?.length>1) {
     slide=setTimeout(()=>{
       s.slideIndex=((s.slideIndex || 0)+1)%roll.length
@@ -535,8 +543,8 @@ function sync() {
     delete s.removeIndex
     cards = []
   }
-  if (s.photoBooks?.[12] !== s.lastBook) {
-    s.lastBook=s.photoBooks?.[12]
+  if (sharedBook() !== s.lastBook) {
+    s.lastBook=sharedBook()
     s.slideIndex=0
   }
   const sort = [s.photoOrder, s.reverseOrder, imported.length, photoSequence].join('/')
@@ -559,12 +567,14 @@ function sync() {
   }
   art.imported = imported
   galleryImports(s,imported)
-  const binding = s.photoBooks[12]
-  const roll = binding && gallery(s,binding.album)
-  if (roll && binding.photo !== null) {
-    if (binding.photoId) binding.photo = roll.findIndex(p=>p.id===binding.photoId)
-    if (roll[binding.photo]) binding.photoId = roll[binding.photo].id
-    else delete s.photoBooks[12]
+  for (const slot of [12,'coast-left']) {
+    const binding = s.photoBooks[slot]
+    const roll = binding && gallery(s,binding.album)
+    if (roll && binding.photo !== null) {
+      if (binding.photoId) binding.photo = roll.findIndex(p=>p.id===binding.photoId)
+      if (roll[binding.photo]) binding.photoId = roll[binding.photo].id
+      else delete s.photoBooks[slot]
+    }
   }
   const selectedAlbum=gallery(s,s.source)
   const list = selectedAlbum?.length ? selectedAlbum : s.source === 'imported' && imported.length ? imported : samples
@@ -624,13 +634,14 @@ function persist() {
       key,
       JSON.stringify(
         Object.fromEntries(
-          ['gridRevision', ...Object.keys(defaults)]
+          ['simulatorCoastDefaultApplied', 'gridRevision', ...Object.keys(defaults)]
             .filter((k) => k !== 'photo')
             .map((k) => {
+              if (k === 'simulatorCoastDefaultApplied') return [k, coastApplied]
               if (k === 'photoBooks') {
                 // Uploaded photos are session-only. Never restore their index as a sample.
                 return [k, Object.fromEntries(Object.entries(s.photoBooks).filter(([id,book]) =>
-                  id === '12' ? book.album !== 'imported' && !book.photoId?.startsWith('local-') : !art.privatePhotos[id]?.[book.photo]?.bytes))]
+                  id === '12' || id === 'coast-left' ? book.album !== 'imported' && !book.photoId?.startsWith('local-') : !art.privatePhotos[id]?.[book.photo]?.bytes))]
               }
               return [k, k === 'gridRevision' ? 1 : s[k]]
             }),
@@ -679,7 +690,7 @@ function removeImported(index) {
 }
 let uploadId
 $('import').onclick = () => { uploadId=null; $('files').click() }
-$('uploadWidget').onclick = () => { uploadId=s.face; $('files').click() }
+$('uploadWidget').onclick = () => { uploadId=s.face === 18 ? s.photoFlow?.slot : s.face; $('files').click() }
 $('files').onchange = async (e) => {
   const files = Array.from(e.target.files)
   e.target.value = ''

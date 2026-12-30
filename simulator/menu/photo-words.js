@@ -1,4 +1,4 @@
-// Licensed UI labels from TimesVibe 786ed105 · photoAlbumWords. See vibe-assets/README.md.
+// Licensed UI labels from TimesVibe 5c0dd5cf · photoAlbumWords. See vibe-assets/README.md.
 export default {
   "zh-Hans": [
     [
@@ -7,7 +7,8 @@ export default {
       "日光手记",
       "宽景时钟",
       "横幅拾光",
-      "长幅印象"
+      "长幅印象",
+      "海岸假日"
     ],
     "当前表盘",
     "相簿",
@@ -26,7 +27,10 @@ export default {
     "还没有照片",
     "在点音 App 中打开当前表盘，上传照片",
     "上传照片",
-    "旋转浏览 · 按下选操作 · 返回相簿"
+    "旋转浏览 · 按下选操作 · 返回相簿",
+    "选择组件",
+    "选择相簿",
+    "相簿可共用系统照片，组件仅供当前表盘使用。"
   ],
   "zh-Hant": [
     [
@@ -35,7 +39,8 @@ export default {
       "日光手記",
       "寬景時鐘",
       "橫幅拾光",
-      "長幅印象"
+      "長幅印象",
+      "海岸假日"
     ],
     "目前錶盤",
     "相簿",
@@ -54,7 +59,10 @@ export default {
     "還沒有照片",
     "在點音 App 中開啟目前錶盤，上傳照片",
     "上傳照片",
-    "旋轉瀏覽 · 按下選操作 · 返回相簿"
+    "旋轉瀏覽 · 按下選操作 · 返回相簿",
+    "選擇元件",
+    "選擇相簿",
+    "相簿可共用系統照片，元件僅供目前錶盤使用。"
   ],
   "en": [
     [
@@ -63,12 +71,13 @@ export default {
       "Daylight Journal",
       "Panorama",
       "Landscape",
-      "Tall Frame"
+      "Tall Frame",
+      "Coastal Getaway"
     ],
     "Current face",
     "Albums",
     "Square photo",
-    "photo",
+    "Photo widget",
     "Browse photos",
     "Albums",
     "Manage photos",
@@ -82,7 +91,10 @@ export default {
     "No photos yet",
     "Open this face in the Divoom app and upload photos.",
     "Upload photos",
-    "Turn to browse · Press for options · Back to albums"
+    "Turn to browse · Press for options · Back to albums",
+    "Choose widget",
+    "Choose album",
+    "Albums share system photos. Widgets are for this face only."
   ],
   "ja": [
     [
@@ -91,12 +103,13 @@ export default {
       "光の日記",
       "パノラマ",
       "横の景色",
-      "縦の風景"
+      "縦の風景",
+      "海辺の休日"
     ],
     "現在の文字盤",
     "アルバム",
     "正方形の写真",
-    "写真",
+    "写真ウィジェット",
     "写真を見る",
     "アルバム管理",
     "写真管理",
@@ -110,7 +123,10 @@ export default {
     "写真がありません",
     "Divoomアプリで現在の文字盤を開き、写真をアップロードします。",
     "写真をアップロード",
-    "回して選択 · 押して操作を選択 · 戻るとアルバムへ"
+    "回して選択 · 押して操作を選択 · 戻るとアルバムへ",
+    "ウィジェットを選択",
+    "アルバムを選択",
+    "アルバムは端末の写真を共有し、ウィジェットはこの文字盤専用です。"
   ],
   "de": [
     [
@@ -119,12 +135,13 @@ export default {
       "Tageslicht",
       "Panorama",
       "Querformat",
-      "Hochformat"
+      "Hochformat",
+      "Küstenurlaub"
     ],
     "Zifferblatt",
     "Alben",
     "Quadratfoto",
-    "Foto",
+    "Foto-Widget",
     "Fotos ansehen",
     "Alben",
     "Verwalten",
@@ -138,7 +155,10 @@ export default {
     "Noch keine Fotos",
     "Öffne dieses Zifferblatt in der Divoom-App und lade Fotos hoch.",
     "Fotos hochladen",
-    "Drehen zum Blättern · Drücken für Optionen · Zurück zu Alben"
+    "Drehen zum Blättern · Drücken für Optionen · Zurück zu Alben",
+    "Widget wählen",
+    "Album wählen",
+    "Alben nutzen Gerätefotos. Widgets gelten nur für dieses Zifferblatt."
   ],
   "fr": [
     [
@@ -147,12 +167,13 @@ export default {
       "Carnet du jour",
       "Panorama",
       "Paysage",
-      "Cadre vertical"
+      "Cadre vertical",
+      "Bord de mer"
     ],
     "Cadran",
     "Albums",
     "Photo carrée",
-    "photo",
+    "Widget photo",
     "Voir les photos",
     "Albums",
     "Gérer les photos",
@@ -166,7 +187,10 @@ export default {
     "Aucune photo",
     "Ouvrez ce cadran dans l’appli Divoom et ajoutez des photos.",
     "Ajouter des photos",
-    "Tourner pour parcourir · Appuyer pour les options · Retour aux albums"
+    "Tourner pour parcourir · Appuyer pour les options · Retour aux albums",
+    "Choisir un widget",
+    "Choisir un album",
+    "Albums partagés avec l’appareil. Widgets réservés à ce cadran."
   ],
   "es": [
     [
@@ -175,12 +199,13 @@ export default {
       "Diario de luz",
       "Panorama",
       "Paisaje",
-      "Marco vertical"
+      "Marco vertical",
+      "Días de playa"
     ],
     "Esfera",
     "Álbumes",
     "Foto cuadrada",
-    "foto",
+    "Widget de fotos",
     "Ver fotos",
     "Álbumes",
     "Gestionar fotos",
@@ -194,7 +219,10 @@ export default {
     "No hay fotos",
     "Abre esta esfera en la app Divoom y sube fotos.",
     "Subir fotos",
-    "Gira para ver · Pulsa para elegir · Volver a álbumes"
+    "Gira para ver · Pulsa para elegir · Volver a álbumes",
+    "Elegir widget",
+    "Elegir álbum",
+    "Álbumes con fotos del sistema. Widgets solo para esta esfera."
   ],
   "pt": [
     [
@@ -203,12 +231,13 @@ export default {
       "Diário de luz",
       "Panorama",
       "Paisagem",
-      "Quadro vertical"
+      "Quadro vertical",
+      "Férias à beira-mar"
     ],
     "Mostrador",
     "Álbuns",
     "Foto quadrada",
-    "foto",
+    "Widget de fotos",
     "Ver fotos",
     "Álbuns",
     "Gerir fotos",
@@ -222,7 +251,10 @@ export default {
     "Sem fotos",
     "Abra este mostrador na aplicação Divoom e envie fotos.",
     "Enviar fotos",
-    "Rodar para ver · Premir para opções · Voltar aos álbuns"
+    "Rodar para ver · Premir para opções · Voltar aos álbuns",
+    "Escolher widget",
+    "Escolher álbum",
+    "Álbuns com fotos do sistema. Widgets só para este mostrador."
   ],
   "it": [
     [
@@ -231,12 +263,13 @@ export default {
       "Diario di luce",
       "Panorama",
       "Paesaggio",
-      "Cornice alta"
+      "Cornice alta",
+      "Vacanze al mare"
     ],
     "Quadrante",
     "Album",
     "Foto quadrata",
-    "foto",
+    "Widget foto",
     "Sfoglia foto",
     "Album",
     "Gestisci foto",
@@ -250,7 +283,10 @@ export default {
     "Nessuna foto",
     "Apri questo quadrante nell’app Divoom e carica le foto.",
     "Carica foto",
-    "Ruota per sfogliare · Premi per le opzioni · Torna agli album"
+    "Ruota per sfogliare · Premi per le opzioni · Torna agli album",
+    "Scegli widget",
+    "Scegli album",
+    "Album con foto di sistema. Widget solo per questo quadrante."
   ],
   "ru": [
     [
@@ -259,12 +295,13 @@ export default {
       "Дневник света",
       "Панорама",
       "Пейзаж",
-      "Вертикаль"
+      "Вертикаль",
+      "У моря"
     ],
     "Циферблат",
     "Альбомы",
     "Квадрат",
-    "фото",
+    "Фотовиджет",
     "Просмотр",
     "Альбомы",
     "Управление",
@@ -278,7 +315,10 @@ export default {
     "Пока нет фото",
     "Откройте циферблат в приложении Divoom и загрузите фото.",
     "Загрузить фото",
-    "Поворот — выбор · Нажатие — действия · Назад к альбомам"
+    "Поворот — выбор · Нажатие — действия · Назад к альбомам",
+    "Выбрать виджет",
+    "Выбрать альбом",
+    "Альбомы с фото устройства. Виджеты только для этого циферблата."
   ],
   "uk": [
     [
@@ -287,12 +327,13 @@ export default {
       "Щоденник світла",
       "Панорама",
       "Пейзаж",
-      "Вертикаль"
+      "Вертикаль",
+      "Біля моря"
     ],
     "Циферблат",
     "Альбоми",
     "Квадрат",
-    "фото",
+    "Фотовіджет",
     "Перегляд",
     "Альбоми",
     "Керування",
@@ -306,7 +347,10 @@ export default {
     "Фото поки немає",
     "Відкрийте циферблат у застосунку Divoom і завантажте фото.",
     "Завантажити фото",
-    "Обертання — вибір · Натискання — дії · Назад до альбомів"
+    "Обертання — вибір · Натискання — дії · Назад до альбомів",
+    "Вибрати віджет",
+    "Вибрати альбом",
+    "Альбоми з фото пристрою. Віджети лише для цього циферблата."
   ],
   "ko": [
     [
@@ -315,12 +359,13 @@ export default {
       "햇빛 일기",
       "파노라마",
       "가로 풍경",
-      "세로 액자"
+      "세로 액자",
+      "해변의 휴일"
     ],
     "현재 화면",
     "앨범",
     "정사각형 사진",
-    "사진",
+    "사진 위젯",
     "사진 보기",
     "앨범 관리",
     "사진 관리",
@@ -334,7 +379,10 @@ export default {
     "사진이 없습니다",
     "Divoom 앱에서 현재 시계 화면을 열고 사진을 업로드하세요.",
     "사진 업로드",
-    "돌려서 탐색 · 눌러서 작업 선택 · 앨범으로 돌아가기"
+    "돌려서 탐색 · 눌러서 작업 선택 · 앨범으로 돌아가기",
+    "위젯 선택",
+    "앨범 선택",
+    "앨범은 기기 사진을 공유하며 위젯은 현재 화면에서만 사용됩니다."
   ],
   "th": [
     [
@@ -343,12 +391,13 @@ export default {
       "บันทึกแสง",
       "พาโนรามา",
       "แนวนอน",
-      "กรอบแนวตั้ง"
+      "กรอบแนวตั้ง",
+      "วันหยุดริมทะเล"
     ],
     "หน้าปัด",
     "อัลบั้ม",
     "ภาพจัตุรัส",
-    "ภาพ",
+    "วิดเจ็ตรูปภาพ",
     "ดูรูป",
     "อัลบั้ม",
     "จัดการรูป",
@@ -362,7 +411,10 @@ export default {
     "ยังไม่มีรูป",
     "เปิดหน้าปัดนี้ในแอป Divoom แล้วอัปโหลดรูป",
     "อัปโหลดรูป",
-    "หมุนเพื่อดู · กดเพื่อเลือกการทำงาน · กลับไปที่อัลบั้ม"
+    "หมุนเพื่อดู · กดเพื่อเลือกการทำงาน · กลับไปที่อัลบั้ม",
+    "เลือกวิดเจ็ต",
+    "เลือกอัลบั้ม",
+    "อัลบั้มใช้รูปร่วมกับระบบ วิดเจ็ตใช้เฉพาะหน้าปัดนี้"
   ],
   "tr": [
     [
@@ -371,12 +423,13 @@ export default {
       "Işık Günlüğü",
       "Panorama",
       "Manzara",
-      "Dikey Çerçeve"
+      "Dikey Çerçeve",
+      "Sahil Tatili"
     ],
     "Kadran",
     "Albümler",
     "Kare fotoğraf",
-    "fotoğraf",
+    "Fotoğraf widget’ı",
     "Fotoğraflar",
     "Albümler",
     "Yönet",
@@ -390,7 +443,10 @@ export default {
     "Henüz fotoğraf yok",
     "Divoom uygulamasında bu kadranı açın ve fotoğraf yükleyin.",
     "Fotoğraf yükle",
-    "Gezmek için çevir · Seçenekler için bas · Albümlere dön"
+    "Gezmek için çevir · Seçenekler için bas · Albümlere dön",
+    "Widget seç",
+    "Albüm seç",
+    "Albümler cihazın fotoğraflarını kullanır. Widget’lar bu kadrana özeldir."
   ],
   "vi": [
     [
@@ -399,12 +455,13 @@ export default {
       "Nhật ký ánh sáng",
       "Toàn cảnh",
       "Phong cảnh",
-      "Khung dọc"
+      "Khung dọc",
+      "Kỳ nghỉ bên biển"
     ],
     "Mặt đồng hồ",
     "Album",
     "Ảnh vuông",
-    "ảnh",
+    "Tiện ích ảnh",
     "Xem ảnh",
     "Album",
     "Quản lý ảnh",
@@ -418,7 +475,10 @@ export default {
     "Chưa có ảnh",
     "Mở mặt đồng hồ này trong ứng dụng Divoom và tải ảnh lên.",
     "Tải ảnh lên",
-    "Xoay để duyệt · Nhấn để chọn thao tác · Quay về album"
+    "Xoay để duyệt · Nhấn để chọn thao tác · Quay về album",
+    "Chọn tiện ích",
+    "Chọn album",
+    "Album dùng ảnh hệ thống. Tiện ích chỉ dùng cho mặt đồng hồ này."
   ],
   "id": [
     [
@@ -427,12 +487,13 @@ export default {
       "Jurnal Cahaya",
       "Panorama",
       "Lanskap",
-      "Bingkai Tegak"
+      "Bingkai Tegak",
+      "Liburan di Pantai"
     ],
     "Tampilan",
     "Album",
     "Foto persegi",
-    "foto",
+    "Widget foto",
     "Lihat foto",
     "Album",
     "Kelola foto",
@@ -446,7 +507,10 @@ export default {
     "Belum ada foto",
     "Buka tampilan jam ini di aplikasi Divoom dan unggah foto.",
     "Unggah foto",
-    "Putar untuk melihat · Tekan untuk opsi · Kembali ke album"
+    "Putar untuk melihat · Tekan untuk opsi · Kembali ke album",
+    "Pilih widget",
+    "Pilih album",
+    "Album memakai foto sistem. Widget khusus tampilan ini."
   ],
   "pl": [
     [
@@ -455,12 +519,13 @@ export default {
       "Dziennik światła",
       "Panorama",
       "Pejzaż",
-      "Pionowa rama"
+      "Pionowa rama",
+      "Nad morzem"
     ],
     "Tarcza",
     "Albumy",
     "Kwadrat",
-    "zdjęcie",
+    "Widżet zdjęć",
     "Przeglądaj",
     "Albumy",
     "Zarządzaj",
@@ -474,7 +539,10 @@ export default {
     "Brak zdjęć",
     "Otwórz tę tarczę w aplikacji Divoom i prześlij zdjęcia.",
     "Prześlij zdjęcia",
-    "Obróć, by przeglądać · Naciśnij, by wybrać · Wróć do albumów"
+    "Obróć, by przeglądać · Naciśnij, by wybrać · Wróć do albumów",
+    "Wybierz widżet",
+    "Wybierz album",
+    "Albumy ze zdjęciami z urządzenia. Widżety tylko dla tej tarczy."
   ],
   "sv": [
     [
@@ -483,12 +551,13 @@ export default {
       "Ljusdagbok",
       "Panorama",
       "Landskap",
-      "Stående ram"
+      "Stående ram",
+      "Kustsemester"
     ],
     "Urtavla",
     "Album",
     "Kvadratiskt foto",
-    "foto",
+    "Bildwidget",
     "Visa foton",
     "Album",
     "Hantera foton",
@@ -502,7 +571,10 @@ export default {
     "Inga foton än",
     "Öppna urtavlan i Divoom-appen och ladda upp foton.",
     "Ladda upp foton",
-    "Vrid för att bläddra · Tryck för alternativ · Tillbaka till album"
+    "Vrid för att bläddra · Tryck för alternativ · Tillbaka till album",
+    "Välj widget",
+    "Välj album",
+    "Album delar enhetens bilder. Widgetar gäller bara denna urtavla."
   ],
   "da": [
     [
@@ -511,12 +583,13 @@ export default {
       "Lysdagbog",
       "Panorama",
       "Landskab",
-      "Stående ram"
+      "Stående ram",
+      "Ferie ved havet"
     ],
     "Urskive",
     "Album",
     "Kvadratisk foto",
-    "foto",
+    "Fotowidget",
     "Vis fotos",
     "Album",
     "Administrer",
@@ -530,7 +603,10 @@ export default {
     "Ingen fotos endnu",
     "Åbn urskiven i Divoom-appen, og upload fotos.",
     "Upload fotos",
-    "Drej for at se · Tryk for valg · Tilbage til album"
+    "Drej for at se · Tryk for valg · Tilbage til album",
+    "Vælg widget",
+    "Vælg album",
+    "Album bruger enhedens fotos. Widgets gælder kun denne urskive."
   ]
 }
 

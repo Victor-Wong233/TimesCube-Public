@@ -50,11 +50,13 @@ try {
     assert.ok(Math.abs(w/h-ratio) < 0.0001, 'Unexpected crop for '+id)
   }
   await page.goto(url, {waitUntil:'networkidle'})
+  await page.locator('#cards button').first().evaluate(b=>b.click())
   const selected = {}
   for (const [i,[id,style,ratio]] of faces.entries()) {
     if (i) {
       await press('ArrowRight')
       await page.locator('#lcd[data-quick="'+i+'"]').waitFor()
+      await press('Enter')
     }
     await show(id, ratio, '/'+style+'/display.png')
     await press('Enter')

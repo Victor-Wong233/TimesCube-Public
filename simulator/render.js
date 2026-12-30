@@ -107,13 +107,6 @@ export function drawPhoto(c, asset, crop, pixelGrid = false, frame = 0) {
   const [x, y, dw, dh] = fitPhoto(w, h, crop)
   const grid = pixelGrid && w === h && (w === 16 || w === 32)
   c.save()
-  if (frame === 2 && crop === 'contain') {
-    const [,,bw,bh] = fitPhoto(w,h,'cover')
-    c.save()
-    c.filter = 'blur(18px)'
-    c.drawImage(img, start, 0, w, h, 300-bw*0.56, 512-bh*0.56, bw*1.12, bh*1.12)
-    c.restore()
-  }
   if (grid) c.imageSmoothingEnabled = false
   c.drawImage(img, start, 0, w, h, x, y, dw, dh)
   if (grid) {
@@ -161,7 +154,75 @@ function photoTime(c, d, hour24, y, size, family, ink) {
   c.fillText(digits, 300 + (before ? side : -side) / 2, y, 560 - side)
   if (period) text(c, period, 300 + (before ? -span : span) / 2, y, side - 12, 27, ink, 500)
 }
+function cropWidget(c, photo, img, cx, cy, width, height) {
+  const sw = photo.slice == null ? img.width : Math.floor(img.width / 3) - 4
+  const sx = photo.slice == null ? 0 : Math.round(photo.slice * img.width / 3) + 2
+  const scale = Math.max(width / sw, height / img.height)
+  c.drawImage(img, sx, 0, sw, img.height, cx - sw * scale / 2, cy - img.height * scale / 2, sw * scale, img.height * scale)
+}
+
+// TimesVibe 5c0dd5cf · CoastFace / QuickFaceStack. The two widget crops keep
+// their aspect ratios. The shared album fills the remaining LCD height.
+const coastFrames = [[24, 24, 552, 310.5], [24, 348, 367.5, 652], [405, 829, 171, 171]]
+function coastItems(s, art, preview = true) {
+  return ['coast-top', 'coast-left', 'coast-right'].map(key => {
+    const book = s.photoBooks?.[key]
+    const shared = key === 'coast-left'
+    const list = shared ? (gallery(s, book?.album ?? 'device') ?? art[book?.album]) : art.privatePhotos?.[key]
+    if (!list?.length) return
+    const photoId = shared && !book ? 'coast-dog' : book?.photoId
+    if (photoId) return list.find(p => p.id === photoId) ?? list[0]
+    const index = shared && !preview && book?.photo === null ? s.slideIndex || 0 : book?.photo ?? 0
+    return list[index % list.length]
+  })
+}
+
+function drawCoast(c, d, art, s, preview) {
+  background(c, '#fff9ee')
+  let ready = true
+  coastItems(s, art, preview).forEach((photo, i) => {
+    const [x, y, w, h] = coastFrames[i]
+    const img = photo?.img
+    c.save()
+    c.beginPath()
+    c.roundRect(x, y, w, h, 13.5)
+    c.clip()
+    if (img?.width) {
+      cropWidget(c, photo, img, x + w / 2, y + h / 2, w, h)
+    } else {
+      c.fillStyle = '#0001'
+      c.fill()
+      if (photo) ready = false
+    }
+    c.restore()
+  })
+  const locale = lcdLanguage() === 'en' ? 'en-GB' : lcdLanguage()
+  const hour = s.hour24 === false ? d.getHours() % 12 || 12 : d.getHours()
+  c.fillStyle = '#062947'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.font = '700 151.5px Arial,sans-serif'
+  c.letterSpacing = '-3.75px'
+  c.fillText(pad(hour), 489, 490, 171)
+  c.fillText(pad(d.getMinutes()), 489, 635, 171)
+  const date = d.toLocaleDateString(locale, {weekday:'short',month:'short',day:'numeric'}).replace(/,/g,'').toLocaleUpperCase(locale)
+  c.font = '700 18.75px Arial,sans-serif'
+  c.letterSpacing = '2.25px'
+  if (c.measureText(date).width > 171) c.letterSpacing = '0px'
+  const width = c.measureText(date).width
+  if (width > 171) c.font = '700 ' + Math.floor(18.75 * 171 / width) + 'px Arial,sans-serif'
+  c.fillText(date, 490.5, 744, 171)
+  if (s.hour24 === false) {
+    const period = new Intl.DateTimeFormat(locale, {hour:'numeric',hour12:true}).formatToParts(d).find(p => p.type === 'dayPeriod')
+    c.font = '700 16.5px Arial,sans-serif'
+    c.letterSpacing = '0.75px'
+    c.fillText(period?.value ?? '', 490.5, 779, 171)
+  }
+  return ready
+}
+
 function drawPhotoFace(c, id, d, art, s, preview) {
+  if (id === 18) return drawCoast(c, d, art, s, preview)
   const [bg, ink, w, h, cy, ty, dy, corner, digits, initial] = photoLayouts[id]
   const book = s.photoBooks?.[id]
   const key = book?.album ?? 'device'
@@ -178,10 +239,7 @@ function drawPhotoFace(c, id, d, art, s, preview) {
   c.fill()
   const img = photo?.img
   if (img?.width) {
-    const sw = photo.slice == null ? img.width : Math.floor(img.width / 3) - 4
-    const sx = photo.slice == null ? 0 : Math.round(photo.slice * img.width / 3) + 2
-    const scale = Math.max(width / sw, height / img.height)
-    c.drawImage(img, sx, 0, sw, img.height, 300 - sw * scale / 2, cy * 0.8 - img.height * scale / 2, sw * scale, img.height * scale)
+    cropWidget(c, photo, img, 300, cy * 0.8, width, height)
   } else if (!photo) text(c, photoWords(lcdLanguage())[14], 300, cy * 0.8, width - 30, 24, ink)
   c.restore()
   const size = id === 15 && s.hour24 === false ? 176 : digits
@@ -356,7 +414,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
       wallTime,
     )
   }
-  if (s.page === 'photoFlow') return paintPhoto(c,s,art,drawPhoto)
+  if (s.page === 'photoFlow') return paintPhoto(c,s,art,drawPhoto,coastItems)
   if (s.page === 'setup') return paintSetup(c, s)
   if (s.page === 'tool') return paintTool(c, s)
   if (libraryPage(s))

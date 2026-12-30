@@ -137,12 +137,13 @@ for (const engine of [webkit, chromium]) {
       assert.equal(settled, String(!tablet))
       await press('ArrowRight','ArrowRight','ArrowLeft')
       await wait('group',group)
-      assert.equal(await q('#lcd').getAttribute('data-choice'),'0')
-      const count = group ? 6 : 12
+      const start = group ? 0 : 6
+      assert.equal(await q('#lcd').getAttribute('data-choice'),String(start))
+      const count = group ? 6 : 13
       for (let i=1; i<=count; i++) {
         await press('ArrowRight')
         await wait('group',group)
-        assert.equal(await q('#lcd').getAttribute('data-choice'),String(i%count))
+        assert.equal(await q('#lcd').getAttribute('data-choice'),String((start+i)%count))
       }
       const columns = await q('#lcd').evaluate(canvas => canvas.coverColumns)
       assert.ok(columns.length >= 5 * count)

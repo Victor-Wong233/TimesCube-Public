@@ -6,8 +6,8 @@ export const menu = ['我的表盘', '相簿管理', '灯光控制', '实用工�
 export const profiles = ['星环', '深潜', '分秒', '暮峰', '弦波', '日晷']
 export const scenes = ['透明陈列', '赛博鱼缸', '浮空生态']
 const legacyFaces = ['极光', '蓝调', '晨光', '墨色', '流沙', '霓虹']
-export const faceNames = [...profiles, ...legacyFaces, '光影时钟', '方寸时光', '日光手记', '宽景时钟', '横幅拾光', '长幅印象']
-export const photoFaceIds = [13,12,14,15,16,17]
+export const faceNames = [...profiles, ...legacyFaces, '光影时钟', '方寸时光', '日光手记', '宽景时钟', '横幅拾光', '长幅印象','海岸假日']
+export const photoFaceIds = [13,12,14,15,16,17,18]
 export const isPhotoFace = id => photoFaceIds.includes(id)
 export const filters = ['全部', '最近', '收藏']
 export const colors = ['琥珀', '暖白', '冷白', '薄荷', '冰蓝', '薰衣草', '樱粉']
@@ -20,7 +20,7 @@ export const effectName = (s) => effectNames(s)[effectIndex(s)]
 const albumIntervals = [0, 5, 15, 60]
 export const intervals = s => albumIntervals.includes(s.interval)
   ? albumIntervals : [...albumIntervals, s.interval].sort((a, b) => a - b)
-export const backgroundOrder = [2, 0, 1]
+export const backgroundOrder = [0, 1]
 // Display order is independent of the stored TimesVibe format ID.
 export const DATE_FORMAT_PATTERNS = [
   'yyyy-mm-dd', 'dd/mm/yyyy', 'mm/dd/yyyy', 'dd-mm-yyyy', 'mm-dd-yyyy',
@@ -154,7 +154,7 @@ export function choices(s) {
     case 'interval':
       return intervals(s).map(value => value ? value + ' s' : '已关闭')
     case 'frameBackground':
-      return ['模糊', '黑底', '白底']
+      return ['黑底', '白底']
     case 'photoOrder':
       return ['接收时间', '拍照时间', '随机']
     case 'photoActions':

@@ -158,8 +158,8 @@
         "name": "主页快捷预览",
         "entry": "星环主页，未下载表盘",
         "action": "单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款",
-        "expect": "中心放大，上下各露两张。六款照片表盘、六款普通表盘后接手办、盆栽，均叠加时间日期，再回方寸时光",
-        "exit": "停转自动应用，照片表盘按下进入相簿，其他进入菜单"
+        "expect": "中心放大，上下各露两张。七款照片表盘、六款普通表盘后接手办、盆栽，均叠加时间日期，再回方寸时光",
+        "exit": "快切按下只应用，回到主页再按进入组件、相簿或菜单"
       },
       "en": {
         "name": "Quick preview",
@@ -257,7 +257,7 @@
       "zh-Hans": {
         "name": "照片表盘",
         "entry": "我的表盘 → 光影时钟",
-        "action": "应用后按旋钮，试用整本和单张；快切至三种专属组件并按下",
+        "action": "应用后按旋钮，试用整本和单张；快切至海岸假日，按下应用再按选择三个组件",
         "expect": "预览不改图，各自保留选择，显示比例正确",
         "exit": "返回表盘，再返回主菜单"
       },
@@ -1202,8 +1202,8 @@
       "主旋钮 · 按压",
       "Press dial",
       "Enter",
-      "确认语言和 Wi-Fi 选择。普通主页按下打开菜单。照片表盘按下进入相簿，快切中先应用目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。",
-      "Confirm setup. Press for menu. Photo faces open their album, applying a pending photo preview first. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row."
+      "确认语言和 Wi-Fi 选择。普通主页按下打开菜单。快切中按下只应用目标。照片表盘再次按下进入组件或相簿。列表按下进入或应用，保留已调亮度。底座开关行直接切换。",
+      "Confirm setup. Press for menu. Press to apply a preview. Press again for components or albums. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row."
     ],
     [
       "返回键",

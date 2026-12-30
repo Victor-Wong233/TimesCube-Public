@@ -1,5 +1,5 @@
 import { gallery, galleryName, albumKeys } from './gallery.js'
-// TimesVibe 786ed105 · PhotoAlbum, galleryPhotoActions and components.photoAlbum.
+// TimesVibe 5c0dd5cf · PhotoAlbum, galleryPhotoActions and components.photoAlbum.
 // One navigation frame owns the preview. Only an explicit use action edits the binding.
 import { lcd, lcdLanguage } from '../locale/catalog.js'
 import { surface, label, font, header, backCenterY, footerHint, rectangle, asset, panel } from './vibe.js'
@@ -7,7 +7,10 @@ import words, { galleryWords } from './photo-words.js'
 
 export const photoWords = (locale = lcdLanguage()) => words[locale] || words.en
 const covers = ['preinstalled','all','device','favs','recent']
-const ratios = {12:5/8,13:1,14:3/4,15:16/9,16:4/3,17:9/16}
+const slots = ['coast-top','coast-left','coast-right']
+const source = q => q.slot ?? q.id
+const shared = q => q.id === 12 || q.slot === 'coast-left'
+const ratios = {'coast-top':16/9,'coast-left':5/8,'coast-right':1,12:5/8,13:1,14:3/4,15:16/9,16:4/3,17:9/16}
 // Keep older local bindings reachable until another album is selected.
 const availableCovers = s => {
   const legacy = s.photoBooks?.[12]?.album
@@ -15,11 +18,17 @@ const availableCovers = s => {
 }
 const albumItems = (s,art,key) => gallery(s,key) ?? art[key]
 const albumName = key => galleryName(key) ? lcd(galleryName(key)) : lcd(key === 'samples' ? '示例' : '本机照片')
-const count = (s, q) => albumKeys.includes(q.album) ? gallery(s,q.album).length : q.album === 'private' ? s.privateCounts?.[q.id] ?? 0
+const count = (s, q) => albumKeys.includes(q.album) ? gallery(s,q.album).length : q.album === 'private' ? s.privateCounts?.[source(q)] ?? 0
   : q.album === 'samples' ? 3 : s.importCount || 0
 const clamp = (n, total) => Math.max(0, Math.min(total - 1, n || 0))
 
 export function openPhoto(s, id = s.face) {
+  if (id === 18) {
+    s.page = 'photoFlow'
+    s.photoFlow = { id, components:true, slot:slots[0], option:0, index:0 }
+    delete s.quick
+    return
+  }
   const book = s.photoBooks?.[id]
   const album = id === -1 ? s.album : id === 12 ? book?.album ?? 'device' : 'private'
   const q = { id, album, covers: id === 12, index: 0, option: 0 }
@@ -27,6 +36,16 @@ export function openPhoto(s, id = s.face) {
   s.page = 'photoFlow'
   s.photoFlow = q
   delete s.quick
+}
+function chooseSlot(s,q) {
+  const book = s.photoBooks?.[q.slot]
+  q.components = false
+  q.covers = shared(q)
+  q.album = q.covers ? book?.album ?? 'device' : 'private'
+  q.index = clamp(book?.photo, count(s,q))
+}
+function componentList(s,q) {
+  s.photoFlow = {id:18, components:true, slot:q.slot, option:0, index:0}
 }
 function close(s, page) {
   delete s.photoFlow
@@ -36,7 +55,8 @@ function back(s, q) {
   if (q.confirm) delete q.confirm
   else if (q.menu) q.menu = false
   else if (q.view) q.view = false
-  else if (q.id === 12 && !q.covers) q.covers = true
+  else if (shared(q) && !q.covers && !q.components) q.covers = true
+  else if (q.slot && !q.components) componentList(s,q)
   else if (q.id === -1) {
     s.choice = albumKeys.indexOf(q.album)
     s.photoFocus = q.index
@@ -45,9 +65,12 @@ function back(s, q) {
   } else close(s, 'show')
 }
 function apply(s, q) {
-  s.photoBooks = { ...s.photoBooks, [q.id]: { album: q.album, photo: q.covers ? null : q.index } }
+  const photo = q.covers ? null : q.index
+  const photoId = !q.covers && shared(q) ? gallery(s,q.album)?.[photo]?.id : null
+  s.photoBooks = { ...s.photoBooks, [source(q)]: { album: q.album, photo, ...(photoId && {photoId}) } }
   s.face = q.id
   s.mode = 'faces'
+  if (q.slot) return componentList(s,q)
   s.photo = q.covers ? 0 : q.index
   if (q.album !== 'private') s.source = q.album
   close(s, 'show')
@@ -82,6 +105,11 @@ export function photoInput(s, action, delta = 1) {
   const total = count(s, q)
   q.index = clamp(q.index, total)
   if (action === 'back') return back(s,q)
+  if (q.components) {
+    if (action === 'turn') q.slot = slots[clamp(slots.indexOf(q.slot)+delta, slots.length)]
+    if (action === 'enter') chooseSlot(s,q)
+    return
+  }
   if (q.view && !q.menu) {
     if (action === 'enter' && q.id===-1) { q.menu=true; q.option=0 }
     else if (action === 'enter') q.view = false
@@ -125,13 +153,14 @@ export function photoInput(s, action, delta = 1) {
   } else if (q.option) apply(s,q)
   else if (q.covers) {
     q.covers = false
-    const book = s.photoBooks?.[q.id]
-    q.index = clamp(book?.album === q.album ? book.photo : 0, total)
+    const book = s.photoBooks?.[source(q)]
+    const focus = book?.photoId ?? (!book && q.slot === 'coast-left' ? 'coast-dog' : null)
+    q.index = clamp(focus ? gallery(s,q.album)?.findIndex(p=>p.id===focus) : book?.album === q.album ? book.photo : 0, total)
   } else q.view = true
 }
 
 function cells(s,q) {
-  if (q.covers) return availableCovers(s).map((key,i) => ({key,x:58 + (i%3)*180,y:118+Math.floor(i/3)*288,w:124,h:198}))
+  if (q.covers || q.components) return (q.components ? slots : availableCovers(s)).map((key,i) => ({key,x:58 + (i%3)*180,y:118+Math.floor(i/3)*288,w:124,h:198}))
   const start = Math.floor(q.index / 25) * 25
   return Array.from({length:Math.min(25,count(s,q)-start)}, (_,i) =>
     ({key:start+i,x:39 + i%5*108,y:116 + Math.floor(i/5)*162,w:90,h:144}))
@@ -155,9 +184,10 @@ export function photoTap(s,x,y) {
     else q.option = row.i
   } else if (q.view || (x<96 && y<106)) return back(s,q)
   else {
-    const cell = cells(s,q).find(r => contains({...r,h:r.h+(q.covers?56:0)}))
+    const cell = cells(s,q).find(r => contains({...r,h:r.h+(q.covers||q.components?56:0)}))
     if (!cell) return
-    if (q.covers) q.album = cell.key
+    if (q.components) q.slot = cell.key
+    else if (q.covers) q.album = cell.key
     else q.index = cell.key
   }
   photoInput(s,'enter')
@@ -181,8 +211,9 @@ function picture(c,item,x,y,w,h,r) {
 function title(c,q,w) {
   header(c,'')
   const parts = q.id===-1 ? [w[6],albumName(q.album),w[7]]
-    : q.covers ? [w[1],w[2]]
-    : [w[1], q.id===12 ? w[2] : w[4], w[5]]
+    : q.components ? [w[1],w[19]]
+    : q.covers ? [w[1],w[20]]
+    : [w[1], shared(q) ? w[2] : w[4], w[5]]
   c.save()
   c.font = '500 21px '+font
   const widths = parts.map(t=>c.measureText(t).width)
@@ -225,10 +256,10 @@ function paintDialog(c,s,q) {
     label(c,text,x+w/2,y+h/2,w-36,21,color,500,'center')
   }
 }
-export function paintPhoto(c,s,art,drawPhoto) {
+export function paintPhoto(c,s,art,drawPhoto,coastItems) {
   const q=s.photoFlow, w=photoWords(), total=count(s,q)
-  const list = q.album==='private' ? (art.privatePhotos?.[q.id] ?? art.samples) : albumItems(s,art,q.album)
-  const ratio = ratios[q.id]
+  const list = q.components ? coastItems(s,art) : q.album==='private' ? (art.privatePhotos?.[source(q)] ?? art.samples) : albumItems(s,art,q.album)
+  const ratio = ratios[source(q)]
   if(q.view && list?.[q.index]){
     if(!ratio) {
       drawPhoto(c,list[q.index],'contain',s.pixelGrid)
@@ -242,26 +273,27 @@ export function paintPhoto(c,s,art,drawPhoto) {
   surface(c)
   title(c,q,w)
   if(!q.covers && total>25) label(c,(Math.floor(q.index/25)+1)+' / '+Math.ceil(total/25),570,997,74,15,'#444',400,'right')
-  if(!total && !q.covers) {
+  if(!total && !q.covers && !q.components) {
     if (q.album==='private') {
       panel(c,50,136,500,796)
       const icon=asset('/timesvibe/gallery/placeholder-80.png') ?? asset('/timesvibe/operation-icons/action/40/photo-primary.png')
-      if(icon)c.drawImage(icon,264,415,72,72)
-      label(c,w[15],300,514,440,20,'#111',600,'center')
-      label(c,w[16],300,555,440,18,'#444',400,'center')
-      label(c,[lcd('我的表盘'),w[1],w[17]].join('  ›  '),300,598,440,18,'#444',400,'center')
+      if(icon)c.drawImage(icon,252,410,96,96)
+      label(c,w[15],300,535,432,20,'#111',600,'center')
+      label(c,w[16],300,578,432,18,'#444',400,'center')
+      label(c,[lcd('我的表盘'),w[1],w[17]].join('  ›  '),300,620,432,18,'#444',400,'center')
     } else label(c,w[15],300,512,500,20,'#444',400,'center')
   }
   for(const {key,x,y,w:width,h} of cells(s,q)){
-    const item=q.covers?albumItems(s,art,key)?.[0]:list?.[key]
-    const r=q.covers?7:4.5
-    if(ratio && !q.covers) rectangle(c,x,y,width,h,r,'#ffffff40')
-    const imageWidth = ratio && !q.covers ? Math.min(width, h*ratio) : width
-    const height = ratio && !q.covers ? imageWidth/ratio : h
+    const item=q.components?list[slots.indexOf(key)]:q.covers?albumItems(s,art,key)?.[0]:list?.[key]
+    const r=q.covers||q.components?7:4.5
+    const imageRatio = q.components ? ratios[key] : ratio
+    if(imageRatio && !q.covers) rectangle(c,x,y,width,h,r,'#ffffff40')
+    const imageWidth = imageRatio && !q.covers ? Math.min(width, h*imageRatio) : width
+    const height = imageRatio && !q.covers ? imageWidth/imageRatio : h
     picture(c,item,x+(width-imageWidth)/2,y+(h-height)/2,imageWidth,height,r)
-    if(q.covers)label(c,albumName(key),x+width/2,y+h+26,162,18,'#111',500,'center')
-    if(key===(q.covers?q.album:q.index)) {
-      const gap=q.covers?6:8.25
+    if(q.covers || q.components)label(c,q.components ? (key==='coast-left'?w[2]:w[4]) : albumName(key),x+width/2,y+h+26,162,18,'#111',500,'center')
+    if(key===(q.components?q.slot:q.covers?q.album:q.index)) {
+      const gap=q.covers||q.components?6:8.25
       c.save()
       c.beginPath()
       c.roundRect(x-gap,y-gap,width+2*gap,h+2*gap,r+gap)
@@ -272,5 +304,5 @@ export function paintPhoto(c,s,art,drawPhoto) {
     }
   }
   if(q.menu)paintDialog(c,s,q)
-  else if (!s.feedback && !s.alert) footerHint(c,q.id===-1?(total?w[18]:lcd('返回')):q.id===12?w[12]:w[13],'#505050')
+  else if (!s.feedback && !s.alert) footerHint(c,q.id===-1?(total?w[18]:lcd('返回')):q.components?w[21]:shared(q)?w[12]:w[13],'#505050')
 }

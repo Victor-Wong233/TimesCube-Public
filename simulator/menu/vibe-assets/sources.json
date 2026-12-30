@@ -454,6 +454,9 @@
     "/timesvibe/round2/wake/courtyard-bell.png": "0a40a8f751faf6a3ed033bd7ebd6e70181668a007229c9e951582ff9d8647934",
     "/timesvibe/round2/wake/misty-meadow.png": "cb0fbad49dfad4381245ecc0916760016581690c985ee0b9da90b684dbd17676",
     "/timesvibe/round2/wake/skyline.png": "66869c77410a33f451e216b1d8d411ef9bc927780daa6db0b7f3a1d18d9dce70",
-    "/timesvibe/round2/wake/soft-gradient.png": "d855ebf2813265817ffcff69270474a7821e9b485c1a0b766b4ca7109ed7b7e7"
+    "/timesvibe/round2/wake/soft-gradient.png": "d855ebf2813265817ffcff69270474a7821e9b485c1a0b766b4ca7109ed7b7e7",
+    "/timesvibe/coast-face/top.png": "de94f9b9854e69b6db15d2fcb407e92e20bbe7618468215c58b08a7c615b4f23",
+    "/timesvibe/coast-face/left.png": "f2b483e059bbc27ebf0e3637fecd28a76de9f9ab6be78d33493269e95756d49c",
+    "/timesvibe/coast-face/right.png": "cfba993806e7dd582025dadf9826a1f95df9baad3320d4bd62f8ff6d07fe0cab"
   }
 }

@@ -13,6 +13,7 @@ const paths = {
     ['表盘预览','旋转浏览内置和已下载款，按下 → 应用 / 收藏 / 移除下载款','Preview','Turn through installed faces → apply, save or remove a download'],
     ['分类','返回顶部 → 最近使用 / 收藏 / 全部，记忆各栏位置','Filter','Back to Recent / Favourites / All. Restore each position'],
     ['光影时钟','按下主旋钮 → 相簿 → 整本轮播 / 浏览照片 → 查看或仅使用单张','Light & Shadow','Dial → album → slideshow or browse → preview or apply one'],
+    ['海岸假日','按下 → 选择组件 → 顶部或右下独立选图，左下选系统相簿 → 应用后回到组件','Coastal Getaway','Press → select component → private top/right photo or shared left album → apply and return'],
     ['方寸时光 / 日光手记 / 宽景时钟 / 横幅拾光 / 长幅印象','按下 → 专属照片 → 查看或仅使用单张。照片表盘主页按返回进入菜单','Photo widgets','Press → private photos → preview or apply one. Back on photo face opens menu'],
     ['应用','管理列表按下应用回主页，返回放弃列表预览','Apply','In the library, apply to return home. Back discards the library preview'],
   ],
@@ -60,7 +61,7 @@ const paths = {
   nav: [
     ['主页快切','左右键或主旋钮 → 五卡滑动。已安装表盘 → 手办 → 盆栽 → 首款表盘','Quick preview','Arrows or dial → five cards. Installed faces → figure → plant → first face'],
     ['停转','160 ms 应用最后一项，再过 1200 ms 收起。返回不撤销','Pause','Apply after 160 ms idle. Hide 1200 ms later. Back does not undo'],
-    ['主旋钮','主页按下 → 主菜单。按下或熄屏均放弃尚未应用的快切目标','Press dial','Press on home → menu. Opening the menu or blanking the screen drops pending previews'],
+    ['主旋钮','快切按下只应用，主页再按进入组件、相簿或菜单','Press dial','Press to apply a preview. Press again for components, albums or menu'],
     ['侧面扁旋钮','旋转唤醒并调亮度。短按或 S 原地熄屏 / 唤醒，计时和 RGB 不变','Side dial','Turn to wake and adjust brightness. Press or S to blank or wake, keeping timers and RGB'],
     ['灯光键','短按或 L 在当前类型切下一项，关闭时同时点亮。长按 800 ms 开关 RGB','Light key','Tap or L for the next preset of this type, turning on if off. Hold 800 ms to toggle RGB'],
     ['电源键','整机休眠，电源键或主旋钮唤醒','Power','Sleep the device. Press Power or the main dial to wake'],
@@ -95,7 +96,7 @@ export function navigation(t, current, collapsed) {
   return `<div class="tc-keyMap nt-map">
     <div class="km-tools"><b>${t('功能框架思维导图', 'Navigation map')}</b><button data-nav="all">${t('展开全部','Expand all')}</button><button data-nav="none">${t('全部收起','Collapse all')}</button></div>
     <div class="km-tree nt-start"><div class="km-root">${t('新用户','First use')}<small>${t("首启","Setup")}</small></div><div class="km-branches">${branch('setup')}</div></div>
-    <div class="nt-entry">${t('表盘主页 · 转动快切，按下进主菜单 → 旋转选择，按下进入，逐级返回', 'On a face, turn to preview or press for menu → turn to select, press to enter, Back to exit')}</div>
+    <div class="nt-entry">${t('转动快切，按下确认。照片表盘再按进入组件或相簿，返回键打开主菜单。普通表盘再按打开主菜单。', 'Turn to preview, press to apply. Press again for components or albums on photo faces, or the menu on other faces. Back opens the menu on photo faces.')}</div>
     <div class="km-tree nt-device"><div class="km-root">${t('主菜单', 'Main menu')}<small>${t('五项循环', '5 items')}</small></div>
     <div class="km-branches">${['face','photo','light','utility','settings'].map(branch).join('')}</div></div>
     <div class="km-tree nt-extra"><div class="km-root">${t('菜单外', 'Outside')}<small>TimesCube</small></div><div class="km-branches">${['nav','bay','tool'].map(id=>branch(id)).join('')}</div></div>
