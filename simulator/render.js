@@ -1,6 +1,7 @@
 import { paintPhoto, photoWords } from './menu/photo-flow.js'
 import { isPhotoFace } from './menu/items.js'
-import { picture } from './menu/vibe.js'
+import { picture, font } from './menu/vibe.js'
+import { gallery } from './menu/gallery.js'
 import { paintQuick } from './menu/quick-paint.js'
 import { wrap, DATE_FORMAT_PATTERNS } from './menu/items.js'
 import { nightActive, clockDate } from './model.js'
@@ -126,58 +127,78 @@ export function drawPhoto(c, asset, crop, pixelGrid = false, frame = 0) {
   c.restore()
 }
 
-// TimesVibe 41220003 photoAlbum.css. Scale artwork uniformly and distribute
-// remaining height between the clock, the image and the date.
-const photoLayouts = [
-  ['#efece5',480,768,704,192,1151],
-  ['#e8f1ed',656,656,493,948,1095],
-  ['#f6efdf',558,744,576,1075,140],
-  ['#151d29',736,414,865,330,554],
-]
-function drawPhotoFace(c,id,d,art,s) {
-  const [bg,w,h,cy,ty,dy] = photoLayouts[id-12]
+// TimesVibe 786ed105 · PhotoAlbum and photoAlbum.css. Coordinates use the
+// 800 × 1280 design grid. Widget crops preserve aspect ratio on the narrower LCD.
+const photoLayouts = {
+  // background, ink, width, height, centre Y, time Y, date Y, corner, digits, default image
+  12: ['#efece5', '#232b2c', 480, 768, 704, 192, 1151, 36, 152, 'coast'],
+  13: ['#e8f1ed', '#232b2c', 656, 656, 493, 948, 1095, 36, 152, 'forest'],
+  14: ['#f6efdf', '#232b2c', 558, 744, 576, 1075, 140, 12, 152, 'alpine'],
+  15: ['#151d29', '#f1f2f4', 736, 414, 865, 330, 554, 36, 220, 'mountain-lake'],
+  16: ['#f5e8dd', '#382f29', 704, 528, 640, 196, 1088, 24, 164, 'waterfall'],
+  17: ['#19322e', '#f3f3e9', 504, 896, 512, 1066, 1188, 28, 152, 'autumn-river'],
+}
+const photoTimeFormats = new Map()
+function photoTime(c, d, hour24, y, size, family, ink) {
+  const locale = lcdLanguage()
+  const key = locale + hour24
+  if (!photoTimeFormats.has(key)) photoTimeFormats.set(key, new Intl.DateTimeFormat(locale, {
+    hour: hour24 ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: hour24 ? 'h23' : 'h12',
+  }))
+  const parts = photoTimeFormats.get(key).formatToParts(d)
+  const digits = parts.filter(p => p.type !== 'dayPeriod').map(p => p.value).join('').trim()
+  const period = parts.find(p => p.type === 'dayPeriod')?.value
+  const before = period && parts.findIndex(p => p.type === 'dayPeriod') < parts.findIndex(p => p.type === 'hour')
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillStyle = ink
+  c.letterSpacing = '0px'
+  c.font = '500 27px ' + font
+  const side = period ? Math.min(100, c.measureText(period).width) + 12 : 0
+  c.font = '500 ' + size * 0.75 + 'px ' + family
+  c.letterSpacing = '-5.25px'
+  const span = Math.min(560 - side, c.measureText(digits).width)
+  c.fillText(digits, 300 + (before ? side : -side) / 2, y, 560 - side)
+  if (period) text(c, period, 300 + (before ? -span : span) / 2, y, side - 12, 27, ink, 500)
+}
+function drawPhotoFace(c, id, d, art, s, preview) {
+  const [bg, ink, w, h, cy, ty, dy, corner, digits, initial] = photoLayouts[id]
   const book = s.photoBooks?.[id]
-  const list = id === 12 ? art[book?.album || 'samples'] : art.privatePhotos?.[id] ?? art.samples
-  const pos = book?.photo === null ? s.slideIndex || 0 : book?.photo ?? (id-12)%3
-  const photo = list?.[pos] || list?.[0]
-  const ink = id === 15 ? '#f1f2f4' : '#232b2c'
-  background(c,bg)
-  const width = w*.75, height = id === 12 ? width*1024/600 : h*.75
-  const x = 300-width/2, y = cy*.8-height/2
+  const key = book?.album ?? 'device'
+  const list = id === 12 ? gallery(s, key) ?? art[key] : art.privatePhotos?.[id]
+  const index = book?.photo === null && !preview ? s.slideIndex || 0 : book?.photo ?? 0
+  const photo = (book ? list?.[index] : list?.find(item => item.name === initial)) ?? list?.[0]
+  background(c, bg)
+  const width = w * 0.75, height = id === 12 ? width * 1024 / 600 : h * 0.75
   c.save()
   c.beginPath()
-  c.roundRect(x,y,width,height,id===14?9:27)
+  c.roundRect(300 - width / 2, cy * 0.8 - height / 2, width, height, corner * 0.75)
   c.clip()
-  c.fillStyle='#0001'
+  c.fillStyle = '#0001'
   c.fill()
   const img = photo?.img
   if (img?.width) {
-    const sw = photo.slice == null ? img.width : Math.floor(img.width/3)-4
-    const sx = photo.slice == null ? 0 : Math.round(photo.slice*img.width/3)+2
-    const scale = Math.max(width/sw,height/img.height)
-    c.drawImage(img,sx,0,sw,img.height,300-sw*scale/2,cy*.8-img.height*scale/2,sw*scale,img.height*scale)
-  } else if (!photo) text(c,photoWords(lcdLanguage())[14],300,cy*.8,width-30,24,ink)
+    const sw = photo.slice == null ? img.width : Math.floor(img.width / 3) - 4
+    const sx = photo.slice == null ? 0 : Math.round(photo.slice * img.width / 3) + 2
+    const scale = Math.max(width / sw, height / img.height)
+    c.drawImage(img, sx, 0, sw, img.height, 300 - sw * scale / 2, cy * 0.8 - img.height * scale / 2, sw * scale, img.height * scale)
+  } else if (!photo) text(c, photoWords(lcdLanguage())[14], 300, cy * 0.8, width - 30, 24, ink)
   c.restore()
-  const size = id===15 ? (s.hour24===false?132:165) : 114
-  c.font='500 '+size+'px '+(id===14?'Georgia,serif':type)
-  c.fillStyle=ink
-  c.textAlign='center'
-  c.textBaseline='middle'
-  c.letterSpacing='-5px'
-  const time=dialTime(d,s)
-  const half=s.hour24===false
-  c.fillText(time,half?266:300,ty*.8,half?450:560)
-  if(half) label(c,d.getHours()<12?'AM':'PM',ty*.8,27,500,0,ink,Math.min(535,266+c.measureText(time).width/2+35))
-  const date = d.toLocaleDateString(lcdLanguage(),{month:'short',day:'numeric',weekday:'long'})
-  label(c,date,dy*.8,23,400,1.5,ink)
+  const size = id === 15 && s.hour24 === false ? 176 : digits
+  photoTime(c, d, s.hour24 !== false, ty * 0.8, size, id === 14 ? 'Georgia,serif' : font, ink)
+  const date = d.toLocaleDateString(lcdLanguage(), {month:'short', day:'numeric', weekday:'long'})
+  c.font = '400 22.5px ' + font
+  c.letterSpacing = lcdLanguage().startsWith('zh') ? '5.25px' : '1.5px'
+  c.fillText(date, 300, dy * 0.8, 560)
+  return !photo || !!img?.width
 }
 
-export function drawFace(c, index, d, art, s = {}) {
+export function drawFace(c, index, d, art, s = {}, preview = true) {
   c.save()
   if (isPhotoFace(index)) {
-    drawPhotoFace(c,index,d,art,s)
+    const ready = drawPhotoFace(c, index, d, art, s, preview)
     c.restore()
-    return
+    return ready
   }
   const hr = dialTime(d, s).slice(0, 2),
     min = pad(d.getMinutes())
@@ -307,7 +328,8 @@ function displayClock(c, s, now) {
 }
 function drawQuickItem(c, item, s, art, now) {
   if (!item.prop) {
-    drawFace(c, item.face, now, art, s)
+    const ready = drawFace(c, item.face, now, art, s)
+    if (isPhotoFace(item.face)) return ready
     return item.face !== 0 || !!art.orbit.naturalWidth
   }
   // Show the real 3D asset inside its preview. Once selected the physical
@@ -352,7 +374,7 @@ function renderLCD(c, s, art, now, motion, wallTime) {
     if (s.scene >= 3) art.frame(c, s)
     else art.scene?.digital(c, s)
     displayClock(c, s, now)
-  } else if (s.mode === 'faces') drawFace(c, s.face, now, art, s)
+  } else if (s.mode === 'faces') drawFace(c, s.face, now, art, s, false)
   else {
     drawPhoto(c, art.photos[s.photo], s.crop, s.pixelGrid, s.frameBackground)
     if (s.stamp || s.showWeather || s.showTitle) {

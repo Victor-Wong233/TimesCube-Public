@@ -34,8 +34,8 @@ const rows = [
   [
     'face.browse',
     'faces',
-    '主页快捷预览|星环主页，未下载表盘|单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款|中心放大，上下各露两张。六款与四款照片表盘后接手办、盆栽，均叠加时间日期，再回星环|停转自动应用，照片表盘按下进入相簿，其他进入菜单',
-    'Quick preview|Orbit, no downloads|Tap either arrow or turn the dial to slide five cards. Continue through the figure and plant, then wrap|Large centre card with two visible above and two below. Ten faces, then figure and plant with time and date, wrap to Orbit|Pause to apply. Press for the photo album or menu',
+    '主页快捷预览|星环主页，未下载表盘|单击左右键或转主旋钮看五卡滑动，再转到手办、盆栽和首款|中心放大，上下各露两张。六款照片表盘、六款普通表盘后接手办、盆栽，均叠加时间日期，再回方寸时光|停转自动应用，照片表盘按下进入相簿，其他进入菜单',
+    'Quick preview|Orbit, no downloads|Tap either arrow or turn the dial to slide five cards. Continue through the figure and plant, then wrap|Large centre card with two visible above and two below. Six photo faces, six standard faces, then figure and plant with time and date, wrap to Square Time|Pause to apply. Press for the photo album or menu',
   ],
   [
     'face.contrast',

@@ -1,3 +1,4 @@
+import { gallery, widgetIds, widgetSize } from './menu/gallery.js'
 import { albumKeys } from './menu/gallery.js'
 import { openPhoto, photoInput, photoTap } from './menu/photo-flow.js'
 import { faceInput } from './menu/face-navigation.js'
@@ -143,12 +144,17 @@ export function createState(saved = {}) {
   // Imports are session-only. Only built-in photo references survive a reload.
   state.galleryDeleted = Array.isArray(saved.galleryDeleted) ? saved.galleryDeleted.filter(x=>typeof x==='string' && !x.startsWith('local-')) : []
   state.photoBooks = {}
-  state.privateCounts = {13:3,14:3,15:3}
-  for (const id of [12,13,14,15]) {
+  state.privateCounts = Object.fromEntries(widgetIds.map(id=>[id,widgetSize]))
+  for (const id of [12,...widgetIds]) {
     const book = saved.photoBooks?.[id]
-    if (book?.album !== (id === 12 ? 'samples' : 'private')) continue
-    if ((id === 12 && book.photo === null) || [0,1,2].includes(book.photo))
-      state.photoBooks[id] = { album: book.album, photo: book.photo }
+    if (!book) continue
+    const list = id === 12 ? gallery(state,book.album) : null
+    const size = id !== 12 ? (book.album === 'private' ? widgetSize : 0)
+      : book.album === 'samples' ? 3 : Array.isArray(list) ? list.length : 0
+    if (!size) continue
+    const photo = book.photoId && list ? list.findIndex(p=>p.id===book.photoId) : book.photo
+    if ((id === 12 && photo === null) || (Number.isInteger(photo) && photo >= 0 && photo < size))
+      state.photoBooks[id] = { album: book.album, photo, ...(list?.[photo] && {photoId:list[photo].id}) }
   }
   state.downloads &= 0xfc0
   if (!installed(state).includes(state.face)) state.face = 0

@@ -1,5 +1,5 @@
 import { lcdLanguage, lcd } from '../locale/catalog.js'
-import { label } from './vibe.js'
+import { footerHint } from './vibe.js'
 import { entries, choices, adjusters, optionPages, confirmations } from './items.js'
 import words from './dynamic-hints.json' with {type:'json'}
 
@@ -37,5 +37,5 @@ export function hintText(s, toolAction) {
 
 export function paintHint(c, s, toolAction) {
   const text = hintText(s, toolAction)
-  if (text) label(c, text, 300, 979, 540, 15, '#343944', 400, 'center')
+  if (text) footerHint(c, text)
 }

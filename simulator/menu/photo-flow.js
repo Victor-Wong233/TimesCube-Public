@@ -1,22 +1,29 @@
 import { gallery, galleryName, albumKeys } from './gallery.js'
-// TimesVibe 41220003 · PhotoAlbum, galleryPhotoActions and components.photoAlbum.
+// TimesVibe 786ed105 · PhotoAlbum, galleryPhotoActions and components.photoAlbum.
 // One navigation frame owns the preview. Only an explicit use action edits the binding.
 import { lcd, lcdLanguage } from '../locale/catalog.js'
-import { surface, label, font, header, rectangle, asset, panel } from './vibe.js'
+import { surface, label, font, header, backCenterY, footerHint, rectangle, asset, panel } from './vibe.js'
 import words, { galleryWords } from './photo-words.js'
 
 export const photoWords = (locale = lcdLanguage()) => words[locale] || words.en
-const albums = ['samples', 'imported']
+const covers = ['preinstalled','all','device','favs','recent']
+const ratios = {12:5/8,13:1,14:3/4,15:16/9,16:4/3,17:9/16}
+// Keep older local bindings reachable until another album is selected.
+const availableCovers = s => {
+  const legacy = s.photoBooks?.[12]?.album
+  return legacy === 'samples' || legacy === 'imported' ? [...covers, legacy] : covers
+}
+const albumItems = (s,art,key) => gallery(s,key) ?? art[key]
 const albumName = key => galleryName(key) ? lcd(galleryName(key)) : lcd(key === 'samples' ? '示例' : '本机照片')
-const count = (s, q) => q.id===-1 ? gallery(s,q.album).length : q.album === 'private' ? s.privateCounts?.[q.id] ?? 0
+const count = (s, q) => albumKeys.includes(q.album) ? gallery(s,q.album).length : q.album === 'private' ? s.privateCounts?.[q.id] ?? 0
   : q.album === 'samples' ? 3 : s.importCount || 0
 const clamp = (n, total) => Math.max(0, Math.min(total - 1, n || 0))
 
 export function openPhoto(s, id = s.face) {
   const book = s.photoBooks?.[id]
-  const album = id === -1 ? s.album : id === 12 ? book?.album ?? 'samples' : 'private'
+  const album = id === -1 ? s.album : id === 12 ? book?.album ?? 'device' : 'private'
   const q = { id, album, covers: id === 12, index: 0, option: 0 }
-  q.index = clamp(id === -1 ? s.photoFocus : book?.photo ?? (id - 12) % 3, count(s, q))
+  q.index = clamp(id === -1 ? s.photoFocus : book?.photo ?? 0, count(s, q))
   s.page = 'photoFlow'
   s.photoFlow = q
   delete s.quick
@@ -83,7 +90,10 @@ export function photoInput(s, action, delta = 1) {
   if (action === 'turn') {
     if (q.confirm) q.confirm.focus = clamp(q.confirm.focus + delta, 2)
     else if (q.menu) q.option = clamp(q.option + delta, total ? options(q).length : 1)
-    else if (q.covers) q.album = albums[clamp(albums.indexOf(q.album) + delta, albums.length)]
+    else if (q.covers) {
+      const albums = availableCovers(s)
+      q.album = albums[clamp(albums.indexOf(q.album) + delta, albums.length)]
+    }
     else q.index = clamp(q.index + delta, total)
     return
   }
@@ -121,7 +131,7 @@ export function photoInput(s, action, delta = 1) {
 }
 
 function cells(s,q) {
-  if (q.covers) return albums.map((key,i) => ({key,x:58 + i*180,y:118,w:124,h:198}))
+  if (q.covers) return availableCovers(s).map((key,i) => ({key,x:58 + (i%3)*180,y:118+Math.floor(i/3)*288,w:124,h:198}))
   const start = Math.floor(q.index / 25) * 25
   return Array.from({length:Math.min(25,count(s,q)-start)}, (_,i) =>
     ({key:start+i,x:39 + i%5*108,y:116 + Math.floor(i/5)*162,w:90,h:144}))
@@ -168,17 +178,17 @@ function picture(c,item,x,y,w,h,r) {
   c.drawImage(img,left,0,sw,ih,x+(w-sw*scale)/2,y+(h-ih*scale)/2,sw*scale,ih*scale)
   c.restore()
 }
-function title(c,q,w,pages) {
+function title(c,q,w) {
   header(c,'')
   const parts = q.id===-1 ? [w[6],albumName(q.album),w[7]]
     : q.covers ? [w[1],w[2]]
-    : [w[1], q.id===12 ? w[2] : q.id===13 ? w[3] : (q.id===14?'3:4 ':'16:9 ')+w[4], w[5]]
+    : [w[1], q.id===12 ? w[2] : w[4], w[5]]
   c.save()
   c.font = '500 21px '+font
   const widths = parts.map(t=>c.measureText(t).width)
   const mark=asset('/timesvibe/dec24/path.png')
-  c.translate(99,62)
-  const scale = Math.min(1,(pages>1?395:471)/widths.reduce((a,b)=>a+b+30,-30))
+  c.translate(96,backCenterY)
+  const scale = Math.min(1,474/widths.reduce((a,b)=>a+b+30,-30))
   c.scale(scale,scale)
   let x = 0
   parts.forEach((text,i)=>{
@@ -188,7 +198,6 @@ function title(c,q,w,pages) {
     x+=widths[i]+30
   })
   c.restore()
-  if(pages>1) label(c,(Math.floor(q.index/25)+1)+' / '+pages,570,62,66,15,'#444',400,'right')
 }
 function paintDialog(c,s,q) {
   const {top,h,rows}=dialog(q)
@@ -218,8 +227,8 @@ function paintDialog(c,s,q) {
 }
 export function paintPhoto(c,s,art,drawPhoto) {
   const q=s.photoFlow, w=photoWords(), total=count(s,q)
-  const list = q.id===-1 ? gallery(s,q.album) : q.album==='private' ? (art.privatePhotos?.[q.id] ?? art.samples) : art[q.album]
-  const ratio = ({13:1,14:3/4,15:16/9})[q.id]
+  const list = q.album==='private' ? (art.privatePhotos?.[q.id] ?? art.samples) : albumItems(s,art,q.album)
+  const ratio = ratios[q.id]
   if(q.view && list?.[q.index]){
     if(!ratio) {
       drawPhoto(c,list[q.index],'contain',s.pixelGrid)
@@ -227,10 +236,12 @@ export function paintPhoto(c,s,art,drawPhoto) {
       return
     }
     rectangle(c,0,0,600,1024,0,'#101010')
-    return picture(c,list[q.index],0,512-300/ratio,600,600/ratio,0)
+    const width = Math.min(600,1024*ratio)
+    return picture(c,list[q.index],(600-width)/2,512-width/(2*ratio),width,width/ratio,0)
   }
   surface(c)
-  title(c,q,w,q.covers?1:Math.ceil(total/25))
+  title(c,q,w)
+  if(!q.covers && total>25) label(c,(Math.floor(q.index/25)+1)+' / '+Math.ceil(total/25),570,997,74,15,'#444',400,'right')
   if(!total && !q.covers) {
     if (q.album==='private') {
       panel(c,50,136,500,796)
@@ -242,11 +253,12 @@ export function paintPhoto(c,s,art,drawPhoto) {
     } else label(c,w[15],300,512,500,20,'#444',400,'center')
   }
   for(const {key,x,y,w:width,h} of cells(s,q)){
-    const item=q.covers?art[key]?.[0]:list?.[key]
+    const item=q.covers?albumItems(s,art,key)?.[0]:list?.[key]
     const r=q.covers?7:4.5
-    if(ratio)rectangle(c,x,y,width,h,r,'#ffffff40')
-    const height=ratio?width/ratio:h
-    picture(c,item,x,y+(h-height)/2,width,height,r)
+    if(ratio && !q.covers) rectangle(c,x,y,width,h,r,'#ffffff40')
+    const imageWidth = ratio && !q.covers ? Math.min(width, h*ratio) : width
+    const height = ratio && !q.covers ? imageWidth/ratio : h
+    picture(c,item,x+(width-imageWidth)/2,y+(h-height)/2,imageWidth,height,r)
     if(q.covers)label(c,albumName(key),x+width/2,y+h+26,162,18,'#111',500,'center')
     if(key===(q.covers?q.album:q.index)) {
       const gap=q.covers?6:8.25
@@ -260,5 +272,5 @@ export function paintPhoto(c,s,art,drawPhoto) {
     }
   }
   if(q.menu)paintDialog(c,s,q)
-  else if (!s.feedback && !s.alert) label(c,q.id===-1?(total?w[18]:lcd('返回')):q.id===12?w[12]:w[13],300,1001,540,15,'#555',400,'center')
+  else if (!s.feedback && !s.alert) footerHint(c,q.id===-1?(total?w[18]:lcd('返回')):q.id===12?w[12]:w[13],'#505050')
 }

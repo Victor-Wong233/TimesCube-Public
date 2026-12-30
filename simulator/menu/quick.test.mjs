@@ -1,7 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { quickPosition } from './quick-paint.js'
-import { createState, input, quickIndex, tapDisplay, startSetup, tick } from '../model.js'
+import { createState, input, quickItems, quickIndex, tapDisplay, startSetup, tick } from '../model.js'
+
+test('六款照片表盘排在通用表盘前，两个陈列项置尾', () => {
+  assert.deepEqual(quickItems(createState()).map(item => item.face ?? item.title),
+    [13, 12, 14, 15, 16, 17, 0, 1, 2, 3, 4, 5, '手办', '盆栽'])
+})
 
 const turn = (s, n = 1) => input(s, 'turn', n)
 const settled = (s) => tick(s, s.quick.started + 160)
@@ -11,21 +16,21 @@ test('连续旋转以最后一格为准，静止 160 ms 才应用，应用后保
   const s = createState()
   turn(s)
   const first = s.quick.started
-  assert.deepEqual([s.page, s.quick.focus, s.face, s.recent], ['show', 1, 0, '0'])
+  assert.deepEqual([s.page, s.quick.focus, s.face, s.recent], ['show', 7, 0, '0'])
   t.mock.timers.tick(120)
   turn(s, 2)
   t.mock.timers.tick(20)
   turn(s, -1)
   const last = s.quick.started
   assert.equal(last - first, 140)
-  assert.equal(s.quick.focus, 2)
+  assert.equal(s.quick.focus, 8)
   tick(s, first + 160)
   tick(s, last + 159)
   assert.deepEqual([s.face, s.recent], [0, '0'])
   tick(s, last + 160)
   assert.deepEqual([s.mode, s.face, s.recent], ['faces', 2, '2,0'])
   tick(s, last + 1359)
-  assert.equal(s.quick.focus, 2)
+  assert.equal(s.quick.focus, 8)
   tick(s, last + 1360)
   assert.ok(!s.quick)
   assert.deepEqual([s.page, s.face, s.recent], ['show', 2, '2,0'])
@@ -73,7 +78,7 @@ test('只遍历已安装的表盘，下载款 ID 可以不连续，经过的预�
 })
 
 test('末款表盘、手办、盆栽与首款表盘双向环绕，陈列选择在重访后可继续切换', () => {
-  let s = createState({ face: 15, recent: '15', heading: 25, size: 76, clock: false })
+  let s = createState({ face: 5, recent: '5', heading: 25, size: 76, clock: false })
   for (const [delta, prop] of [
     [1, 1],
     [1, 2],
@@ -82,15 +87,15 @@ test('末款表盘、手办、盆栽与首款表盘双向环绕，陈列选择�
     turn(s, delta)
     settled(s)
     assert.deepEqual([s.mode, s.scene, s.prop, s.clock], ['chamber', 0, prop, true])
-    assert.deepEqual([s.size, s.heading, s.recent], [76, 25, '15'])
+    assert.deepEqual([s.size, s.heading, s.recent], [76, 25, '5'])
     s = createState(s)
   }
   turn(s, -1)
   settled(s)
-  assert.deepEqual([s.mode, s.face, s.prop], ['faces', 15, 0])
+  assert.deepEqual([s.mode, s.face, s.prop], ['faces', 5, 0])
   turn(s, 3)
   settled(s)
-  assert.deepEqual([s.mode, s.face], ['faces', 0])
+  assert.deepEqual([s.mode, s.face], ['faces', 13])
 })
 
 test('预览期间的侧旋钮仍控制亮度，不改目标和应用时间', () => {
@@ -99,7 +104,7 @@ test('预览期间的侧旋钮仍控制亮度，不改目标和应用时间', ()
   const start = s.quick.started
   input(s, 'dim', 1)
   assert.ok(s.screenBrightness > 50)
-  assert.deepEqual([s.quick.focus, s.quick.started], [2, start])
+  assert.deepEqual([s.quick.focus, s.quick.started], [8, start])
   tick(s, start + 160)
   assert.equal(s.face, 2)
 })
@@ -123,7 +128,7 @@ test('照片、菜单和首启流程不打开表盘快捷预览', () => {
 test('单击第一格有起点和半程帧，反向或跨过首尾时从画面当前位置继续', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 })
   for (const delta of [-1, 1]) {
-    const s = createState()
+    const s = createState({ face: 13 })
     turn(s, delta)
     const q = s.quick
     assert.equal(quickPosition(q, q.started), 0)
@@ -144,7 +149,7 @@ test('空舱、数字场景和视频均从上次表盘进入快切，模拟器�
         const s = createState({ mode: 'chamber', face: 3, prop, clock: false })
         s.scene = scene // Clip indices are registered by the local video loader.
         turn(s, delta)
-        assert.deepEqual([s.quick.from, quickIndex(s)], [3, 3 + delta])
+        assert.deepEqual([s.quick.from, quickIndex(s)], [9, 9 + delta])
         assert.deepEqual([s.mode, s.scene, s.prop, s.clock], ['chamber', scene, prop, false])
         settled(s)
         assert.deepEqual([s.mode, s.face, s.prop], ['faces', 3 + delta, 0])

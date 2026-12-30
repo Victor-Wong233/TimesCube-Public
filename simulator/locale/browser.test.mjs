@@ -37,6 +37,8 @@ try {
     await page.locator('#screen').click()
     await page.locator('#openContent').click()
     await page.locator('#faces').click()
+    // The leap-day/menu test uses the Dusk face; photo faces open their own albums.
+    await page.locator('#cards').getByTitle(translate('暮峰','fr'),{exact:true}).click()
     const checks = await page.evaluate(async (codes) => {
       await document.fonts.ready
       const el = (id) => document.getElementById(id)
@@ -96,7 +98,7 @@ try {
       const key = code + ' · ' + width
       assert.ok(identical, 'UI changed LCD pixels ' + key)
       assert.ok(date?.includes('29'), key)
-      assert.equal(face, translate('星环', code), key)
+      assert.equal(face, translate('方寸时光', code), key)
       assert.deepEqual(clips, [], key)
       const entries=menu.filter(line=>line.max===255)
       assert.equal(entries.length,5,key)

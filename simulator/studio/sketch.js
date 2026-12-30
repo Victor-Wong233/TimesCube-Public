@@ -1,5 +1,5 @@
 import { createMenuMotion } from '../menu/motion.js'
-import { gallery } from '../menu/gallery.js'
+import { gallery, widgetLists } from '../menu/gallery.js'
 import { orderPhotos } from '../photo-order.js'
 import { assetVersion } from '../menu/vibe.js'
 import { paint } from '../render.js'
@@ -13,7 +13,7 @@ import { stateName, wireChamber } from './controls.js'
 export function createSketch(root, t, state, record, getScene) {
   const album = new Image(), orbit = new Image()
   const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ name, slice, img: album, received: slice, captured:[2,0,1][slice], shuffle:[1,2,0][slice] }))
-  const art = { samples, orbit, photos: samples, imported: [] }
+  const art = { privatePhotos: widgetLists(), samples, orbit, photos: samples, imported: [] }
   album.src = '/art/album.png'
   orbit.src = '/art/orbit.png'
   const canvas = document.createElement('canvas')
