@@ -70,12 +70,19 @@ export function rectangle(c, x, y, w, h, r, fill, stroke) {
     c.stroke()
   }
 }
+// TimesVibe layout.header at (40, 40), 72px control, 40px icon.
+// Scale the centre to the LCD grid and keep the control and icon circular.
+const backCenterX = (40 + 72 / 2) * 0.75
+export const backCenterY = Math.round((40 + 72 / 2) * 0.8)
+export const footerCenterY = (1208 + 32 / 2) * 0.8
 export function header(c, title) {
   picture(c, glassRoot + 'spatial/title-safety.png', 0, 0, 600, 154)
-  if (!picture(c, glassRoot + 'revision/header-circle.png', 15, 21, 84, 96))
-    rectangle(c, 30, 34, 54, 54, 27, '#e3e3e3')
-  if (!picture(c, icons + 'action/40/back-secondary.png', 42, 46, 30, 30))
-    label(c, '←', 57, 61, 40, 24, '#555', 600, 'center')
+  const x = backCenterX, y = backCenterY
+  // Material includes asymmetric transparent padding (20 left, 16 top).
+  if (!picture(c, glassRoot + 'revision/header-circle.png', x - 42, y - 39, 84, 96))
+    rectangle(c, x - 27, y - 27, 54, 54, 27, '#e3e3e3')
+  if (!picture(c, icons + 'action/40/back-secondary.png', x - 15, y - 15, 30, 30))
+    label(c, '←', x, y, 40, 24, '#555', 600, 'center')
   label(c, title, 300, 64, 408, 24, 'black', 600, 'center')
 }
 // Preserve the 36px original corners and 24px transparent padding; only
@@ -106,6 +113,9 @@ export function panel(c, x, y, w, h) {
 export function focus(c, x, y, w, h) {
   rectangle(c, x, y, w, h, 24, '#000')
 }
+export function footerHint(c, text, color = '#343944') {
+  label(c, text, 300, footerCenterY, 540, 15, color, 400, 'center')
+}
 export function bottomHint(c, confirm, back) {
-  label(c, '↕  ·  ' + confirm + '  ·  ↩ ' + back, 300, 979, 540, 15, '#343944', 400, 'center')
+  footerHint(c, '↕  ·  ' + confirm + '  ·  ↩ ' + back)
 }

@@ -19,7 +19,7 @@ import {
   pageTitle,
   wrap,
 } from './items.js'
-import { header, label, surface, asset, rectangle, font } from './vibe.js'
+import { header, footerHint, footerCenterY, label, surface, asset, rectangle, font } from './vibe.js'
 
 const sx = 600 / 800,
   sy = 1024 / 1280
@@ -30,7 +30,7 @@ const tabName = id => id === 1 && cn() ? '最近使用' : lcd(filters[id])
 const tabWidth = 704 / tabs.length
 const dialog = (s) => ['confirmFace', 'photoActions', 'confirmRemove'].includes(s.page)
 const cn = () => lcdLanguage() === 'zh-Hans'
-const hint = (c, str, y = 1224) => label(c, str, 300, sy * y, 528, 15, '#242424', 400, 'center')
+const hint = (c, str) => footerHint(c, str, '#242424')
 const back = () => '↩ ' + lcd('返回')
 const toggle = (active) => lcd(active ? '已开启' : '已关闭')
 const pickHint = () =>
@@ -258,7 +258,7 @@ function grid(c, s, art, drawPhoto) {
       c,
       Math.floor(s.photoFocus / 25) + 1 + ' / ' + Math.ceil(albumCount(s) / 25),
       720,
-      1248,
+      footerCenterY / sy,
       116,
       20,
       '#242424',
@@ -394,7 +394,7 @@ export function paintLibrary(c, s, art, drawFace, drawPhoto, cursor) {
   }
   if (dialog(s)) paintPopup(c, s, art)
   c.restore()
-  if (s.page === 'grid') hint(c, '↕ · ' + lcd('确认') + ' · ' + back(), 1248)
+  if (s.page === 'grid') hint(c, '↕ · ' + lcd('确认') + ' · ' + back())
   else if (!dialog(s)) hint(c, footer(s))
 }
 

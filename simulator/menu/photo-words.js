@@ -1,11 +1,13 @@
-// Licensed UI labels from TimesVibe 41220003 · photoAlbumWords. See vibe-assets/README.md.
+// Licensed UI labels from TimesVibe 786ed105 · photoAlbumWords. See vibe-assets/README.md.
 export default {
   "zh-Hans": [
     [
-      "光影时钟",
       "方寸时光",
+      "光影时钟",
       "日光手记",
-      "宽景时钟"
+      "宽景时钟",
+      "横幅拾光",
+      "长幅印象"
     ],
     "当前表盘",
     "相簿",
@@ -28,10 +30,12 @@ export default {
   ],
   "zh-Hant": [
     [
-      "光影時鐘",
       "方寸時光",
+      "光影時鐘",
       "日光手記",
-      "寬景時鐘"
+      "寬景時鐘",
+      "橫幅拾光",
+      "長幅印象"
     ],
     "目前錶盤",
     "相簿",
@@ -54,10 +58,12 @@ export default {
   ],
   "en": [
     [
-      "Light & Shadow",
       "Square Time",
+      "Light & Shadow",
       "Daylight Journal",
-      "Panorama"
+      "Panorama",
+      "Landscape",
+      "Tall Frame"
     ],
     "Current face",
     "Albums",
@@ -80,10 +86,12 @@ export default {
   ],
   "ja": [
     [
-      "光と影",
       "四角い時間",
+      "光と影",
       "光の日記",
-      "パノラマ"
+      "パノラマ",
+      "横の景色",
+      "縦の風景"
     ],
     "現在の文字盤",
     "アルバム",
@@ -106,10 +114,12 @@ export default {
   ],
   "de": [
     [
-      "Licht und Schatten",
       "Quadrat",
+      "Licht und Schatten",
       "Tageslicht",
-      "Panorama"
+      "Panorama",
+      "Querformat",
+      "Hochformat"
     ],
     "Zifferblatt",
     "Alben",
@@ -132,10 +142,12 @@ export default {
   ],
   "fr": [
     [
-      "Ombre et lumière",
       "Temps carré",
+      "Ombre et lumière",
       "Carnet du jour",
-      "Panorama"
+      "Panorama",
+      "Paysage",
+      "Cadre vertical"
     ],
     "Cadran",
     "Albums",
@@ -158,10 +170,12 @@ export default {
   ],
   "es": [
     [
-      "Luz y sombra",
       "Tiempo cuadrado",
+      "Luz y sombra",
       "Diario de luz",
-      "Panorama"
+      "Panorama",
+      "Paisaje",
+      "Marco vertical"
     ],
     "Esfera",
     "Álbumes",
@@ -184,10 +198,12 @@ export default {
   ],
   "pt": [
     [
-      "Luz e sombra",
       "Tempo quadrado",
+      "Luz e sombra",
       "Diário de luz",
-      "Panorama"
+      "Panorama",
+      "Paisagem",
+      "Quadro vertical"
     ],
     "Mostrador",
     "Álbuns",
@@ -210,10 +226,12 @@ export default {
   ],
   "it": [
     [
-      "Luci e ombre",
       "Tempo quadrato",
+      "Luci e ombre",
       "Diario di luce",
-      "Panorama"
+      "Panorama",
+      "Paesaggio",
+      "Cornice alta"
     ],
     "Quadrante",
     "Album",
@@ -236,10 +254,12 @@ export default {
   ],
   "ru": [
     [
-      "Свет и тень",
       "Квадрат",
+      "Свет и тень",
       "Дневник света",
-      "Панорама"
+      "Панорама",
+      "Пейзаж",
+      "Вертикаль"
     ],
     "Циферблат",
     "Альбомы",
@@ -262,10 +282,12 @@ export default {
   ],
   "uk": [
     [
-      "Світло й тінь",
       "Квадрат",
+      "Світло й тінь",
       "Щоденник світла",
-      "Панорама"
+      "Панорама",
+      "Пейзаж",
+      "Вертикаль"
     ],
     "Циферблат",
     "Альбоми",
@@ -288,10 +310,12 @@ export default {
   ],
   "ko": [
     [
-      "빛과 그림자",
       "정사각 시계",
+      "빛과 그림자",
       "햇빛 일기",
-      "파노라마"
+      "파노라마",
+      "가로 풍경",
+      "세로 액자"
     ],
     "현재 화면",
     "앨범",
@@ -314,10 +338,12 @@ export default {
   ],
   "th": [
     [
-      "แสงและเงา",
       "เวลาจัตุรัส",
+      "แสงและเงา",
       "บันทึกแสง",
-      "พาโนรามา"
+      "พาโนรามา",
+      "แนวนอน",
+      "กรอบแนวตั้ง"
     ],
     "หน้าปัด",
     "อัลบั้ม",
@@ -340,10 +366,12 @@ export default {
   ],
   "tr": [
     [
-      "Işık ve Gölge",
       "Kare Zaman",
+      "Işık ve Gölge",
       "Işık Günlüğü",
-      "Panorama"
+      "Panorama",
+      "Manzara",
+      "Dikey Çerçeve"
     ],
     "Kadran",
     "Albümler",
@@ -366,10 +394,12 @@ export default {
   ],
   "vi": [
     [
-      "Ánh sáng và bóng tối",
       "Khung vuông",
+      "Ánh sáng và bóng tối",
       "Nhật ký ánh sáng",
-      "Toàn cảnh"
+      "Toàn cảnh",
+      "Phong cảnh",
+      "Khung dọc"
     ],
     "Mặt đồng hồ",
     "Album",
@@ -392,10 +422,12 @@ export default {
   ],
   "id": [
     [
-      "Cahaya dan Bayangan",
       "Waktu Persegi",
+      "Cahaya dan Bayangan",
       "Jurnal Cahaya",
-      "Panorama"
+      "Panorama",
+      "Lanskap",
+      "Bingkai Tegak"
     ],
     "Tampilan",
     "Album",
@@ -418,10 +450,12 @@ export default {
   ],
   "pl": [
     [
-      "Światło i cień",
       "Kwadrat",
+      "Światło i cień",
       "Dziennik światła",
-      "Panorama"
+      "Panorama",
+      "Pejzaż",
+      "Pionowa rama"
     ],
     "Tarcza",
     "Albumy",
@@ -444,10 +478,12 @@ export default {
   ],
   "sv": [
     [
-      "Ljus och skugga",
       "Kvadrat",
+      "Ljus och skugga",
       "Ljusdagbok",
-      "Panorama"
+      "Panorama",
+      "Landskap",
+      "Stående ram"
     ],
     "Urtavla",
     "Album",
@@ -470,10 +506,12 @@ export default {
   ],
   "da": [
     [
-      "Lys og skygge",
       "Firkant",
+      "Lys og skygge",
       "Lysdagbog",
-      "Panorama"
+      "Panorama",
+      "Landskab",
+      "Stående ram"
     ],
     "Urskive",
     "Album",

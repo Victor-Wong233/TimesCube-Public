@@ -127,6 +127,11 @@ async function verify(browser, touch) {
   // Open the focused faces, check its actions and return to the watch.
   const click = (y) => (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
   await click(y)
+  await page.locator('#lcd[data-page=photoFlow]').waitFor({state:'attached'})
+  await page.keyboard.press('Escape')
+  await page.locator('#lcd[data-page=show]').waitFor({state:'attached'})
+  await page.locator('#cards').getByTitle('暮峰',{exact:true}).evaluate(button => button.click())
+  await click(y)
   await page.locator('#lcd[data-page=menu]').waitFor({state:'attached'})
   await click(y)
   await click(y)

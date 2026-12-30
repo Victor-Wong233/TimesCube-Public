@@ -13,7 +13,7 @@ const paths = {
     ['表盘预览','旋转浏览内置和已下载款，按下 → 应用 / 收藏 / 移除下载款','Preview','Turn through installed faces → apply, save or remove a download'],
     ['分类','返回顶部 → 最近使用 / 收藏 / 全部，记忆各栏位置','Filter','Back to Recent / Favourites / All. Restore each position'],
     ['光影时钟','按下主旋钮 → 相簿 → 整本轮播 / 浏览照片 → 查看或仅使用单张','Light & Shadow','Dial → album → slideshow or browse → preview or apply one'],
-    ['方寸时光 / 日光手记 / 宽景时钟','按下 → 专属照片 → 查看或仅使用单张。照片表盘主页按返回进入菜单','Photo widgets','Press → private photos → preview or apply one. Back on photo face opens menu'],
+    ['方寸时光 / 日光手记 / 宽景时钟 / 横幅拾光 / 长幅印象','按下 → 专属照片 → 查看或仅使用单张。照片表盘主页按返回进入菜单','Photo widgets','Press → private photos → preview or apply one. Back on photo face opens menu'],
     ['应用','管理列表按下应用回主页，返回放弃列表预览','Apply','In the library, apply to return home. Back discards the library preview'],
   ],
   photo: [

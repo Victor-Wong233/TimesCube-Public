@@ -5,13 +5,21 @@ export const albums = [
   ['云端相册（占位）','cloud',6], ['预装','preinstalled',12], ['全部照片','all',0],
 ]
 const styles = ['mountain-lake','coast','forest','farmland','alpine','autumn-river','lavender','desert','waterfall','snow-forest']
-const fixtures = albums.flatMap(([,key,count])=>Array.from({length:count},(_,i)=>{
-  const id=key+'-'+i
+const extras = ['forest-dawn','cityscape','courtyard-bell','misty-meadow','skyline','soft-gradient']
+const widgetStyles = ['mountain-lake','coast','desert','snow-forest','autumn-river','forest','lavender','waterfall','alpine','farmland',...extras]
+const imageFor = name => asset(extras.includes(name) ? '/timesvibe/round2/wake/'+name+'.png' : '/timesvibe/gallery/'+name+'/display.png')
+export const widgetIds = [13,14,15,16,17]
+export const widgetSize = widgetStyles.length
+export const widgetLists = () => Object.fromEntries(widgetIds.map(id=>[id,widgetStyles.map(name=>({
+  id:id+'-'+name, name, get img(){return imageFor(name)}
+}))]))
+const fixtures = albums.flatMap(([,key,count])=>Array.from({length:count ? count+extras.length : 0},(_,i)=>{
+  const id=i<count ? key+'-'+i : key+'-demo-'+(i-count)
   let hash=2166136261
   for(const c of id) hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0
-  const style=styles[hash%styles.length]
+  const style=i<count ? styles[hash%styles.length] : extras[i-count]
   return {id,key,name:style,received:Date.UTC(2024,5,1+i),captured:Date.UTC(2023,0,15,count-1-i),
-    get img(){return asset('/timesvibe/gallery/'+style+'/display.png')}}
+    get img(){return imageFor(style)}}
 }))
 export const albumKeys = albums.map(a=>a[1])
 export const galleryName = key => albums.find(a=>a[1]===key)?.[0]
@@ -26,7 +34,7 @@ export function gallery(s,key) {
     all.sort((a,b)=>rank(a)-rank(b))
     if(s.reverseOrder && s.photoOrder!==2) all.reverse()
     data={stamp,all}
-    for(const k of albumKeys.slice(0,-1)) data[k]=all.filter(p=>k==='favs'?s.favoritePhotos?.includes(p.id):p.key===k)
+    for(const k of albumKeys.slice(0,-1)) data[k]=all.filter(p=>k==='favs'?p.id.startsWith('favs-demo-'):p.key===k)
     cache.set(s,data)
   }
   return data[key]

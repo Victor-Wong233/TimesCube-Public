@@ -1,4 +1,4 @@
-import { gallery, galleryImports } from './menu/gallery.js'
+import { gallery, galleryImports, widgetLists } from './menu/gallery.js'
 import { orderPhotos, captureTime } from './photo-order.js'
 import { provision } from './setup/flow.js'
 import '@fontsource-variable/inter'
@@ -133,9 +133,11 @@ let s = createState(
 // The demo always opens on an illuminated, self-contained cover, even after an empty chamber.
 if (preview === 'home' || (!location.search && (!saved.mode || s.mode !== 'faces'))) {
   s.mode = 'faces'
-  s.face = profiles.indexOf('暮峰')
+  s.face = saved.mode && saved.mode !== 'faces' ? profiles.indexOf('暮峰') : saved.face == null ? 13 : s.face
   s.screenBrightness ||= defaults.screenBrightness
 }
+if (!saved.mode && preview === 'faces') s.face = 13
+if (!saved.mode && s.face === 13) s.recent = '13'
 const previews = ['faces', 'albums', 'lights', 'tools', 'settings']
 const previewIndex = previews.indexOf(preview)
 const photoPreview = preview === 'photo-face'
@@ -162,7 +164,6 @@ const album = load('/art/album.png')
 const samples = ['暮峰', '花火', '潮汐'].map((name, slice) => ({ img: album, name, slice, received: slice, captured: [2, 0, 1][slice], shuffle: [1, 2, 0][slice] }))
 let photoSequence = 0, sortedBy = ''
 let imported = []
-const widgetLists = () => Object.fromEntries([13,14,15].map(id=>[id,[...samples]]))
 const art = { privatePhotos: widgetLists(), samples, imported, photos: samples, orbit: load('/art/orbit.png'), frame }
 let paused = false
 const space = () => s.mode === 'chamber'
@@ -473,10 +474,11 @@ function zoom(value) {
 function schedule() {
   clearTimeout(slide)
   const book = s.photoBooks?.[12]
+  const roll = book && (gallery(s,book.album) ?? art[book.album])
   if (s.mode==='faces' && s.face===12 && book?.photo===null && s.interval && !s.quick &&
-      s.on && s.screenAwake && s.page==='show' && !hasDialog() && art[book.album]?.length>1) {
+      s.on && s.screenAwake && s.page==='show' && !hasDialog() && roll?.length>1) {
     slide=setTimeout(()=>{
-      s.slideIndex=((s.slideIndex || 0)+1)%art[book.album].length
+      s.slideIndex=((s.slideIndex || 0)+1)%roll.length
       drawLCD()
       schedule()
     },s.interval*1000)
@@ -542,7 +544,7 @@ function sync() {
     const active = s.source === 'imported' ? imported : samples
     const current = active[s.photo]
     const shared = s.photoBooks?.[12]
-    const selected = shared && shared.photo != null && (shared.album==='samples'?samples:imported)[shared.photo]
+    const selected = shared && ['samples','imported'].includes(shared.album) && shared.photo != null && (shared.album==='samples'?samples:imported)[shared.photo]
     for (const list of [samples, imported]) orderPhotos(list, s)
     if(selected) shared.photo = (shared.album==='samples'?samples:imported).indexOf(selected)
     if (current) s.photo = active.indexOf(current)
@@ -557,6 +559,13 @@ function sync() {
   }
   art.imported = imported
   galleryImports(s,imported)
+  const binding = s.photoBooks[12]
+  const roll = binding && gallery(s,binding.album)
+  if (roll && binding.photo !== null) {
+    if (binding.photoId) binding.photo = roll.findIndex(p=>p.id===binding.photoId)
+    if (roll[binding.photo]) binding.photoId = roll[binding.photo].id
+    else delete s.photoBooks[12]
+  }
   const selectedAlbum=gallery(s,s.source)
   const list = selectedAlbum?.length ? selectedAlbum : s.source === 'imported' && imported.length ? imported : samples
   if(s.photo>=list.length && s.mode==='photos') s.photo=0
@@ -617,7 +626,14 @@ function persist() {
         Object.fromEntries(
           ['gridRevision', ...Object.keys(defaults)]
             .filter((k) => k !== 'photo')
-            .map((k) => [k, k === 'gridRevision' ? 1 : s[k]]),
+            .map((k) => {
+              if (k === 'photoBooks') {
+                // Uploaded photos are session-only. Never restore their index as a sample.
+                return [k, Object.fromEntries(Object.entries(s.photoBooks).filter(([id,book]) =>
+                  id === '12' ? book.album !== 'imported' && !book.photoId?.startsWith('local-') : !art.privatePhotos[id]?.[book.photo]?.bytes))]
+              }
+              return [k, k === 'gridRevision' ? 1 : s[k]]
+            }),
         ),
       ),
     )
@@ -696,6 +712,10 @@ $('files').onchange = async (e) => {
     }
   }
   if (id && target === art.privatePhotos[id] && target.length>first) {
+    if (target[0]?.id) {
+      target.splice(0, first)
+      delete s.photoBooks[id]
+    }
     cards=[]
     sync()
   }
@@ -1033,7 +1053,7 @@ onAssetReady(() => {
   if (!materialFrame)
     materialFrame = requestAnimationFrame(() => {
       materialFrame = 0
-      drawLCD()
+      paintNow(s.mode === 'faces')
     })
 })
 const phone = initPhone({ getLang: uiLanguage })

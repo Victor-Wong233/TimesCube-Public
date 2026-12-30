@@ -23,7 +23,7 @@ import {
   stack,
 } from './geometry.js'
 import { presets } from '../model.js'
-import { focus, header, icons, label, panel, picture, rectangle, surface } from './vibe.js'
+import { focus, footerHint, header, icons, label, panel, picture, rectangle, surface } from './vibe.js'
 import { paintConfirmation } from './library.js'
 import { paintLanguage } from '../setup/index.js'
 
@@ -275,7 +275,7 @@ function connection(c, s) {
   picture(c, icons + 'action/40/' + icon + '-primary.png', 278, 287, 44, 44)
   label(c, lcd('设备未连接'), 300, 385, 505, 25, '#111', 600, 'center')
   label(c, lcd('请先连接设备'), 300, 433, 505, 19, '#444', 400, 'center')
-  label(c, '↩ ' + lcd('返回'), 300, 979, 520, 15, '#343944', 400, 'center')
+  footerHint(c, '↩ ' + lcd('返回'))
 }
 export function paintMenu(c, s, motion) {
   c.save()

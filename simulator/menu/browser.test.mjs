@@ -138,7 +138,7 @@ for (const engine of [webkit, chromium]) {
       await press('ArrowRight','ArrowRight','ArrowLeft')
       await wait('group',group)
       assert.equal(await q('#lcd').getAttribute('data-choice'),'0')
-      const count = group ? 6 : 10
+      const count = group ? 6 : 12
       for (let i=1; i<=count; i++) {
         await press('ArrowRight')
         await wait('group',group)

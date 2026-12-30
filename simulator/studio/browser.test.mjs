@@ -41,7 +41,7 @@ try {
     const initial = await state()
     await act('wire')
     await click('#wireDeck [data-op="turn"][data-steps="1"]')
-    await q('#tcMock canvas[data-page="show"][data-quick="1"]').waitFor()
+    await q('#tcMock canvas[data-page="show"][data-quick="7"]').waitFor()
     await click('#wireDeck [data-op="enter"]')
     const lcd = () => q('#tcMock canvas')
     const checkPage = async value => {
