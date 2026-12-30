@@ -17,7 +17,7 @@ import {
 } from './model.js'
 
 test('主旋钮正反连续多步与环绕', () => {
-  const ids = [13,12,14,15,16,17,0,1,2,3,4,5]
+  const ids = [13,12,14,15,16,17,18,0,1,2,3,4,5]
   const count = ids.length + 2
   for (const delta of [-120, -8, -1, 0, 1, 6, 7, 50]) {
     const s = createState({ mode: 'faces' })
@@ -72,13 +72,13 @@ test('横图完整显示与填满画面分别等比处理', () => {
 test('数字场景转动预览表盘，按下主旋钮中断时不移动摆件或切换场景', () => {
   const s = createState({ mode: 'chamber', scene: 1, prop: 2, size: 75, heading: 45 })
   input(s, 'turn', 1)
-  assert.equal(s.quick.focus, 7)
+  assert.equal(s.quick.focus, 8)
   input(s, 'enter')
-  assert.deepEqual([s.scene, s.prop, s.size, s.heading], [1, 2, 75, 45])
+  assert.deepEqual([s.scene, s.prop, s.size, s.heading], [1, 0, 75, 45])
   assert.ok(!s.quick)
-  assert.equal(s.cursor, 0)
+  assert.deepEqual([s.mode,s.face,s.page],['faces',1,'show'])
   input(s, 'enter')
-  assert.equal(s.mode, 'chamber')
+  assert.equal(s.page, 'menu')
 })
 test('旧设置缺失或相册已移除时，使用有效回退值', () => {
   const s = createState({ face: 33, photo: 19, interval: -1, mode: 'music', color: -7 })
@@ -296,7 +296,7 @@ test('设备相册删除保留焦点，取消不动原图，幻灯片设置可�
   drive(s,'e',1,'e','e',7,'e',2,'e','e')
   assert.deepEqual(s.galleryDeleted, [])
   drive(s,'e',1,'e')
-  assert.deepEqual([s.galleryDeleted,s.photoFlow.index],[['device-7'],7])
+  assert.deepEqual([s.galleryDeleted,s.photoFlow.index],[['device-6'],7])
   drive(s,'b','b',-2,'e',1,'e','e',2,'e')
   assert.equal(s.interval, 5)
   assert.equal(s.page, 'slideshow')
@@ -353,9 +353,11 @@ test('夜间时段跨日，关闭后不显示依赖选项，日期格式仅两�
   }
 })
 
-test('照片快切立即按下只进入目标相簿，预览返回不应用，专属选择隔离', () => {
+test('照片快切立即按下只应用，再次按下进入目标相簿，预览返回不应用，专属选择隔离', () => {
   const s = createState({face:13})
   drive(s,1,'e')
+  assert.equal(s.page,'show')
+  drive(s,'e')
   assert.equal(s.photoFlow.id,12)
   assert.equal(s.quick,undefined)
   drive(s,'e',1,'e')
@@ -365,7 +367,7 @@ test('照片快切立即按下只进入目标相簿，预览返回不应用，�
   drive(s,'e',1,'e')
   assert.equal(s.photoBooks[12].photo,1)
   for(const id of [13,14,15,16,17]) {
-    drive(s,id===13?-1:id===14?2:1,'e')
+    drive(s,id===13?-1:id===14?2:1,'e','e')
     assert.equal(s.photoFlow.id,id)
     drive(s,id-13-s.photoFlow.index,'e',1,'e')
     assert.equal(s.face,id)
@@ -441,4 +443,19 @@ test('主菜单首尾卡片按五次平滑曲线淡出，换边前完全透明',
   assert.equal(edge(0.5).opacity,0)
   assert.equal(edge(0.625).opacity,0.103515625)
   assert.equal(edge(1).opacity,1)
+})
+
+test('相框背景仅黑底和白底，旧模糊回退黑底，旋转可循环', () => {
+  const s = createState({frameBackground:2,photoOrder:2})
+  assert.equal(s.frameBackground,0)
+  assert.equal(s.photoOrder,2)
+  Object.assign(s,{page:'slideshow',choice:1})
+  drive(s,'e')
+  assert.deepEqual(choices(s),['黑底','白底'])
+  assert.equal(s.choice,0)
+  drive(s,-1,'e')
+  assert.equal(s.frameBackground,1)
+  assert.equal(createState({frameBackground:1}).frameBackground,1)
+  drive(s,'e',1,'e')
+  assert.equal(s.frameBackground,0)
 })

@@ -8,11 +8,12 @@ const styles = ['mountain-lake','coast','forest','farmland','alpine','autumn-riv
 const extras = ['forest-dawn','cityscape','courtyard-bell','misty-meadow','skyline','soft-gradient']
 const widgetStyles = ['mountain-lake','coast','desert','snow-forest','autumn-river','forest','lavender','waterfall','alpine','farmland',...extras]
 const imageFor = name => asset(extras.includes(name) ? '/timesvibe/round2/wake/'+name+'.png' : '/timesvibe/gallery/'+name+'/display.png')
-export const widgetIds = [13,14,15,16,17]
+export const widgetIds = [13,14,15,16,17,'coast-top','coast-right']
 export const widgetSize = widgetStyles.length
-export const widgetLists = () => Object.fromEntries(widgetIds.map(id=>[id,widgetStyles.map(name=>({
+export const widgetCount = id => widgetSize + Number(typeof id === 'string')
+export const widgetLists = () => Object.fromEntries(widgetIds.map(id=>[id,[...(typeof id === "string" ? [{id:id+"-original",name:id,get img(){return asset("/timesvibe/coast-face/"+id.slice(6)+".png")}}] : []),...widgetStyles.map(name=>({
   id:id+'-'+name, name, get img(){return imageFor(name)}
-}))]))
+}))]]))
 const fixtures = albums.flatMap(([,key,count])=>Array.from({length:count ? count+extras.length : 0},(_,i)=>{
   const id=i<count ? key+'-'+i : key+'-demo-'+(i-count)
   let hash=2166136261
@@ -21,6 +22,7 @@ const fixtures = albums.flatMap(([,key,count])=>Array.from({length:count ? count
   return {id,key,name:style,received:Date.UTC(2024,5,1+i),captured:Date.UTC(2023,0,15,count-1-i),
     get img(){return imageFor(style)}}
 }))
+fixtures.unshift({id:'coast-dog',key:'device',name:'coast-left',received:0,captured:0,get img(){return asset('/timesvibe/coast-face/left.png')}})
 export const albumKeys = albums.map(a=>a[1])
 export const galleryName = key => albums.find(a=>a[1]===key)?.[0]
 const cache = new WeakMap()

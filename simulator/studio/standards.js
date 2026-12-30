@@ -10,8 +10,8 @@ export const controlRules = [
     '主旋钮 · 按压',
     'Press dial',
     'Enter',
-    '确认语言和 Wi-Fi 选择。普通主页按下打开菜单。照片表盘按下进入相簿，快切中先应用目标。列表按下进入或应用，保留已调亮度。底座开关行直接切换。',
-    'Confirm setup. Press for menu. Photo faces open their album, applying a pending photo preview first. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row.',
+    '确认语言和 Wi-Fi 选择。普通主页按下打开菜单。快切中按下只应用目标。照片表盘再次按下进入组件或相簿。列表按下进入或应用，保留已调亮度。底座开关行直接切换。',
+    'Confirm setup. Press for menu. Press to apply a preview. Press again for components or albums. Enter an item or apply a choice. Keep brightness. Toggle RGB directly on its switch row.',
   ],
   [
     '返回键',

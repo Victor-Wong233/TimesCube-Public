@@ -1,4 +1,4 @@
-import { gallery, widgetIds, widgetSize } from './menu/gallery.js'
+import { gallery, widgetIds, widgetCount } from './menu/gallery.js'
 import { albumKeys } from './menu/gallery.js'
 import { openPhoto, photoInput, photoTap } from './menu/photo-flow.js'
 import { faceInput } from './menu/face-navigation.js'
@@ -144,16 +144,17 @@ export function createState(saved = {}) {
   // Imports are session-only. Only built-in photo references survive a reload.
   state.galleryDeleted = Array.isArray(saved.galleryDeleted) ? saved.galleryDeleted.filter(x=>typeof x==='string' && !x.startsWith('local-')) : []
   state.photoBooks = {}
-  state.privateCounts = Object.fromEntries(widgetIds.map(id=>[id,widgetSize]))
-  for (const id of [12,...widgetIds]) {
+  state.privateCounts = Object.fromEntries(widgetIds.map(id=>[id,widgetCount(id)]))
+  for (const id of [12,'coast-left',...widgetIds]) {
     const book = saved.photoBooks?.[id]
     if (!book) continue
-    const list = id === 12 ? gallery(state,book.album) : null
-    const size = id !== 12 ? (book.album === 'private' ? widgetSize : 0)
+    const shared = id === 12 || id === 'coast-left'
+    const list = shared ? gallery(state,book.album) : null
+    const size = !shared ? (book.album === 'private' ? widgetCount(id) : 0)
       : book.album === 'samples' ? 3 : Array.isArray(list) ? list.length : 0
     if (!size) continue
     const photo = book.photoId && list ? list.findIndex(p=>p.id===book.photoId) : book.photo
-    if ((id === 12 && photo === null) || (Number.isInteger(photo) && photo >= 0 && photo < size))
+    if ((shared && photo === null) || (Number.isInteger(photo) && photo >= 0 && photo < size))
       state.photoBooks[id] = { album: book.album, photo, ...(list?.[photo] && {photoId:list[photo].id}) }
   }
   state.downloads &= 0xfc0
@@ -186,8 +187,8 @@ export function createState(saved = {}) {
   state.heading = clamp(state.heading, -180, 180)
   if (!Number.isInteger(state.interval) || state.interval < 0 || state.interval > 120 || state.interval % 5)
     state.interval = 0
-  for (const key of ['frameBackground', 'photoOrder'])
-    if (![0, 1, 2].includes(state[key])) state[key] = defaults[key]
+  if (!backgroundOrder.includes(state.frameBackground)) state.frameBackground = defaults.frameBackground
+  if (![0, 1, 2].includes(state.photoOrder)) state.photoOrder = defaults.photoOrder
   state.photo = 0
   return state
 }
@@ -561,9 +562,13 @@ function confirm(s) {
 export function input(s, action, delta = 1, length = 3) {
   s.feedback = ''
   if (s.quick) {
-    const target = s.quick.items[quickIndex(s)]
-    settleHome(s, action === 'enter' && (isPhotoFace(target?.face) || isPhotoFace(s.face)) ? Math.max(Date.now(), s.quick.started + quickTiming.settle) : Date.now())
-    if (['power', 'enter', 'side'].includes(action)) delete s.quick
+    if (action === 'enter') {
+      settleHome(s, Math.max(Date.now(), s.quick.started + quickTiming.settle))
+      delete s.quick
+      return
+    }
+    settleHome(s, Date.now())
+    if (['power', 'side'].includes(action)) delete s.quick
   }
   if (action === 'power') {
     delete s.slideDraft

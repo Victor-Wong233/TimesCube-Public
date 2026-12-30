@@ -9,3 +9,5 @@ TimesCube 使用 OPPO Sans 4.0，文件 OPPO-Sans-4.ttf 即原字体，仅重命
 TimesVibe 41220003 · 相簿 10 张展示图、配网等待动效 120 帧、App 下载二维码和配网多语言文案（wifiOnboardingWords.ts）沿用本目录的项目使用授权，来源校验见 sources.json。
 
 TimesVibe 786ed105 · 照片表盘与相簿的六张新增示例图来自 public/timesvibe/round2/wake/，沿用本目录的 UI 项目使用授权，完整文件名及 SHA-256 见 sources.json。
+
+TimesVibe 5c0dd5cf · 海岸假日三个组件原图来自 public/timesvibe/coast-face/，沿用上述项目 UI 授权，校验见 sources.json。

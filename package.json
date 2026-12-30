@@ -14,6 +14,7 @@
     "mobile:lan": "node simulator/phone.mjs",
     "test:lan": "node --test simulator/lan/preview.test.mjs",
     "test:journey": "node simulator/first-run.test.mjs",
+    "test:coast": "node simulator/menu/coast.browser.test.mjs",
     "test:photo-six": "node simulator/menu/photo-six.browser.test.mjs",
     "test:layout": "node simulator/menu/layout.browser.test.mjs",
     "test:quick": "node simulator/menu/quick.browser.test.mjs",
