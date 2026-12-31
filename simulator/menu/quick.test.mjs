@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { quickPosition } from './quick-paint.js'
+import { quickGeometry, quickPosition } from './quick-paint.js'
 import { createState, input, quickItems, quickIndex, tapDisplay, startSetup, tick } from '../model.js'
 
 test('七款照片表盘排在通用表盘前，两个陈列项置尾', () => {
@@ -185,4 +185,16 @@ test('空舱、数字场景和视频均从上次表盘进入快切，模拟器�
       }
     }
   }
+})
+
+test('快切静止时预览和外框对齐整像素，过渡保持连续', () => {
+  for (const i of [-2,-1,0,1,2]) {
+    const {art,x,y,w,h} = quickGeometry(i,0)
+    assert.ok([...art,x,y,w,h].every(Number.isInteger))
+    assert.equal(art[0]*2+art[2],600)
+    assert.equal(art[1]*2+art[3],2*y+h)
+    assert.ok(Math.abs(art[2]-art[3]*600/1024)<1)
+  }
+  assert.deepEqual(quickGeometry(0,0).art,[180,307,240,410])
+  assert.equal(quickGeometry(0,0.5).art[0],205.5)
 })

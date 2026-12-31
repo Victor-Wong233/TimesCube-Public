@@ -1,15 +1,15 @@
 // TimesVibe 7584b152 · components.quickFaceStack, scaled for the 600 × 1024 LCD.
-// The frame follows the design grid. Content inside retains the panel's native aspect.
+// Integer LCD bounds at rest. Interpolate between stops without rounding moving cards.
 import { asset, assetVersion } from './vibe.js'
 
 const X = 600 / 800
 const Y = 1024 / 1280
 const slots = [
-  // centre distance, glass scale, margin, face alpha, backing alpha, image inset, corner radius
-  [0, 1.656, 19.872, 0.96, 1, 32, 12],
-  [274, 0.966, 16.56, 0.88, 1, 24, 8],
-  [470, 0.69, 16.56, 0.8, 1, 20, 6],
-  [720, 0.552, 16.56, 0, 0, 17, 4],
+  // offset, frame W/H, artwork W/H, radius, glass scale, image alpha, backing alpha
+  [0,   278, 456, 240, 410, 9, 1.656, 0.96, 1],
+  [219, 170, 274, 138, 236, 6, 0.966, 0.88, 1],
+  [376, 128, 204, 100, 170, 5, 0.690, 0.80, 1],
+  [576, 108, 168,  82, 140, 3, 0.552, 0,    0],
 ]
 const clamp = (n) => Math.min(1, Math.max(0, n))
 const smooth = (t) => t * t * (3 - 2 * t)
@@ -20,17 +20,13 @@ export function quickPosition(quick, now) {
   return quick.from + ((quick.focus - quick.from) * (1 - Math.cos(Math.PI * t))) / 2
 }
 
-function geometry(index, position) {
+export function quickGeometry(index, position) {
   const d = Math.abs(index - position)
   const near = Math.floor(d)
-  const [offset, scale, edge, alpha, glass, inset, radius] = slots[near].map(
+  const [offset, w, h, artW, artH, radius, scale, alpha, glass] = slots[near].map(
     (v, i) => v + (slots[near + 1][i] - v) * (d - near),
   )
-  const w = (200 * scale + 2 * edge) * X
-  const h = (320 * scale + 2 * edge) * Y
-  const cy = 512 + Math.sign(index - position) * offset * Y
-  const artH = d < 1 ? 409.6 * (1 - d) + d * (320 * slots[1][1] + 2 * slots[1][2] - 2 * slots[1][5]) * Y : h - inset * 2 * Y
-  const artW = (artH * 600) / 1024
+  const cy = 512 + Math.sign(index - position) * offset
   return {
     index,
     d,
@@ -43,7 +39,7 @@ function geometry(index, position) {
     y: cy - h / 2,
     corner: 32 * scale * X,
     art: [300 - artW / 2, cy - artH / 2, artW, artH],
-    radius: radius * X,
+    radius,
   }
 }
 
@@ -174,7 +170,7 @@ export function paintQuick(c, s, drawItem, now) {
   const shadow = asset('/timesvibe/quick-face-stack/shadow.png')
   const cards = []
   for (let i = Math.floor(position) - 2; i < position + 3; i++) {
-    if (Math.abs(i - position) < 3) cards.push(geometry(i, position))
+    if (Math.abs(i - position) < 3) cards.push(quickGeometry(i, position))
   }
   cards.sort((a, b) => b.d - a.d || a.index - b.index)
   c.save()
